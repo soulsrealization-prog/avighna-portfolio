@@ -46,15 +46,6 @@ export function Hero() {
               View Our Projects
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => setLocation("/contact")}
-              className="border-white/50 text-white bg-white/10 backdrop-blur-sm hover:bg-white/20"
-              data-testid="button-get-consultation"
-            >
-              Get Consultation
-            </Button>
           </div>
         </div>
       </div>

@@ -97,19 +97,6 @@ export function Navigation() {
           ))}
         </div>
 
-        <div className="hidden md:block">
-          <Button
-            onClick={() => handleNavClick("/contact")}
-            className={cn(
-              isScrolled || !isHomePage 
-                ? "" 
-                : "bg-white text-black hover:bg-white/90"
-            )}
-            data-testid="button-get-quote"
-          >
-            Get a Quote
-          </Button>
-        </div>
 
         <Button
           variant="ghost"
@@ -147,13 +134,6 @@ export function Navigation() {
                 {link.label}
               </a>
             ))}
-            <Button
-              className="w-full"
-              onClick={() => handleNavClick("/contact")}
-              data-testid="button-mobile-get-quote"
-            >
-              Get a Quote
-            </Button>
           </div>
         </div>
       )}
