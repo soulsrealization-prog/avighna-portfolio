@@ -31,6 +31,7 @@ export default function AdminProjectForm() {
     title: "",
     description: "",
     category: "interior",
+    room: undefined as string | undefined,
     location: "",
     year: "",
     images: [] as string[],
@@ -53,6 +54,7 @@ export default function AdminProjectForm() {
         title: existingProject.title,
         description: existingProject.description,
         category: existingProject.category,
+        room: existingProject.room || undefined,
         location: existingProject.location || "",
         year: existingProject.year || "",
         images: existingProject.images || [],
@@ -254,7 +256,7 @@ export default function AdminProjectForm() {
                   <Select
                     value={formData.category}
                     onValueChange={(value) =>
-                      setFormData({ ...formData, category: value })
+                      setFormData({ ...formData, category: value, room: undefined })
                     }
                   >
                     <SelectTrigger id="category" data-testid="select-category">
@@ -266,6 +268,30 @@ export default function AdminProjectForm() {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {formData.category === "interior" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="room">Room Type *</Label>
+                    <Select
+                      value={formData.room || ""}
+                      onValueChange={(value) =>
+                        setFormData({ ...formData, room: value || undefined })
+                      }
+                    >
+                      <SelectTrigger id="room" data-testid="select-room">
+                        <SelectValue placeholder="Select a room type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="living">Living Room</SelectItem>
+                        <SelectItem value="kitchen">Kitchen</SelectItem>
+                        <SelectItem value="bedroom">Bedroom</SelectItem>
+                        <SelectItem value="bathroom">Bathroom</SelectItem>
+                        <SelectItem value="dining">Dining Room</SelectItem>
+                        <SelectItem value="foyer">Entrance</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="location">Location</Label>

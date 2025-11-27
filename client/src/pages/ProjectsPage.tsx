@@ -24,18 +24,29 @@ export default function ProjectsPage() {
   const search = useSearch();
   const params = new URLSearchParams(search);
   const initialCategory = params.get("category") || "all";
+  const initialRoom = params.get("room");
   
   const [activeFilter, setActiveFilter] = useState(initialCategory);
+  const [activeRoom, setActiveRoom] = useState<string | null>(initialRoom);
   const [hoveredProject, setHoveredProject] = useState<string | null>(null);
   const [, setLocation] = useLocation();
 
+  // Determine which API query to use
+  const apiKey = activeRoom 
+    ? ["/api/projects", "room", activeRoom]
+    : activeFilter === "all" 
+      ? ["/api/projects"]
+      : ["/api/projects", "category", activeFilter];
+
   const { data: projects = [], isLoading } = useQuery<Project[]>({
-    queryKey: ["/api/projects"],
+    queryKey: apiKey,
   });
 
-  const filteredProjects = activeFilter === "all"
+  const filteredProjects = activeRoom
     ? projects
-    : projects.filter((p) => p.category === activeFilter);
+    : activeFilter === "all"
+      ? projects
+      : projects.filter((p) => p.category === activeFilter);
 
   const filters = [
     { id: "all", label: "All Projects" },
@@ -61,18 +72,40 @@ export default function ProjectsPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {filters.map((filter) => (
+          {activeRoom && (
+            <div className="mb-8 flex items-center gap-4">
               <Button
-                key={filter.id}
-                variant={activeFilter === filter.id ? "default" : "outline"}
-                onClick={() => setActiveFilter(filter.id)}
-                data-testid={`button-filter-${filter.id}`}
+                variant="ghost"
+                onClick={() => {
+                  setActiveRoom(null);
+                  setActiveFilter("all");
+                }}
               >
-                {filter.label}
+                ← Back to All Projects
               </Button>
-            ))}
-          </div>
+              <p className="text-muted-foreground">
+                Showing all {activeRoom} projects
+              </p>
+            </div>
+          )}
+
+          {!activeRoom && (
+            <div className="flex flex-wrap justify-center gap-3 mb-12">
+              {filters.map((filter) => (
+                <Button
+                  key={filter.id}
+                  variant={activeFilter === filter.id ? "default" : "outline"}
+                  onClick={() => {
+                    setActiveFilter(filter.id);
+                    setActiveRoom(null);
+                  }}
+                  data-testid={`button-filter-${filter.id}`}
+                >
+                  {filter.label}
+                </Button>
+              ))}
+            </div>
+          )}
 
           {isLoading ? (
             <div className="text-center py-12 text-muted-foreground">

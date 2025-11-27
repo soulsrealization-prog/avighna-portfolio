@@ -22,6 +22,7 @@ export const projects = pgTable("projects", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(), // "interior" or "construction"
+  room: text("room"), // for interior projects: "living", "kitchen", "bedroom", "bathroom", "dining", "foyer"
   location: text("location"),
   year: text("year"),
   images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
@@ -36,4 +37,3 @@ export const insertProjectSchema = createInsertSchema(projects).omit({
 
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
-

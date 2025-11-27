@@ -19,6 +19,7 @@ export interface IStorage {
   getAllProjects(): Promise<Project[]>;
   getProjectById(id: string): Promise<Project | undefined>;
   getProjectsByCategory(category: string): Promise<Project[]>;
+  getProjectsByRoom(room: string): Promise<Project[]>;
   getFeaturedProjects(): Promise<Project[]>;
   createProject(project: InsertProject): Promise<Project>;
   updateProject(id: string, project: Partial<InsertProject>): Promise<Project | undefined>;
@@ -57,6 +58,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(projects)
       .where(eq(projects.category, category))
+      .orderBy(desc(projects.createdAt));
+  }
+
+  async getProjectsByRoom(room: string): Promise<Project[]> {
+    return db
+      .select()
+      .from(projects)
+      .where(eq(projects.room, room))
       .orderBy(desc(projects.createdAt));
   }
 

@@ -11,12 +11,12 @@ import dining from "@assets/generated_images/modern_minimalist_dining_room.png";
 import foyer from "@assets/generated_images/luxury_home_entrance_foyer.png";
 
 const rooms = [
-  { id: "living", name: "Living Room", image: livingRoom, category: "interior" },
-  { id: "kitchen", name: "Kitchen", image: kitchen, category: "interior" },
-  { id: "bedroom", name: "Bedroom", image: bedroom, category: "interior" },
-  { id: "bathroom", name: "Bathroom", image: bathroom, category: "interior" },
-  { id: "dining", name: "Dining Room", image: dining, category: "interior" },
-  { id: "foyer", name: "Entrance", image: foyer, category: "interior" },
+  { id: "living", name: "Living Room", image: livingRoom },
+  { id: "kitchen", name: "Kitchen", image: kitchen },
+  { id: "bedroom", name: "Bedroom", image: bedroom },
+  { id: "bathroom", name: "Bathroom", image: bathroom },
+  { id: "dining", name: "Dining Room", image: dining },
+  { id: "foyer", name: "Entrance", image: foyer },
 ];
 
 interface RoomCategoriesProps {
@@ -31,8 +31,8 @@ export function RoomCategories({ onRoomClick }: RoomCategoriesProps) {
     if (onRoomClick) {
       onRoomClick(room);
     } else {
-      // Navigate to projects page filtered by category
-      setLocation(`/projects?category=${room.category}`);
+      // Navigate to projects page filtered by room type
+      setLocation(`/projects?room=${room.id}`);
     }
   };
 
