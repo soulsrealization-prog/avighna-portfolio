@@ -4,10 +4,6 @@ import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
-import multer from "multer";
-import { extractImagesFromPDF } from "./pdf-utils";
-import fs from "fs";
-import path from "path";
 
 declare module "express-session" {
   interface SessionData {
@@ -143,69 +139,6 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete project" });
-    }
-  });
-
-  // PDF Image Extraction Route
-  const upload = multer({ dest: "/tmp/" });
-  
-  app.post("/api/extract-pdf", upload.single("pdf"), async (req, res) => {
-    if (!req.file) {
-      return res.status(400).json({ message: "No PDF file provided" });
-    }
-
-    try {
-      // Extract images from PDF
-      const imageBuffers = await extractImagesFromPDF(req.file.path);
-      
-      if (imageBuffers.length === 0) {
-        // Clean up temp file
-        fs.unlinkSync(req.file.path);
-        return res.status(400).json({ message: "No images found in PDF" });
-      }
-
-      // Upload extracted images to Cloudinary
-      const imageUrls: string[] = [];
-      
-      for (let i = 0; i < imageBuffers.length; i++) {
-        try {
-          const formData = new FormData();
-          const blob = new Blob([imageBuffers[i]], { type: "image/png" });
-          formData.append("file", blob, `page-${i + 1}.png`);
-          formData.append("upload_preset", "avighna_projects");
-          formData.append("cloud_name", "djlqm8zvt");
-
-          const uploadResponse = await fetch(
-            "https://api.cloudinary.com/v1_1/djlqm8zvt/image/upload",
-            {
-              method: "POST",
-              body: formData,
-            }
-          );
-
-          if (uploadResponse.ok) {
-            const data = await uploadResponse.json();
-            imageUrls.push(data.secure_url);
-          }
-        } catch (error) {
-          console.error(`Failed to upload page ${i + 1}:`, error);
-        }
-      }
-
-      // Clean up temp file
-      fs.unlinkSync(req.file.path);
-
-      res.json({ imageUrls });
-    } catch (error) {
-      console.error("PDF extraction error:", error);
-      if (req.file) {
-        try {
-          fs.unlinkSync(req.file.path);
-        } catch (e) {
-          // Ignore cleanup errors
-        }
-      }
-      res.status(500).json({ message: "Failed to extract images from PDF" });
     }
   });
 

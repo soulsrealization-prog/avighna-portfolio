@@ -40,9 +40,7 @@ export default function AdminProjectForm() {
   const [imageUrl, setImageUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [pdfCount, setPdfCount] = useState(0);
-  const MAX_IMAGES = 200; // Support ~10 PDFs with ~20 images each
-  const MAX_PDFS = 10;
+  const MAX_IMAGES = 30;
 
   const { data: existingProject, isLoading } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -136,33 +134,10 @@ export default function AdminProjectForm() {
     const files = e.target.files;
     if (!files) return;
 
-    const filesToProcess = Array.from(files);
-    let pdfFilesCount = 0;
-    let imageFilesCount = 0;
-
-    // Separate PDFs and images
-    for (const file of filesToProcess) {
-      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        pdfFilesCount++;
-      } else {
-        imageFilesCount++;
-      }
-    }
-
-    // Check PDF limit
-    if (pdfCount + pdfFilesCount > MAX_PDFS) {
-      toast({
-        title: "PDF Limit Reached",
-        description: `Maximum ${MAX_PDFS} PDFs allowed per project. You have uploaded ${pdfCount} PDFs.`,
-        variant: "destructive",
-      });
-      return;
-    }
-
     const remainingSlots = MAX_IMAGES - formData.images.length;
     if (remainingSlots <= 0) {
       toast({
-        title: "Image Limit Reached",
+        title: "Limit Reached",
         description: `Maximum ${MAX_IMAGES} images allowed per project.`,
         variant: "destructive",
       });
@@ -171,75 +146,38 @@ export default function AdminProjectForm() {
 
     setIsUploading(true);
     try {
-      let newPdfCount = pdfCount;
+      for (const file of Array.from(files).slice(0, remainingSlots)) {
+        const formDataObj = new FormData();
+        formDataObj.append("file", file);
+        formDataObj.append("upload_preset", "avighna_projects");
+        formDataObj.append("cloud_name", "djlqm8zvt");
 
-      for (const file of filesToProcess) {
-        // Check if file is PDF
-        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-          // Send PDF to backend for extraction
-          const pdfFormData = new FormData();
-          pdfFormData.append("pdf", file);
-
-          const extractResponse = await fetch("/api/extract-pdf", {
+        const response = await fetch(
+          "https://api.cloudinary.com/v1_1/djlqm8zvt/image/upload",
+          {
             method: "POST",
-            body: pdfFormData,
-          });
-
-          if (extractResponse.ok) {
-            const { imageUrls } = await extractResponse.json();
-            // Add extracted image URLs
-            setFormData((prev) => ({
-              ...prev,
-              images: [...prev.images, ...imageUrls].slice(0, MAX_IMAGES),
-            }));
-            newPdfCount++;
-            toast({
-              title: "PDF Processed",
-              description: `Extracted ${imageUrls.length} images from PDF.`,
-            });
-          } else {
-            toast({
-              title: "PDF Processing Failed",
-              description: "Failed to extract images from PDF",
-              variant: "destructive",
-            });
+            body: formDataObj,
           }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setFormData((prev) => ({
+            ...prev,
+            images: [...prev.images, data.secure_url],
+          }));
         } else {
-          // Regular image upload
-          const formDataObj = new FormData();
-          formDataObj.append("file", file);
-          formDataObj.append("upload_preset", "avighna_projects");
-          formDataObj.append("cloud_name", "djlqm8zvt");
-
-          const response = await fetch(
-            "https://api.cloudinary.com/v1_1/djlqm8zvt/image/upload",
-            {
-              method: "POST",
-              body: formDataObj,
-            }
-          );
-
-          if (response.ok) {
-            const data = await response.json();
-            setFormData((prev) => ({
-              ...prev,
-              images: [...prev.images, data.secure_url],
-            }));
-          } else {
-            toast({
-              title: "Upload Failed",
-              description: "Failed to upload image to Cloudinary",
-              variant: "destructive",
-            });
-          }
+          toast({
+            title: "Upload Failed",
+            description: "Failed to upload image to Cloudinary",
+            variant: "destructive",
+          });
         }
       }
-
-      setPdfCount(newPdfCount);
     } catch (error) {
       toast({
         title: "Upload Error",
-        description: "Error uploading files",
+        description: "Error uploading images",
         variant: "destructive",
       });
     } finally {
@@ -399,7 +337,7 @@ export default function AdminProjectForm() {
                     <Input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*,.pdf"
+                      accept="image/*"
                       multiple
                       onChange={handleImageUpload}
                       disabled={isUploading || formData.images.length >= MAX_IMAGES}
@@ -417,7 +355,7 @@ export default function AdminProjectForm() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Upload up to {MAX_PDFS} PDFs or {MAX_IMAGES} total images. PDFs will extract all images automatically. ({pdfCount}/{MAX_PDFS} PDFs uploaded, {formData.images.length}/{MAX_IMAGES} images)
+                  Upload up to {MAX_IMAGES} images for this project ({formData.images.length}/{MAX_IMAGES}). Cloudinary handles storage automatically.
                 </p>
 
                 {formData.images.length > 0 && (
