@@ -8,6 +8,8 @@ export async function extractImagesFromPDF(filePath: string): Promise<string[]> 
     form.append("upload_preset", "avighna_projects");
     form.append("resource_type", "auto");
 
+    console.log("Uploading PDF to Cloudinary...");
+
     const uploadResponse = await fetch(
       "https://api.cloudinary.com/v1_1/djlqm8zvt/auto/upload",
       {
@@ -16,23 +18,34 @@ export async function extractImagesFromPDF(filePath: string): Promise<string[]> 
       }
     );
 
+    console.log("Cloudinary response status:", uploadResponse.status);
+
     if (!uploadResponse.ok) {
-      throw new Error("Failed to upload PDF to Cloudinary");
+      const errorData = await uploadResponse.text();
+      console.error("Cloudinary error:", errorData);
+      throw new Error(`Cloudinary upload failed with status ${uploadResponse.status}`);
     }
 
     const uploadData = await uploadResponse.json();
+    console.log("Cloudinary upload successful:", uploadData);
+
+    if (!uploadData.secure_url) {
+      throw new Error("No URL returned from Cloudinary");
+    }
+
     const pdfUrl = uploadData.secure_url;
     const pageCount = uploadData.pages || 1;
 
-    console.log(`PDF uploaded with ${pageCount} pages`);
+    console.log(`PDF uploaded with ${pageCount} pages: ${pdfUrl}`);
 
-    // Generate image URLs for each page using Cloudinary transformations
+    // Generate image URLs for each page using Cloudinary's fetch transformation
     const imageUrls: string[] = [];
     for (let i = 1; i <= pageCount; i++) {
       const pageImageUrl = `https://res.cloudinary.com/djlqm8zvt/image/fetch/fl_getpage.${i}/f_jpg/q_auto/${encodeURIComponent(pdfUrl)}`;
       imageUrls.push(pageImageUrl);
     }
 
+    console.log(`Generated ${imageUrls.length} image URLs from PDF`);
     return imageUrls;
   } catch (error) {
     console.error("PDF extraction error:", error);
