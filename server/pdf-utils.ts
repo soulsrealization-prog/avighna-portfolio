@@ -6,12 +6,12 @@ export async function extractImagesFromPDF(filePath: string): Promise<string[]> 
     const form = new FormData();
     form.append("file", fs.createReadStream(filePath));
     form.append("upload_preset", "avighna_projects");
-    form.append("resource_type", "auto");
 
     console.log("Uploading PDF to Cloudinary...");
 
+    // Use the correct unsigned upload endpoint for this cloud
     const uploadResponse = await fetch(
-      "https://api.cloudinary.com/v1_1/djlqm8zvt/auto/upload",
+      "https://api.cloudinary.com/v1_1/djlqm8zvt/image/upload",
       {
         method: "POST",
         body: form as any,
@@ -27,7 +27,7 @@ export async function extractImagesFromPDF(filePath: string): Promise<string[]> 
     }
 
     const uploadData = await uploadResponse.json();
-    console.log("Cloudinary upload successful:", uploadData);
+    console.log("Cloudinary upload successful - got URL");
 
     if (!uploadData.secure_url) {
       throw new Error("No URL returned from Cloudinary");
@@ -36,7 +36,7 @@ export async function extractImagesFromPDF(filePath: string): Promise<string[]> 
     const pdfUrl = uploadData.secure_url;
     const pageCount = uploadData.pages || 1;
 
-    console.log(`PDF uploaded with ${pageCount} pages: ${pdfUrl}`);
+    console.log(`PDF uploaded with ${pageCount} pages`);
 
     // Generate image URLs for each page using Cloudinary's fetch transformation
     const imageUrls: string[] = [];
