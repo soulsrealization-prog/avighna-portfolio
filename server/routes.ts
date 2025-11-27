@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProjectSchema } from "@shared/schema";
+import { insertProjectSchema, insertCompanyStatsSchema } from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
 
@@ -144,6 +144,30 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete project" });
+    }
+  });
+
+  // Public Stats Routes
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getCompanyStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Admin Stats Routes
+  app.put("/api/stats", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertCompanyStatsSchema.partial().parse(req.body);
+      const stats = await storage.updateCompanyStats(validatedData);
+      res.json(stats);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid stats data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update stats" });
     }
   });
 

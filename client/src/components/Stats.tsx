@@ -1,11 +1,6 @@
 import { useEffect, useState, useRef } from "react";
-
-const stats = [
-  { value: 500, suffix: "+", label: "Projects Completed" },
-  { value: 450, suffix: "+", label: "Happy Clients" },
-  { value: 15, suffix: "+", label: "Years Experience" },
-  { value: 50, suffix: "+", label: "Expert Team Members" },
-];
+import { useQuery } from "@tanstack/react-query";
+import type { CompanyStats } from "@shared/schema";
 
 function useCountUp(end: number, duration: number = 2000, start: boolean = false) {
   const [count, setCount] = useState(0);
@@ -31,6 +26,17 @@ function useCountUp(end: number, duration: number = 2000, start: boolean = false
 export function Stats() {
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+
+  const { data: statsData } = useQuery<CompanyStats>({
+    queryKey: ["/api/stats"],
+  });
+
+  const stats = [
+    { value: parseInt(statsData?.projectsCompleted || "500"), suffix: "+", label: "Projects Completed" },
+    { value: parseInt(statsData?.happyClients || "450"), suffix: "+", label: "Happy Clients" },
+    { value: parseInt(statsData?.yearsExperience || "15"), suffix: "+", label: "Years Experience" },
+    { value: parseInt(statsData?.expertTeamMembers || "50"), suffix: "+", label: "Expert Team Members" },
+  ];
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -72,7 +78,7 @@ function StatItem({
   isVisible,
   index,
 }: {
-  stat: typeof stats[0];
+  stat: { value: number; suffix: string; label: string };
   isVisible: boolean;
   index: number;
 }) {

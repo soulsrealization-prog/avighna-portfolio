@@ -22,6 +22,7 @@ interface AdminLayoutProps {
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin/dashboard" },
   { icon: FolderOpen, label: "Projects", href: "/admin/projects" },
+  { icon: Settings, label: "Statistics", href: "/admin/statistics" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 

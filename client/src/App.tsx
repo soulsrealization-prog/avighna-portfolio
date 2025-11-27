@@ -16,6 +16,7 @@ import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminProjects from "@/pages/admin/AdminProjects";
 import AdminProjectForm from "@/pages/admin/AdminProjectForm";
+import AdminStats from "@/pages/admin/AdminStats";
 import AdminSettings from "@/pages/admin/AdminSettings";
 
 function Router() {
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/admin/projects" component={AdminProjects} />
       <Route path="/admin/projects/new" component={AdminProjectForm} />
       <Route path="/admin/projects/:id" component={AdminProjectForm} />
+      <Route path="/admin/statistics" component={AdminStats} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />
     </Switch>

@@ -30,10 +30,26 @@ export const projects = pgTable("projects", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const companyStats = pgTable("company_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectsCompleted: text("projects_completed").notNull().default("500"),
+  happyClients: text("happy_clients").notNull().default("450"),
+  yearsExperience: text("years_experience").notNull().default("15"),
+  expertTeamMembers: text("expert_team_members").notNull().default("50"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true,
   createdAt: true,
 });
 
+export const insertCompanyStatsSchema = createInsertSchema(companyStats).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
+export type InsertCompanyStats = z.infer<typeof insertCompanyStatsSchema>;
+export type CompanyStats = typeof companyStats.$inferSelect;

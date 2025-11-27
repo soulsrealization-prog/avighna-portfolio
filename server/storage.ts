@@ -3,8 +3,11 @@ import {
   type InsertUser,
   type Project,
   type InsertProject,
+  type CompanyStats,
+  type InsertCompanyStats,
   users,
   projects,
+  companyStats,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -24,6 +27,10 @@ export interface IStorage {
   createProject(project: InsertProject): Promise<Project>;
   updateProject(id: string, project: Partial<InsertProject>): Promise<Project | undefined>;
   deleteProject(id: string): Promise<boolean>;
+
+  // Company Stats
+  getCompanyStats(): Promise<CompanyStats | undefined>;
+  updateCompanyStats(stats: Partial<InsertCompanyStats>): Promise<CompanyStats>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -94,6 +101,31 @@ export class DatabaseStorage implements IStorage {
   async deleteProject(id: string): Promise<boolean> {
     const result = await db.delete(projects).where(eq(projects.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Company Stats
+  async getCompanyStats(): Promise<CompanyStats | undefined> {
+    const stats = await db.select().from(companyStats).limit(1);
+    if (stats.length === 0) {
+      // Create default stats if none exist
+      const [newStats] = await db.insert(companyStats).values({}).returning();
+      return newStats;
+    }
+    return stats[0];
+  }
+
+  async updateCompanyStats(statsData: Partial<InsertCompanyStats>): Promise<CompanyStats> {
+    const existing = await this.getCompanyStats();
+    if (existing) {
+      const [updated] = await db
+        .update(companyStats)
+        .set({ ...statsData, updatedAt: new Date() })
+        .where(eq(companyStats.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newStats] = await db.insert(companyStats).values(statsData || {}).returning();
+    return newStats;
   }
 }
 
