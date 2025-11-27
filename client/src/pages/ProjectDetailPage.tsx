@@ -177,23 +177,51 @@ export default function ProjectDetailPage() {
 
           {/* Images Gallery Section */}
           <div className="mt-20 border-t pt-16">
-            <h2 className="font-serif text-3xl mb-10 font-light">Project Gallery</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {images.map((img, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedImageIndex(index)}
-                  className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow cursor-pointer hover-elevate"
-                  data-testid={`image-${index}`}
-                >
-                  <img
-                    src={img}
-                    alt={`${project.title} - Image ${index + 1}`}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                  />
-                </button>
-              ))}
-            </div>
+            {/* Interior Project - Room-based sections */}
+            {project.category === "interior" && project.room ? (
+              <div>
+                <h2 className="font-serif text-3xl mb-10 font-light">
+                  {getRoomLabel(project.room)}
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {images.map((img, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedImageIndex(index)}
+                      className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow cursor-pointer hover-elevate"
+                      data-testid={`image-${index}`}
+                    >
+                      <img
+                        src={img}
+                        alt={`${project.title} - Image ${index + 1}`}
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Construction Project - Standard gallery */
+              <div>
+                <h2 className="font-serif text-3xl mb-10 font-light">Project Gallery</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {images.map((img, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedImageIndex(index)}
+                      className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow cursor-pointer hover-elevate"
+                      data-testid={`image-${index}`}
+                    >
+                      <img
+                        src={img}
+                        alt={`${project.title} - Image ${index + 1}`}
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
