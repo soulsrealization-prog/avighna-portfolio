@@ -132,6 +132,13 @@ export default function ProjectDetailPage() {
               {project.title}
             </h1>
 
+            {/* Room Type for Interior Projects */}
+            {project.category === "interior" && project.room && (
+              <p className="text-lg text-muted-foreground mb-4">
+                <span className="font-medium">Room Type:</span> {getRoomLabel(project.room)}
+              </p>
+            )}
+
             {/* Location and Year */}
             <div className="flex flex-wrap gap-6 mb-8 text-muted-foreground">
               {project.location && (
