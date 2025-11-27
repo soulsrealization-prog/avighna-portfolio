@@ -80,18 +80,6 @@ export function Services() {
             </Card>
           ))}
         </div>
-
-        <div className="text-center">
-          <Button 
-            variant="outline" 
-            size="lg"
-            onClick={() => setLocation("/services")}
-            data-testid="button-all-services"
-          >
-            Explore All Services
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
       </div>
     </section>
   );
