@@ -1,59 +1,30 @@
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Pencil,
-  LayoutGrid,
-  Calendar,
-  Hammer,
-  RefreshCw,
-  Sofa,
-} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Paintbrush, Building2, ArrowRight } from "lucide-react";
+import { useLocation } from "wouter";
 
 const services = [
   {
-    icon: Pencil,
+    icon: Paintbrush,
     title: "Interior Design",
     description:
-      "Creating beautiful, functional spaces that reflect your personality and lifestyle through thoughtful design solutions.",
-    features: ["Space Planning", "Color Consultation", "Material Selection"],
+      "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
+    category: "interior",
+    features: ["Space Planning", "Color Consultation", "Material Selection", "Custom Furniture"],
   },
   {
-    icon: LayoutGrid,
-    title: "Space Planning",
+    icon: Building2,
+    title: "Construction",
     description:
-      "Optimizing your space layout for maximum efficiency, flow, and comfort while maintaining aesthetic appeal.",
-    features: ["Floor Plans", "Traffic Flow", "Zoning"],
-  },
-  {
-    icon: Calendar,
-    title: "Project Management",
-    description:
-      "End-to-end project coordination ensuring timely delivery, quality control, and seamless execution.",
-    features: ["Timeline Management", "Vendor Coordination", "Quality Assurance"],
-  },
-  {
-    icon: Hammer,
-    title: "Turnkey Solutions",
-    description:
-      "Complete design-to-execution services where we handle everything from concept to final handover.",
-    features: ["Design to Delivery", "Single Point Contact", "Hassle-Free"],
-  },
-  {
-    icon: RefreshCw,
-    title: "Renovation & Remodeling",
-    description:
-      "Breathing new life into existing spaces with modern updates while preserving structural integrity.",
-    features: ["Modern Updates", "Structural Changes", "Value Addition"],
-  },
-  {
-    icon: Sofa,
-    title: "Custom Furniture",
-    description:
-      "Bespoke furniture pieces designed and crafted to perfectly fit your space and style requirements.",
-    features: ["Custom Design", "Premium Materials", "Perfect Fit"],
+      "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
+    category: "construction",
+    features: ["Residential & Commercial", "Renovation & Remodeling", "Project Management", "Quality Assurance"],
   },
 ];
 
 export function Services() {
+  const [, setLocation] = useLocation();
+
   return (
     <section id="services" className="py-24 md:py-32 bg-muted/30" data-testid="section-services">
       <div className="max-w-7xl mx-auto px-6">
@@ -69,7 +40,7 @@ export function Services() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 gap-8 mb-12">
           {services.map((service, index) => (
             <Card
               key={service.title}
@@ -83,10 +54,10 @@ export function Services() {
                 <h3 className="text-xl font-medium mb-3" data-testid={`text-service-title-${index}`}>
                   {service.title}
                 </h3>
-                <p className="text-muted-foreground mb-4 leading-relaxed">
+                <p className="text-muted-foreground mb-6 leading-relaxed">
                   {service.description}
                 </p>
-                <ul className="space-y-2">
+                <ul className="space-y-2 mb-6">
                   {service.features.map((feature) => (
                     <li
                       key={feature}
@@ -97,9 +68,29 @@ export function Services() {
                     </li>
                   ))}
                 </ul>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setLocation(`/projects?category=${service.category}`)}
+                  data-testid={`button-service-projects-${service.category}`}
+                >
+                  View Projects
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        <div className="text-center">
+          <Button 
+            variant="outline" 
+            size="lg"
+            onClick={() => setLocation("/services")}
+            data-testid="button-all-services"
+          >
+            Explore All Services
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
         </div>
       </div>
     </section>
