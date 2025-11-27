@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { Navigation } from "@/components/Navigation";
@@ -5,7 +6,8 @@ import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, MapPin, Calendar, ArrowRight } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ArrowLeft, MapPin, Calendar, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Project } from "@shared/schema";
 
 import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
@@ -14,6 +16,7 @@ export default function ProjectDetailPage() {
   const params = useParams();
   const projectId = params.id;
   const [, setLocation] = useLocation();
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const { data: project, isLoading, error } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -61,6 +64,22 @@ export default function ProjectDetailPage() {
   const images = project.images && project.images.length > 0 
     ? project.images 
     : [livingRoom];
+
+  const goToPrevious = () => {
+    if (selectedImageIndex !== null) {
+      setSelectedImageIndex(
+        selectedImageIndex === 0 ? images.length - 1 : selectedImageIndex - 1
+      );
+    }
+  };
+
+  const goToNext = () => {
+    if (selectedImageIndex !== null) {
+      setSelectedImageIndex(
+        selectedImageIndex === images.length - 1 ? 0 : selectedImageIndex + 1
+      );
+    }
+  };
 
   return (
     <div className="min-h-screen">
@@ -136,9 +155,10 @@ export default function ProjectDetailPage() {
             <h2 className="font-serif text-3xl mb-10 font-light">Project Gallery</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {images.map((img, index) => (
-                <div
+                <button
                   key={index}
-                  className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow"
+                  onClick={() => setSelectedImageIndex(index)}
+                  className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow cursor-pointer hover-elevate"
                   data-testid={`image-${index}`}
                 >
                   <img
@@ -146,12 +166,95 @@ export default function ProjectDetailPage() {
                     alt={`${project.title} - Image ${index + 1}`}
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
-                </div>
+                </button>
               ))}
             </div>
           </div>
         </div>
       </section>
+
+      {/* Image Lightbox Modal */}
+      <Dialog open={selectedImageIndex !== null} onOpenChange={(open) => {
+        if (!open) setSelectedImageIndex(null);
+      }}>
+        <DialogContent className="max-w-4xl w-full p-0 bg-black/90 border-0 rounded-lg" data-testid="dialog-image-lightbox">
+          <div className="relative flex items-center justify-center w-full h-screen md:h-auto md:min-h-[500px]">
+            {/* Close Button */}
+            <button
+              onClick={() => setSelectedImageIndex(null)}
+              className="absolute top-4 right-4 z-50 p-2 hover:bg-white/10 rounded-lg transition-colors"
+              data-testid="button-close-lightbox"
+              aria-label="Close image viewer"
+            >
+              <X className="h-6 w-6 text-white" />
+            </button>
+
+            {/* Main Image */}
+            {selectedImageIndex !== null && (
+              <>
+                <div className="w-full flex items-center justify-center px-4 py-8">
+                  <img
+                    src={images[selectedImageIndex]}
+                    alt={`${project.title} - Image ${selectedImageIndex + 1}`}
+                    className="max-w-full max-h-[70vh] object-contain"
+                    data-testid="image-lightbox-main"
+                  />
+                </div>
+
+                {/* Navigation Controls */}
+                <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between p-4 bg-gradient-to-t from-black/50 to-transparent">
+                  {/* Previous Button */}
+                  <button
+                    onClick={goToPrevious}
+                    className="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors"
+                    data-testid="button-prev-image"
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft className="h-6 w-6 text-white" />
+                  </button>
+
+                  {/* Image Counter */}
+                  <div className="text-white text-sm font-medium">
+                    {selectedImageIndex + 1} / {images.length}
+                  </div>
+
+                  {/* Next Button */}
+                  <button
+                    onClick={goToNext}
+                    className="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors"
+                    data-testid="button-next-image"
+                    aria-label="Next image"
+                  >
+                    <ChevronRight className="h-6 w-6 text-white" />
+                  </button>
+                </div>
+
+                {/* Thumbnail Strip */}
+                <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/50 to-transparent flex gap-2 overflow-x-auto">
+                  {images.map((img, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedImageIndex(index)}
+                      className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden transition-all ${
+                        index === selectedImageIndex
+                          ? "ring-2 ring-white opacity-100"
+                          : "opacity-60 hover:opacity-80"
+                      }`}
+                      data-testid={`thumbnail-${index}`}
+                    >
+                      <img
+                        src={img}
+                        alt={`Thumbnail ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
       <div className="fixed bottom-6 right-6 z-50">
