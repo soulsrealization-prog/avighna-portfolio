@@ -4,6 +4,10 @@ import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
+import multer from "multer";
+import { extractImagesFromPDF } from "./pdf-utils";
+import fs from "fs";
+import path from "path";
 
 declare module "express-session" {
   interface SessionData {
