@@ -109,20 +109,6 @@ export default function ServicesPage() {
           <Card className="bg-muted/50">
             <CardContent className="p-8 md:p-12">
               <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div>
-                  <h2 className="font-serif text-3xl font-light mb-4">
-                    Not Sure Which Service You Need?
-                  </h2>
-                  <p className="text-muted-foreground mb-6">
-                    Our experts can help you determine the best approach for your
-                    project. Schedule a free consultation to discuss your ideas and
-                    get personalized recommendations.
-                  </p>
-                  <Button onClick={() => setLocation("/contact")} data-testid="button-schedule-consultation">
-                    Schedule Free Consultation
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </div>
                 <div className="grid grid-cols-2 gap-4 text-center">
                   <div className="p-4 rounded-md bg-background">
                     <div className="text-3xl font-bold text-primary mb-1">500+</div>

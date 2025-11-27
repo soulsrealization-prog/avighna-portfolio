@@ -230,20 +230,6 @@ export default function ContactPage() {
                 />
               </div>
 
-              <Card className="mt-6 bg-primary text-primary-foreground">
-                <CardContent className="p-6">
-                  <h3 className="font-medium mb-2">Free Consultation</h3>
-                  <p className="text-primary-foreground/80 text-sm mb-4">
-                    Schedule a free consultation with our design experts to
-                    discuss your project requirements and get personalized
-                    recommendations.
-                  </p>
-                  <Button variant="secondary" data-testid="button-schedule-call">
-                    <Phone className="mr-2 h-4 w-4" />
-                    Schedule a Call
-                  </Button>
-                </CardContent>
-              </Card>
             </div>
           </div>
         </div>
