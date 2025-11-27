@@ -417,7 +417,7 @@ export default function AdminProjectForm() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Upload up to {MAX_IMAGES} images or PDFs for this project. PDFs will be automatically converted to images. Cloudinary handles storage automatically.
+                  Upload up to {MAX_PDFS} PDFs or {MAX_IMAGES} total images. PDFs will extract all images automatically. ({pdfCount}/{MAX_PDFS} PDFs uploaded, {formData.images.length}/{MAX_IMAGES} images)
                 </p>
 
                 {formData.images.length > 0 && (
