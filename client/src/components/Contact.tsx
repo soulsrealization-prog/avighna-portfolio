@@ -1,0 +1,233 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const projectTypes = [
+  { value: "residential", label: "Residential Interior" },
+  { value: "commercial", label: "Commercial Space" },
+  { value: "renovation", label: "Renovation" },
+  { value: "modular", label: "Modular Kitchen" },
+  { value: "other", label: "Other" },
+];
+
+const contactInfo = [
+  {
+    icon: MapPin,
+    label: "Visit Us",
+    value: "123 Design District, Jubilee Hills, Hyderabad - 500033",
+  },
+  {
+    icon: Phone,
+    label: "Call Us",
+    value: "+91 98765 43210",
+  },
+  {
+    icon: Mail,
+    label: "Email Us",
+    value: "hello@avighnainfrainteriors.com",
+  },
+  {
+    icon: Clock,
+    label: "Working Hours",
+    value: "Mon - Sat: 10:00 AM - 7:00 PM",
+  },
+];
+
+export function Contact() {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    projectType: "",
+    message: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    toast({
+      title: "Message Sent!",
+      description: "We'll get back to you within 24 hours.",
+    });
+
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      projectType: "",
+      message: "",
+    });
+    setIsSubmitting(false);
+  };
+
+  return (
+    <section id="contact" className="py-24 md:py-32" data-testid="section-contact">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-16">
+          <p className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
+            Get In Touch
+          </p>
+          <h2 className="font-serif text-4xl font-light tracking-tight mb-4" data-testid="text-contact-title">
+            Start Your Project
+          </h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Ready to transform your space? Let's discuss your project
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-12">
+          <Card data-testid="card-contact-form">
+            <CardContent className="p-8">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input
+                      id="name"
+                      placeholder="Your name"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      required
+                      data-testid="input-name"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="your@email.com"
+                      value={formData.email}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                      required
+                      data-testid="input-email"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={(e) =>
+                        setFormData({ ...formData, phone: e.target.value })
+                      }
+                      required
+                      data-testid="input-phone"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="projectType">Project Type</Label>
+                    <Select
+                      value={formData.projectType}
+                      onValueChange={(value) =>
+                        setFormData({ ...formData, projectType: value })
+                      }
+                    >
+                      <SelectTrigger id="projectType" data-testid="select-project-type">
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {projectTypes.map((type) => (
+                          <SelectItem key={type.value} value={type.value}>
+                            {type.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="message">Tell Us About Your Project</Label>
+                  <Textarea
+                    id="message"
+                    placeholder="Describe your project, requirements, and any specific ideas you have in mind..."
+                    rows={5}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    required
+                    data-testid="input-message"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting}
+                  data-testid="button-submit-contact"
+                >
+                  {isSubmitting ? (
+                    "Sending..."
+                  ) : (
+                    <>
+                      Send Message
+                      <Send className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-8">
+            <div className="space-y-6">
+              {contactInfo.map((info) => (
+                <div key={info.label} className="flex gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <info.icon className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-sm text-muted-foreground mb-1">
+                      {info.label}
+                    </div>
+                    <div className="font-medium">{info.value}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <Card className="overflow-hidden">
+              <div className="aspect-video bg-muted flex items-center justify-center">
+                <div className="text-center p-8">
+                  <MapPin className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    Interactive map would be displayed here
+                  </p>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,158 +1,148 @@
-# Design Guidelines: AI-Powered Product Manager Data Analytics Platform
+# Design Guidelines: Avighna Infra & Interiors Portfolio Website
 
 ## Design Approach
 
-**System-Based Approach**: Drawing from modern productivity tools (Linear, Notion) and data analytics platforms (Amplitude, Mixpanel) to create a clean, function-first interface optimized for data analysis and dashboard building.
+**Reference-Based Approach**: Drawing inspiration from premium architecture and interior design firms (Studio McGee, Renzo Piano Building Workshop, Bjarke Ingels Group) to create a sophisticated, image-forward portfolio that communicates quality craftsmanship and design excellence.
 
 **Core Principles**:
-- Clarity over decoration - every element serves the data story
-- Consistent spatial rhythm for cognitive ease
-- Information density balanced with breathing room
-- Hierarchy through scale and weight, not embellishment
+- Visual storytelling through stunning project photography
+- Generous whitespace for breathing room and elegance
+- Refined typography hierarchy that doesn't compete with imagery
+- Asymmetric layouts for visual interest while maintaining balance
 
 ---
 
 ## Typography System
 
-**Font Stack**: Inter (primary), JetBrains Mono (data/code)
+**Font Stack**: Playfair Display (headings), Inter (body text)
 
 **Scale**:
-- Hero/Dashboard Titles: text-3xl font-semibold (30px)
-- Section Headers: text-xl font-semibold (20px)
-- Widget Titles: text-lg font-medium (18px)
-- Body/Data: text-base font-normal (16px)
-- Labels/Captions: text-sm font-medium (14px)
-- Metadata: text-xs font-normal (12px)
+- Hero Headlines: text-5xl md:text-7xl font-light tracking-tight (48-72px)
+- Section Titles: text-4xl font-light tracking-tight (36px)
+- Project Titles: text-2xl font-normal (24px)
+- Body Text: text-lg font-light leading-relaxed (18px)
+- Labels/Metadata: text-sm font-medium tracking-wide uppercase (14px)
+- Captions: text-base font-light (16px)
 
-**Weight Distribution**: Use font-semibold for titles, font-medium for labels, font-normal for content. Numbers in charts use tabular-nums for alignment.
+**Treatment**: Use font-light for headlines to convey sophistication, font-normal for project names, font-medium for labels and CTAs. Letter-spacing on uppercase labels (tracking-wide).
 
 ---
 
 ## Layout System
 
-**Spacing Primitives**: Tailwind units of 2, 4, 6, 8, 12, 16 for consistent rhythm
-- Component padding: p-4 to p-6
-- Section spacing: gap-6 to gap-8
-- Page margins: p-8 to p-12
-- Card spacing: space-y-4
+**Spacing Primitives**: Tailwind units of 4, 8, 12, 16, 24, 32 for premium feel
+- Section padding: py-24 md:py-32 (generous vertical rhythm)
+- Content spacing: gap-12 to gap-16
+- Card padding: p-8 to p-12
+- Container max-width: max-w-7xl
 
 **Grid Structure**:
-- Dashboard builder: 12-column grid system for flexible widget placement
-- Sidebar navigation: Fixed 16rem width (w-64)
-- Main content area: Fluid with max-w-screen-2xl container
-- Responsive breakpoints: Mobile stacks to single column, tablet 2-column, desktop up to 4-column grids
+- Hero: Full-bleed with content overlay
+- Project Gallery: Masonry grid (md:grid-cols-2 lg:grid-cols-3)
+- Services: 2-column layout (md:grid-cols-2)
+- Testimonials: Single column centered max-w-4xl
+- Contact: 2-column split (form + info/map)
 
 ---
 
 ## Component Library
 
-### Navigation & Layout
-**Top Navigation Bar**: 
-- Fixed header (h-16) with app logo left, search center, user profile/settings right
-- Includes breadcrumb navigation below for context
+### Navigation
+**Header**: Fixed/sticky navigation with transparent-to-solid transition on scroll, logo left, menu items center, contact CTA right. Height h-20, minimal styling for elegance.
 
-**Sidebar Navigation**:
-- Persistent left sidebar with icon + label menu items
-- Collapsible sections for "Dashboards," "Reports," "Data Sources," "AI Insights"
-- Active state indicated with subtle background treatment
+**Footer**: Comprehensive 4-column grid including quick links, services list, contact info, social media. Newsletter signup section above footer. Copyright and legal links at bottom.
 
-### Dashboard Components
+### Hero Section
+Full-viewport height (min-h-screen) with large-scale project photography. Left-aligned content overlay with:
+- Company name (text-sm uppercase tracking-widest)
+- Hero headline emphasizing craftsmanship
+- Subheadline describing expertise
+- Two CTAs: "View Projects" (primary), "Get Consultation" (secondary)
+- All buttons use backdrop-blur-md bg-white/10 treatment
 
-**Metric Cards**:
-- Compact card design (min-h-32) displaying single KPI
-- Large number (text-3xl font-bold) with trend indicator (arrow + percentage)
-- Sparkline mini-chart showing 7-day trend
-- Subtle border, rounded-lg corners
+### Project Gallery
+**Filter Bar**: Horizontal category tabs (All, Residential, Commercial, Hospitality) with active state underline treatment.
 
-**Chart Widgets**:
-- Standardized widget container with header (title + time range selector + menu)
-- Chart area with padding p-6
-- Support for line, bar, pie, area charts using Chart.js or Recharts
-- Legend positioned below or right depending on chart type
-- Responsive sizing: col-span-6 (half width) or col-span-12 (full width)
+**Project Cards**: Staggered masonry layout with hover effects. Each card includes:
+- Full-bleed project image (aspect-ratio: 4/3)
+- Gradient overlay on hover revealing project details
+- Project name (text-xl) and category (text-sm uppercase)
+- View details link with arrow icon
 
-**Data Tables**:
-- Zebra striping for row distinction
-- Fixed header with sort indicators
-- Compact row height (h-12) with proper vertical alignment
-- Pagination controls at bottom
+**Project Detail Modal/Page**: Large hero image, project specs sidebar (location, year, size, scope), description paragraphs, additional image gallery (2-3 column grid), related projects carousel.
 
-**AI Insight Panel**:
-- Dedicated card with distinct header styling
-- Natural language query input (rounded-full search bar)
-- AI-generated insights displayed as bullet points with confidence indicators
-- "Ask a question" placeholder prominently featured
+### Services Section
+**Layout**: 2-column grid with each service featuring:
+- Large icon or number indicator
+- Service title (text-2xl)
+- Description paragraph (max-w-md)
+- Key deliverables as bullet points
 
-### Interactive Elements
+**Services Offered**: Interior Design, Space Planning, Project Management, Turnkey Solutions, Renovation & Remodeling, Custom Furniture Design.
 
-**Drag-and-Drop Builder**:
-- Grid overlay (dashed borders) when in edit mode
-- Widget placeholder zones with "+" icon to add new widgets
-- Drag handles appear on hover (6-dot grip icon)
-- Drop zones highlight on drag-over
+### About Section
+**Split Layout**: Image collage (2x2 grid) on left, company story on right. Include:
+- Company history and philosophy
+- Team introduction
+- Years of experience metric
+- Projects completed stat
+- Awards/certifications badges
 
-**Form Controls**:
-- Input fields: rounded-md, border, h-10, px-4
-- Dropdowns: Consistent height with chevron indicator
-- Date pickers: Calendar popup with range selection
-- File upload: Drag-drop zone with border-dashed treatment
+### Testimonials
+**Carousel**: Centered testimonial cards (max-w-3xl) with:
+- Large quote marks decoration
+- Testimonial text (text-xl font-light)
+- Client photo (circular, w-16 h-16)
+- Client name and project type
+- Navigation dots below
 
-**Buttons**:
-- Primary: rounded-md, px-4, py-2, font-medium
-- Secondary: border variant of primary
-- Icon buttons: Square (w-10 h-10) with centered icon
-- CTAs use backdrop-blur-sm when over images
+### Contact Section
+**2-Column Layout**:
+- Left: Contact form with fields (Name, Email, Phone, Project Type dropdown, Message textarea, Budget range slider)
+- Right: Office address with embedded map, phone/email links, business hours, social media icons
 
-**Modal Dialogs**:
-- Centered overlay with max-w-2xl
-- Header with title (text-xl) and close button
-- Content area with p-6
-- Footer with action buttons aligned right
-
-### Data Visualization Standards
-- Use consistent color palette across all charts (6-8 distinct colors for series)
-- Gridlines: subtle, dashed for reference without distraction
-- Tooltips: Rounded shadow card appearing on hover
-- Axis labels: text-sm with appropriate truncation
-- Zero baseline for bar/line charts
-
----
-
-## Page Templates
-
-**Dashboard View**:
-- Full-bleed grid layout with customizable 2-4 column arrangement
-- Empty state shows "Create your first dashboard" with template gallery
-- Edit mode toggle in top-right enables drag-drop reorganization
-
-**Report Builder**:
-- Left panel: Data source selector + filter builder
-- Center: Preview area showing generated report
-- Right panel: AI suggestions and export options
-- Split layout with resizable panels
-
-**Data Import Screen**:
-- Step-by-step wizard (upload → map fields → preview → confirm)
-- Large dropzone area for file upload
-- Table preview with column type detection indicators
-
-**AI Insights Hub**:
-- Masonry layout (2-3 columns) of insight cards
-- Each card shows: finding title, supporting chart, confidence score, action suggestions
-- Filter sidebar for time range and metric category
+Form styling: Minimal underline inputs, rounded-md with subtle border, floating labels, primary button for submit.
 
 ---
 
 ## Images
 
-**Not Required**: This is a data-focused application tool without marketing needs. No hero images or decorative imagery needed. Focus on functional iconography (Heroicons) and data visualizations.
+**Critical for Success**: This is a visually-driven portfolio site. Images are essential throughout.
+
+**Hero Section**: Full-bleed, high-resolution interior design shot showing completed luxury project (living room or entrance with dramatic lighting). Minimum 1920x1080.
+
+**Project Gallery**: 15-20 high-quality project photos showing various spaces (kitchens, living rooms, bedrooms, commercial spaces). Mix of wide shots and detail shots. Professional photography style.
+
+**About Section**: 4 images - team in action, design process sketches, construction work, finished detail shots.
+
+**Service Icons**: Simple line icons from Heroicons (pencil, cube, calendar, hammer, etc.)
+
+**Testimonial Photos**: 3-5 client headshots (professional, circular crop)
+
+**Image Treatment**: All project images use subtle hover scale effect (scale-105) with smooth transition. Lazy loading for performance.
 
 ---
 
 ## Animations
 
-**Minimal Motion**:
-- Smooth transitions for panel slides (transition-transform duration-200)
-- Chart data updates with ease-in-out timing
-- Hover states: subtle scale or opacity shifts (duration-150)
-- NO scroll-triggered animations or complex effects
+**Refined Motion**:
+- Smooth scroll behavior for anchor links
+- Image hover: scale-105 with duration-500
+- Fade-in on scroll for section titles (opacity + translateY)
+- Project card hover: gradient overlay slide-up effect
+- NO excessive parallax or scroll-jacking
+
+---
+
+## Page Structure Summary
+
+1. **Navigation**: Fixed header with logo, menu, CTA
+2. **Hero**: Full-screen image with overlay content and dual CTAs
+3. **Services**: 2-column grid (6 services total)
+4. **Project Gallery**: Filter bar + masonry grid (12-18 projects)
+5. **About**: Split layout with images and company story
+6. **Testimonials**: Centered carousel (3-5 testimonials)
+7. **Contact**: 2-column form + info with map
+8. **Footer**: 4-column comprehensive footer with newsletter
+
+**Total Sections**: 8 complete, feature-rich sections creating a premium, comprehensive portfolio experience.
