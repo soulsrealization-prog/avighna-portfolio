@@ -63,6 +63,9 @@ export function Navigation() {
             src="/logo.png" 
             alt="Avighna Infra & Interiors" 
             className="h-24 w-auto object-contain drop-shadow-md"
+            style={{ 
+              filter: isScrolled || !isHomePage ? 'invert(0)' : 'invert(1) brightness(1.1)'
+            }}
           />
         </a>
 
