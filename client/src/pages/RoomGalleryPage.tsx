@@ -26,7 +26,7 @@ export default function RoomGalleryPage() {
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
-    queryKey: ["/api/projects", "room", room],
+    queryKey: ["/api/projects?room=" + room],
   });
 
   // Collect all images from all projects
