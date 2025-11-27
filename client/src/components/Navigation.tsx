@@ -56,15 +56,14 @@ export function Navigation() {
             e.preventDefault();
             handleNavClick("/");
           }}
-          className={cn(
-            "font-serif text-xl font-medium tracking-tight",
-            isScrolled || !isHomePage ? "text-foreground" : "text-white drop-shadow-md"
-          )}
+          className="h-16 flex items-center"
           data-testid="link-logo"
         >
-          Avighna <span className={cn(
-            isScrolled || !isHomePage ? "text-primary" : "text-white/90"
-          )}>Infra & Interiors</span>
+          <img 
+            src="/logo.png" 
+            alt="Avighna Infra & Interiors" 
+            className="h-full w-auto object-contain drop-shadow-md"
+          />
         </a>
 
         <div className="hidden md:flex items-center gap-8">
