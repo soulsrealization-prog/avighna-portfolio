@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
 import kitchen from "@assets/generated_images/modern_luxury_kitchen_interior.png";
@@ -10,12 +11,12 @@ import dining from "@assets/generated_images/modern_minimalist_dining_room.png";
 import foyer from "@assets/generated_images/luxury_home_entrance_foyer.png";
 
 const rooms = [
-  { id: "living", name: "Living Room", image: livingRoom },
-  { id: "kitchen", name: "Kitchen", image: kitchen },
-  { id: "bedroom", name: "Bedroom", image: bedroom },
-  { id: "bathroom", name: "Bathroom", image: bathroom },
-  { id: "dining", name: "Dining Room", image: dining },
-  { id: "foyer", name: "Entrance", image: foyer },
+  { id: "living", name: "Living Room", image: livingRoom, category: "interior" },
+  { id: "kitchen", name: "Kitchen", image: kitchen, category: "interior" },
+  { id: "bedroom", name: "Bedroom", image: bedroom, category: "interior" },
+  { id: "bathroom", name: "Bathroom", image: bathroom, category: "interior" },
+  { id: "dining", name: "Dining Room", image: dining, category: "interior" },
+  { id: "foyer", name: "Entrance", image: foyer, category: "interior" },
 ];
 
 interface RoomCategoriesProps {
@@ -24,6 +25,16 @@ interface RoomCategoriesProps {
 
 export function RoomCategories({ onRoomClick }: RoomCategoriesProps) {
   const [hoveredRoom, setHoveredRoom] = useState<string | null>(null);
+  const [, setLocation] = useLocation();
+
+  const handleRoomClick = (room: typeof rooms[0]) => {
+    if (onRoomClick) {
+      onRoomClick(room);
+    } else {
+      // Navigate to projects page filtered by category
+      setLocation(`/projects?category=${room.category}`);
+    }
+  };
 
   return (
     <section className="py-24 md:py-32" data-testid="section-room-categories">
@@ -44,10 +55,10 @@ export function RoomCategories({ onRoomClick }: RoomCategoriesProps) {
           {rooms.map((room) => (
             <Card
               key={room.id}
-              className="group cursor-pointer overflow-hidden border-0"
+              className="group cursor-pointer overflow-hidden border-0 hover-elevate"
               onMouseEnter={() => setHoveredRoom(room.id)}
               onMouseLeave={() => setHoveredRoom(null)}
-              onClick={() => onRoomClick?.(room)}
+              onClick={() => handleRoomClick(room)}
               data-testid={`card-room-${room.id}`}
             >
               <div className="relative aspect-square overflow-hidden">
