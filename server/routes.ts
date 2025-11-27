@@ -4,6 +4,9 @@ import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
+import multer from "multer";
+import { extractImagesFromPDF } from "./pdf-utils";
+import fs from "fs";
 
 declare module "express-session" {
   interface SessionData {
@@ -139,6 +142,37 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete project" });
+    }
+  });
+
+  // PDF Image Extraction Route
+  const upload = multer({ dest: "/tmp/" });
+  
+  app.post("/api/extract-pdf", upload.single("pdf"), async (req: Request & { file?: any }, res: Response) => {
+    if (!req.file) {
+      return res.status(400).json({ message: "No PDF file provided" });
+    }
+
+    try {
+      const imageUrls = await extractImagesFromPDF(req.file.path);
+      
+      if (imageUrls.length === 0) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "No images found in PDF" });
+      }
+
+      fs.unlinkSync(req.file.path);
+      res.json({ imageUrls });
+    } catch (error) {
+      console.error("PDF extraction error:", error);
+      if (req.file) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (e) {
+          // Ignore cleanup errors
+        }
+      }
+      res.status(500).json({ message: "Failed to extract images from PDF" });
     }
   });
 
