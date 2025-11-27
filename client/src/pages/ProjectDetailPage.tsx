@@ -65,6 +65,19 @@ export default function ProjectDetailPage() {
     ? project.images 
     : [livingRoom];
 
+  const getRoomLabel = (room: string | null | undefined): string => {
+    if (!room) return "";
+    const roomMap: Record<string, string> = {
+      living: "Living Room",
+      kitchen: "Kitchen",
+      bedroom: "Bedroom",
+      bathroom: "Bathroom",
+      dining: "Dining Room",
+      foyer: "Foyer/Entrance",
+    };
+    return roomMap[room] || room;
+  };
+
   const goToPrevious = () => {
     if (selectedImageIndex !== null) {
       setSelectedImageIndex(
@@ -101,10 +114,15 @@ export default function ProjectDetailPage() {
           {/* Project Details Section */}
           <div className="mb-16">
             {/* Badges and Title */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex flex-wrap items-center gap-3 mb-6">
               <Badge variant="outline" className="capitalize">
                 {project.category}
               </Badge>
+              {project.room && (
+                <Badge variant="outline" className="capitalize">
+                  {getRoomLabel(project.room)}
+                </Badge>
+              )}
               {project.featured && (
                 <Badge variant="secondary">Featured</Badge>
               )}
