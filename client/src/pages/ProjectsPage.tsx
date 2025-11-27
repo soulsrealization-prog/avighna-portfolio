@@ -33,10 +33,10 @@ export default function ProjectsPage() {
 
   // Determine which API query to use
   const apiKey = activeRoom 
-    ? ["/api/projects", "room", activeRoom]
+    ? [`/api/projects?room=${activeRoom}`]
     : activeFilter === "all" 
       ? ["/api/projects"]
-      : ["/api/projects", "category", activeFilter];
+      : [`/api/projects?category=${activeFilter}`];
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
     queryKey: apiKey,

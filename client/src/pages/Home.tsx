@@ -20,7 +20,7 @@ export default function Home() {
 
   // Get all interior projects for room display
   const { data: interiorProjects = [] } = useQuery<Project[]>({
-    queryKey: ["/api/projects", "category", "interior"],
+    queryKey: ["/api/projects?category=interior"],
   });
 
   return (
