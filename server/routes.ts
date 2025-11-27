@@ -28,10 +28,11 @@ export async function registerRoutes(
     session({
       secret: process.env.SESSION_SECRET || "avighna-secret-key-change-in-production",
       resave: false,
-      saveUninitialized: false,
+      saveUninitialized: true,
       cookie: {
-        secure: process.env.NODE_ENV === "production",
+        secure: false,
         httpOnly: true,
+        sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
       },
     })
