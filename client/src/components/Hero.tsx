@@ -1,24 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { useLocation } from "wouter";
 import heroImage from "@assets/generated_images/luxury_modern_living_room_interior.png";
 
-interface HeroProps {
-  onViewProjects?: () => void;
-  onGetConsultation?: () => void;
-}
-
-export function Hero({ onViewProjects, onGetConsultation }: HeroProps) {
-  const scrollToSection = (id: string) => {
-    const element = document.querySelector(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+export function Hero() {
+  const [, setLocation] = useLocation();
 
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center"
+      className="relative h-screen flex items-center"
       data-testid="section-hero"
     >
       <div className="absolute inset-0 z-0">
@@ -27,10 +18,10 @@ export function Hero({ onViewProjects, onGetConsultation }: HeroProps) {
           alt="Luxury interior design"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-32">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-20">
         <div className="max-w-2xl">
           <p className="text-sm uppercase tracking-widest text-white/80 mb-4" data-testid="text-tagline">
             Avighna Infra & Interiors
@@ -48,10 +39,7 @@ export function Hero({ onViewProjects, onGetConsultation }: HeroProps) {
           <div className="flex flex-wrap gap-4">
             <Button
               size="lg"
-              onClick={() => {
-                onViewProjects?.();
-                scrollToSection("#projects");
-              }}
+              onClick={() => setLocation("/projects")}
               className="bg-white text-black hover:bg-white/90 border-white"
               data-testid="button-view-projects"
             >
@@ -61,10 +49,7 @@ export function Hero({ onViewProjects, onGetConsultation }: HeroProps) {
             <Button
               size="lg"
               variant="outline"
-              onClick={() => {
-                onGetConsultation?.();
-                scrollToSection("#contact");
-              }}
+              onClick={() => setLocation("/contact")}
               className="border-white/50 text-white bg-white/10 backdrop-blur-sm hover:bg-white/20"
               data-testid="button-get-consultation"
             >
