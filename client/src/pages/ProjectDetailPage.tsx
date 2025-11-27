@@ -68,81 +68,86 @@ export default function ProjectDetailPage() {
 
       <section className="pt-32 pb-24 md:pb-32" data-testid="section-project-detail">
         <div className="max-w-7xl mx-auto px-6">
+          {/* Back Button */}
           <Button
             variant="ghost"
             onClick={() => setLocation("/projects")}
-            className="mb-8"
+            className="mb-12"
             data-testid="button-back-to-projects"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Projects
           </Button>
 
-          <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-            {/* Images Grid */}
-            <div className="lg:col-span-2">
-              <div className="grid grid-cols-2 gap-4">
-                {images.map((img, index) => (
-                  <div
-                    key={index}
-                    className="aspect-square rounded-lg overflow-hidden bg-muted"
-                    data-testid={`image-${index}`}
-                  >
-                    <img
-                      src={img}
-                      alt={`${project.title} - Image ${index + 1}`}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                ))}
-              </div>
+          {/* Project Details Section */}
+          <div className="mb-16">
+            {/* Badges and Title */}
+            <div className="flex items-center gap-3 mb-6">
+              <Badge variant="outline" className="capitalize">
+                {project.category}
+              </Badge>
+              {project.featured && (
+                <Badge variant="secondary">Featured</Badge>
+              )}
             </div>
 
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <Badge variant="outline" className="capitalize">
-                  {project.category}
-                </Badge>
-                {project.featured && (
-                  <Badge variant="secondary">Featured</Badge>
-                )}
-              </div>
+            <h1 className="font-serif text-4xl md:text-5xl font-light tracking-tight mb-6">
+              {project.title}
+            </h1>
 
-              <h1 className="font-serif text-3xl md:text-4xl font-light tracking-tight mb-4">
-                {project.title}
-              </h1>
+            {/* Location and Year */}
+            <div className="flex flex-wrap gap-6 mb-8 text-muted-foreground">
+              {project.location && (
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  <span className="text-base">{project.location}</span>
+                </div>
+              )}
+              {project.year && (
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  <span className="text-base">{project.year}</span>
+                </div>
+              )}
+            </div>
 
-              <div className="flex flex-wrap gap-4 mb-6 text-muted-foreground">
-                {project.location && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4" />
-                    <span>{project.location}</span>
-                  </div>
-                )}
-                {project.year && (
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4" />
-                    <span>{project.year}</span>
-                  </div>
-                )}
-              </div>
+            {/* Description */}
+            <div className="prose prose-neutral dark:prose-invert max-w-none mb-8">
+              <p className="text-lg leading-relaxed text-muted-foreground">
+                {project.description}
+              </p>
+            </div>
 
-              <div className="prose prose-neutral dark:prose-invert max-w-none mb-8">
-                <p className="text-lg leading-relaxed text-muted-foreground">
-                  {project.description}
-                </p>
-              </div>
+            {/* Contact Box */}
+            <div className="p-8 rounded-lg bg-muted/50 max-w-2xl">
+              <h3 className="font-semibold text-lg mb-2">Interested in a similar project?</h3>
+              <p className="text-base text-muted-foreground mb-6">
+                Contact us to discuss your requirements and get a free consultation.
+              </p>
+              <Button onClick={() => setLocation("/contact")} data-testid="button-contact-us">
+                Get in Touch
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
 
-              <div className="p-6 rounded-lg bg-muted/50">
-                <h3 className="font-medium mb-2">Interested in a similar project?</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Contact us to discuss your requirements and get a free consultation.
-                </p>
-                <Button onClick={() => setLocation("/contact")} data-testid="button-contact-us">
-                  Get in Touch
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </div>
+          {/* Images Gallery Section */}
+          <div className="mt-20 border-t pt-16">
+            <h2 className="font-serif text-3xl mb-10 font-light">Project Gallery</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {images.map((img, index) => (
+                <div
+                  key={index}
+                  className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow"
+                  data-testid={`image-${index}`}
+                >
+                  <img
+                    src={img}
+                    alt={`${project.title} - Image ${index + 1}`}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>
