@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +38,7 @@ export default function AdminProjectForm() {
   });
 
   const [imageUrl, setImageUrl] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: existingProject, isLoading } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -116,6 +117,26 @@ export default function AdminProjectForm() {
         images: [...formData.images, imageUrl.trim()],
       });
       setImageUrl("");
+    }
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) {
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const imageData = event.target?.result as string;
+          setFormData({
+            ...formData,
+            images: [...formData.images, imageData],
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -242,25 +263,45 @@ export default function AdminProjectForm() {
 
               <div className="space-y-4">
                 <Label>Project Images</Label>
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Paste image URL"
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    data-testid="input-image-url"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={addImage}
-                    data-testid="button-add-image"
-                  >
-                    Add
-                  </Button>
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Paste image URL"
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      data-testid="input-image-url"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addImage}
+                      data-testid="button-add-image"
+                    >
+                      Add URL
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageUpload}
+                      data-testid="input-image-upload"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!fileInputRef.current?.files?.length}
+                      data-testid="button-upload-images"
+                    >
+                      Upload
+                    </Button>
+                  </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Add image URLs for your project photos. You can use image hosting
-                  services like Imgur, Cloudinary, or Google Drive.
+                  Upload image files from your computer or paste image URLs. Supports JPG, PNG, WebP, etc.
                 </p>
 
                 {formData.images.length > 0 && (
