@@ -39,6 +39,7 @@ export default function AdminProjectForm() {
 
   const [imageUrl, setImageUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: existingProject, isLoading } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -120,23 +121,51 @@ export default function AdminProjectForm() {
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files) {
-      Array.from(files).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const imageData = event.target?.result as string;
-          setFormData({
-            ...formData,
-            images: [...formData.images, imageData],
+    if (!files) return;
+
+    setIsUploading(true);
+    try {
+      for (const file of Array.from(files)) {
+        const formDataObj = new FormData();
+        formDataObj.append("file", file);
+        formDataObj.append("upload_preset", "avighna_projects");
+        formDataObj.append("cloud_name", "djlqm8zvt");
+
+        const response = await fetch(
+          "https://api.cloudinary.com/v1_1/djlqm8zvt/image/upload",
+          {
+            method: "POST",
+            body: formDataObj,
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setFormData((prev) => ({
+            ...prev,
+            images: [...prev.images, data.secure_url],
+          }));
+        } else {
+          toast({
+            title: "Upload Failed",
+            description: "Failed to upload image to Cloudinary",
+            variant: "destructive",
           });
-        };
-        reader.readAsDataURL(file);
+        }
+      }
+    } catch (error) {
+      toast({
+        title: "Upload Error",
+        description: "Error uploading images",
+        variant: "destructive",
       });
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
@@ -287,21 +316,22 @@ export default function AdminProjectForm() {
                       accept="image/*"
                       multiple
                       onChange={handleImageUpload}
+                      disabled={isUploading}
                       data-testid="input-image-upload"
                       className="flex-1"
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      disabled={!fileInputRef.current?.files?.length}
+                      disabled={!fileInputRef.current?.files?.length || isUploading}
                       data-testid="button-upload-images"
                     >
-                      Upload
+                      {isUploading ? "Uploading..." : "Upload"}
                     </Button>
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Upload image files from your computer or paste image URLs. Supports JPG, PNG, WebP, etc.
+                  Upload image files directly from your computer or paste image URLs. Cloudinary handles storage automatically.
                 </p>
 
                 {formData.images.length > 0 && (
