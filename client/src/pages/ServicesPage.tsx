@@ -105,31 +105,6 @@ export default function ServicesPage() {
               </Card>
             ))}
           </div>
-
-          <Card className="bg-muted/50">
-            <CardContent className="p-8 md:p-12">
-              <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="grid grid-cols-2 gap-4 text-center">
-                  <div className="p-4 rounded-md bg-background">
-                    <div className="text-3xl font-bold text-primary mb-1">500+</div>
-                    <div className="text-sm text-muted-foreground">Projects Completed</div>
-                  </div>
-                  <div className="p-4 rounded-md bg-background">
-                    <div className="text-3xl font-bold text-primary mb-1">15+</div>
-                    <div className="text-sm text-muted-foreground">Years Experience</div>
-                  </div>
-                  <div className="p-4 rounded-md bg-background">
-                    <div className="text-3xl font-bold text-primary mb-1">450+</div>
-                    <div className="text-sm text-muted-foreground">Happy Clients</div>
-                  </div>
-                  <div className="p-4 rounded-md bg-background">
-                    <div className="text-3xl font-bold text-primary mb-1">50+</div>
-                    <div className="text-sm text-muted-foreground">Team Members</div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </section>
 
