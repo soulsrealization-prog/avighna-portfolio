@@ -48,21 +48,6 @@ export default function ProjectsPage() {
       ? projects
       : projects.filter((p) => p.category === activeFilter);
 
-  // Group interior projects by room for display
-  const projectsByRoom = activeFilter === "interior" && !activeRoom
-    ? [
-        { room: "living", name: "Living Room" },
-        { room: "kitchen", name: "Kitchen" },
-        { room: "bedroom", name: "Bedroom" },
-        { room: "bathroom", name: "Bathroom" },
-        { room: "dining", name: "Dining Room" },
-        { room: "foyer", name: "Entrance" },
-      ].map((r) => ({
-        ...r,
-        projects: filteredProjects.filter((p) => p.room === r.room),
-      })).filter((r) => r.projects.length > 0)
-    : [];
-
   const filters = [
     { id: "all", label: "All Projects" },
     { id: "interior", label: "Interior Design" },
@@ -134,82 +119,6 @@ export default function ProjectsPage() {
               <Button variant="outline" onClick={() => setActiveFilter("all")}>
                 View All Projects
               </Button>
-            </div>
-          ) : projectsByRoom.length > 0 ? (
-            // Show interior projects grouped by room
-            <div className="space-y-16">
-              {projectsByRoom.map((roomGroup) => (
-                <div key={roomGroup.room}>
-                  <h2 className="font-serif text-3xl font-light tracking-tight mb-8">
-                    {roomGroup.name}
-                  </h2>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {roomGroup.projects.map((project, index) => {
-                      const imageUrl = project.images && project.images.length > 0
-                        ? project.images[0]
-                        : placeholderImages[index % placeholderImages.length];
-
-                      return (
-                        <Card
-                          key={project.id}
-                          className="group overflow-hidden cursor-pointer border-0 hover-elevate"
-                          onMouseEnter={() => setHoveredProject(project.id)}
-                          onMouseLeave={() => setHoveredProject(null)}
-                          onClick={() => setLocation(`/projects/${project.id}`)}
-                          data-testid={`card-project-${project.id}`}
-                        >
-                          <div className="relative aspect-[4/3] overflow-hidden">
-                            <img
-                              src={imageUrl}
-                              alt={project.title}
-                              className={cn(
-                                "w-full h-full object-cover transition-transform duration-500",
-                                hoveredProject === project.id && "scale-105"
-                              )}
-                            />
-                            <div
-                              className={cn(
-                                "absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-300 flex flex-col justify-end p-6",
-                                hoveredProject === project.id ? "opacity-100" : "opacity-0"
-                              )}
-                            >
-                              <p className="text-xs uppercase tracking-widest text-white/70 mb-1">
-                                {project.category} {project.location && `• ${project.location}`}
-                              </p>
-                              <h3 className="text-xl font-medium text-white mb-2">
-                                {project.title}
-                              </h3>
-                              <p className="text-sm text-white/80 mb-3 line-clamp-2">
-                                {project.description}
-                              </p>
-                              <div className="flex items-center text-white text-sm font-medium">
-                                View Project
-                                <ArrowRight className="ml-2 h-4 w-4" />
-                              </div>
-                            </div>
-                          </div>
-                          <div
-                            className={cn(
-                              "p-4 transition-opacity duration-300",
-                              hoveredProject === project.id ? "opacity-0" : "opacity-100"
-                            )}
-                          >
-                            <div className="flex items-center gap-2 mb-1">
-                              <Badge variant="outline" className="capitalize text-xs">
-                                {project.category}
-                              </Badge>
-                              {project.year && (
-                                <span className="text-xs text-muted-foreground">{project.year}</span>
-                              )}
-                            </div>
-                            <h3 className="text-lg font-medium">{project.title}</h3>
-                          </div>
-                        </Card>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
