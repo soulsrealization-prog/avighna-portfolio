@@ -22,12 +22,6 @@ export default function ProjectDetailPage() {
     queryKey: ["/api/projects", projectId],
   });
 
-  // Fetch all projects in the same room for interior projects
-  const { data: roomProjects = [] } = useQuery<Project[]>({
-    queryKey: project?.room ? [`/api/projects?room=${project.room}`] : [],
-    enabled: !!project?.room && project?.category === "interior",
-  });
-
   if (isLoading) {
     return (
       <div className="min-h-screen">
@@ -194,31 +188,6 @@ export default function ProjectDetailPage() {
               ))}
             </div>
           </div>
-
-          {/* Room Gallery Section - For Interior Projects */}
-          {project.category === "interior" && project.room && roomProjects.length > 0 && (
-            <div className="mt-20 border-t pt-16">
-              <h2 className="font-serif text-3xl mb-10 font-light">
-                {getRoomLabel(project.room)} Gallery
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {roomProjects.flatMap((proj) => proj.images || []).map((img, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setSelectedImageIndex(index)}
-                    className="aspect-square rounded-lg overflow-hidden bg-muted hover:shadow-lg transition-shadow cursor-pointer hover-elevate"
-                    data-testid={`room-image-${index}`}
-                  >
-                    <img
-                      src={img}
-                      alt={`${getRoomLabel(project.room)} - Image ${index + 1}`}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
 
