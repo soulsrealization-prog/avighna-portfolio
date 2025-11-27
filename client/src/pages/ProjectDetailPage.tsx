@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { Navigation } from "@/components/Navigation";
@@ -6,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, MapPin, Calendar, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, ArrowRight } from "lucide-react";
 import type { Project } from "@shared/schema";
 
 import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
@@ -15,7 +14,6 @@ export default function ProjectDetailPage() {
   const params = useParams();
   const projectId = params.id;
   const [, setLocation] = useLocation();
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const { data: project, isLoading, error } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -64,14 +62,6 @@ export default function ProjectDetailPage() {
     ? project.images 
     : [livingRoom];
 
-  const goToPrevious = () => {
-    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
-  const goToNext = () => {
-    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
   return (
     <div className="min-h-screen">
       <Navigation />
@@ -88,69 +78,24 @@ export default function ProjectDetailPage() {
             Back to Projects
           </Button>
 
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
-            <div className="space-y-4">
-              {/* Main Image */}
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
-                <img
-                  src={images[currentImageIndex]}
-                  alt={`${project.title} - Image ${currentImageIndex + 1}`}
-                  className="w-full h-full object-cover"
-                />
-                
-                {/* Navigation Arrows */}
-                {images.length > 1 && (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={goToPrevious}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full"
-                      data-testid="button-prev-image"
-                    >
-                      <ChevronLeft className="h-6 w-6" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={goToNext}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full"
-                      data-testid="button-next-image"
-                    >
-                      <ChevronRight className="h-6 w-6" />
-                    </Button>
-                    
-                    {/* Image Counter */}
-                    <div className="absolute top-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
-                      {currentImageIndex + 1} / {images.length}
-                    </div>
-                  </>
-                )}
+          <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
+            {/* Images Grid */}
+            <div className="lg:col-span-2">
+              <div className="grid grid-cols-2 gap-4">
+                {images.map((img, index) => (
+                  <div
+                    key={index}
+                    className="aspect-square rounded-lg overflow-hidden bg-muted"
+                    data-testid={`image-${index}`}
+                  >
+                    <img
+                      src={img}
+                      alt={`${project.title} - Image ${index + 1}`}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                ))}
               </div>
-
-              {/* Thumbnail Strip */}
-              {images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  {images.map((img, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentImageIndex(index)}
-                      className={`flex-shrink-0 aspect-square w-16 rounded-lg overflow-hidden transition-all ${
-                        index === currentImageIndex
-                          ? "ring-2 ring-foreground"
-                          : "opacity-60 hover:opacity-100"
-                      }`}
-                      data-testid={`button-thumbnail-${index}`}
-                    >
-                      <img
-                        src={img}
-                        alt={`Thumbnail ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div>
