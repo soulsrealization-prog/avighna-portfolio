@@ -40,6 +40,7 @@ export default function AdminProjectForm() {
   const [imageUrl, setImageUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const MAX_IMAGES = 30;
 
   const { data: existingProject, isLoading } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -113,6 +114,14 @@ export default function AdminProjectForm() {
 
   const addImage = () => {
     if (imageUrl.trim()) {
+      if (formData.images.length >= MAX_IMAGES) {
+        toast({
+          title: "Limit Reached",
+          description: `Maximum ${MAX_IMAGES} images allowed per project.`,
+          variant: "destructive",
+        });
+        return;
+      }
       setFormData({
         ...formData,
         images: [...formData.images, imageUrl.trim()],
@@ -125,9 +134,19 @@ export default function AdminProjectForm() {
     const files = e.target.files;
     if (!files) return;
 
+    const remainingSlots = MAX_IMAGES - formData.images.length;
+    if (remainingSlots <= 0) {
+      toast({
+        title: "Limit Reached",
+        description: `Maximum ${MAX_IMAGES} images allowed per project.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsUploading(true);
     try {
-      for (const file of Array.from(files)) {
+      for (const file of Array.from(files).slice(0, remainingSlots)) {
         const formDataObj = new FormData();
         formDataObj.append("file", file);
         formDataObj.append("upload_preset", "avighna_projects");
@@ -291,19 +310,24 @@ export default function AdminProjectForm() {
               </div>
 
               <div className="space-y-4">
-                <Label>Project Images</Label>
+                <div className="flex items-center justify-between">
+                  <Label>Project Images</Label>
+                  <span className="text-xs text-muted-foreground">{formData.images.length}/{MAX_IMAGES}</span>
+                </div>
                 <div className="space-y-2">
                   <div className="flex gap-2">
                     <Input
                       placeholder="Paste image URL"
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
+                      disabled={formData.images.length >= MAX_IMAGES}
                       data-testid="input-image-url"
                     />
                     <Button
                       type="button"
                       variant="outline"
                       onClick={addImage}
+                      disabled={formData.images.length >= MAX_IMAGES || !imageUrl.trim()}
                       data-testid="button-add-image"
                     >
                       Add URL
@@ -316,14 +340,14 @@ export default function AdminProjectForm() {
                       accept="image/*"
                       multiple
                       onChange={handleImageUpload}
-                      disabled={isUploading}
+                      disabled={isUploading || formData.images.length >= MAX_IMAGES}
                       data-testid="input-image-upload"
                       className="flex-1"
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      disabled={!fileInputRef.current?.files?.length || isUploading}
+                      disabled={!fileInputRef.current?.files?.length || isUploading || formData.images.length >= MAX_IMAGES}
                       data-testid="button-upload-images"
                     >
                       {isUploading ? "Uploading..." : "Upload"}
@@ -331,7 +355,7 @@ export default function AdminProjectForm() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Upload image files directly from your computer or paste image URLs. Cloudinary handles storage automatically.
+                  Upload up to {MAX_IMAGES} images for this project. Cloudinary handles storage automatically.
                 </p>
 
                 {formData.images.length > 0 && (
@@ -367,7 +391,7 @@ export default function AdminProjectForm() {
                   <div className="border-2 border-dashed rounded-md p-8 text-center">
                     <ImageIcon className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
                     <p className="text-muted-foreground">
-                      No images added yet. Add image URLs above.
+                      No images added yet. Add image URLs or upload files above.
                     </p>
                   </div>
                 )}
