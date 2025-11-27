@@ -49,20 +49,20 @@ export function Navigation() {
       )}
       data-testid="header-navigation"
     >
-      <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between" style={{ minHeight: '80px' }}>
         <a
           href="/"
           onClick={(e) => {
             e.preventDefault();
             handleNavClick("/");
           }}
-          className="h-16 flex items-center"
+          className="flex items-center"
           data-testid="link-logo"
         >
           <img 
             src="/logo.png" 
             alt="Avighna Infra & Interiors" 
-            className="h-full w-auto object-contain drop-shadow-md"
+            className="h-24 w-auto object-contain drop-shadow-md"
           />
         </a>
 
