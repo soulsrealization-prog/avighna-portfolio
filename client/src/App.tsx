@@ -10,6 +10,7 @@ import AboutPage from "@/pages/AboutPage";
 import ServicesPage from "@/pages/ServicesPage";
 import ProjectsPage from "@/pages/ProjectsPage";
 import ProjectDetailPage from "@/pages/ProjectDetailPage";
+import RoomGalleryPage from "@/pages/RoomGalleryPage";
 import ContactPage from "@/pages/ContactPage";
 import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/services" component={ServicesPage} />
       <Route path="/projects" component={ProjectsPage} />
       <Route path="/projects/:id" component={ProjectDetailPage} />
+      <Route path="/room-gallery" component={RoomGalleryPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/admin" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />

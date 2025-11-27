@@ -31,8 +31,8 @@ export function RoomCategories({ onRoomClick }: RoomCategoriesProps) {
     if (onRoomClick) {
       onRoomClick(room);
     } else {
-      // Navigate to projects page filtered by room type
-      setLocation(`/projects?room=${room.id}`);
+      // Navigate to room gallery page to show all images
+      setLocation(`/room-gallery?room=${room.id}`);
     }
   };
 
