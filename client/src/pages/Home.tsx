@@ -10,11 +10,17 @@ import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FeaturedProjects } from "@/components/FeaturedProjects";
+import { ProjectsByRoom } from "@/components/ProjectsByRoom";
 import type { Project } from "@shared/schema";
 
 export default function Home() {
   const { data: projects = [] } = useQuery<Project[]>({
     queryKey: ["/api/projects?featured=true"],
+  });
+
+  // Get all interior projects for room display
+  const { data: interiorProjects = [] } = useQuery<Project[]>({
+    queryKey: ["/api/projects", "category", "interior"],
   });
 
   return (
@@ -25,6 +31,7 @@ export default function Home() {
       <Services />
       <RoomCategories />
       <FeaturedProjects projects={projects} />
+      <ProjectsByRoom projects={interiorProjects} />
       <HowItWorks />
       <About />
       <Contact />
