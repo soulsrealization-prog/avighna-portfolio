@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,14 +16,26 @@ import { insertHeroSchema, type HeroContent } from "@shared/schema";
 export default function AdminHeroPage() {
   const { toast } = useToast();
 
-  const { data: hero } = useQuery<HeroContent>({
+  const { data: hero, isLoading } = useQuery<HeroContent>({
     queryKey: ["/api/content/hero"],
   });
 
   const form = useForm({
     resolver: zodResolver(insertHeroSchema),
-    values: hero || { title: "", subtitle: "", ctaText: "", backgroundImage: "" },
+    defaultValues: { title: "", subtitle: "", ctaText: "", backgroundImage: "" },
   });
+
+  // Update form when data loads
+  useEffect(() => {
+    if (hero) {
+      form.reset({
+        title: hero.title || "",
+        subtitle: hero.subtitle || "",
+        ctaText: hero.ctaText || "",
+        backgroundImage: hero.backgroundImage || "",
+      });
+    }
+  }, [hero, form]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("/api/content/hero", "PATCH", data),
@@ -34,6 +47,16 @@ export default function AdminHeroPage() {
       toast({ title: "Error", description: "Failed to update hero section" });
     },
   });
+
+  if (isLoading) {
+    return (
+      <AdminLayout>
+        <div className="max-w-2xl">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>

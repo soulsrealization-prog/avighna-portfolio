@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,14 +16,27 @@ import { insertAboutSchema, type AboutContent } from "@shared/schema";
 export default function AdminAboutPage() {
   const { toast } = useToast();
 
-  const { data: about } = useQuery<AboutContent>({
+  const { data: about, isLoading } = useQuery<AboutContent>({
     queryKey: ["/api/content/about"],
   });
 
   const form = useForm({
     resolver: zodResolver(insertAboutSchema),
-    values: about || { title: "", description: "", mission: "", vision: "", image: "" },
+    defaultValues: { title: "", description: "", mission: "", vision: "", image: "" },
   });
+
+  // Update form when data loads
+  useEffect(() => {
+    if (about) {
+      form.reset({
+        title: about.title || "",
+        description: about.description || "",
+        mission: about.mission || "",
+        vision: about.vision || "",
+        image: about.image || "",
+      });
+    }
+  }, [about, form]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("/api/content/about", "PATCH", data),
@@ -34,6 +48,16 @@ export default function AdminAboutPage() {
       toast({ title: "Error", description: "Failed to update about section" });
     },
   });
+
+  if (isLoading) {
+    return (
+      <AdminLayout>
+        <div className="max-w-2xl">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>
