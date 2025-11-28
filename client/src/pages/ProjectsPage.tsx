@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Project } from "@shared/schema";
+import { getRoomSections } from "@shared/schema";
 
 import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
 import kitchen from "@assets/generated_images/modern_luxury_kitchen_interior.png";
@@ -123,9 +124,19 @@ export default function ProjectsPage() {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProjects.map((project, index) => {
-                const imageUrl = project.images && project.images.length > 0
-                  ? project.images[0]
-                  : placeholderImages[index % placeholderImages.length];
+                // For interior projects, use first image from living room; otherwise use images array
+                let imageUrl: string;
+                if (project.category === "interior") {
+                  const roomSections = getRoomSections(project.roomSections);
+                  const livingRoomImages = roomSections.living || [];
+                  imageUrl = livingRoomImages.length > 0 
+                    ? livingRoomImages[0]
+                    : placeholderImages[index % placeholderImages.length];
+                } else {
+                  imageUrl = project.images && project.images.length > 0
+                    ? project.images[0]
+                    : placeholderImages[index % placeholderImages.length];
+                }
 
                 return (
                   <Card
