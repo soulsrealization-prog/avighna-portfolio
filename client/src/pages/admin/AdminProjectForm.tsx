@@ -69,9 +69,19 @@ export default function AdminProjectForm() {
         location: existingProject.location || "",
         year: existingProject.year || "",
         images: existingProject.images || [],
-        roomSections: roomSections,
+        roomSections: roomSections || {},
         featured: existingProject.featured,
       });
+      
+      // Find first room with images to auto-select
+      if (existingProject.category === "interior") {
+        const firstRoomWithImages = roomTypes.find(
+          room => roomSections && roomSections[room.id as keyof RoomSections]?.length > 0
+        );
+        if (firstRoomWithImages) {
+          setSelectedRoom(firstRoomWithImages.id);
+        }
+      }
     }
   }, [existingProject]);
 
