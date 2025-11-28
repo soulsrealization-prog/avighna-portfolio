@@ -219,7 +219,7 @@ export default function ContactPage() {
 
               <div className="aspect-video rounded-lg overflow-hidden bg-muted">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.3652819753387!2d78.3975379!3d17.3552035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb97645abcde17:0x6079586702de68b3!8m2!3d17.3552035!4d78.3975379!16s%2Fg%2F11t46s9m4k"
+                  src="https://www.google.com/maps?q=Avighna+Infra+Interiors+Hyderabad&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
