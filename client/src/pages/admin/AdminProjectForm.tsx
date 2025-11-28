@@ -18,7 +18,17 @@ import { ArrowLeft, Save, X, Image as ImageIcon } from "lucide-react";
 import AdminLayout from "./AdminLayout";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Project } from "@shared/schema";
+import type { Project, RoomSections } from "@shared/schema";
+import { getRoomSections } from "@shared/schema";
+
+const roomTypes = [
+  { id: "living", label: "Living Room" },
+  { id: "kitchen", label: "Kitchen" },
+  { id: "bedroom", label: "Bedroom" },
+  { id: "bathroom", label: "Bathroom" },
+  { id: "dining", label: "Dining Room" },
+  { id: "foyer", label: "Entrance" },
+];
 
 export default function AdminProjectForm() {
   const params = useParams();
@@ -31,17 +41,18 @@ export default function AdminProjectForm() {
     title: "",
     description: "",
     category: "interior",
-    room: undefined as string | undefined,
     location: "",
     year: "",
     images: [] as string[],
+    roomSections: {} as RoomSections,
     featured: false,
   });
 
   const [imageUrl, setImageUrl] = useState("");
+  const [selectedRoom, setSelectedRoom] = useState("living");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const MAX_IMAGES = 30;
+  const MAX_IMAGES_PER_ROOM = 10;
 
   const { data: existingProject, isLoading } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -50,14 +61,15 @@ export default function AdminProjectForm() {
 
   useEffect(() => {
     if (existingProject) {
+      const roomSections = getRoomSections(existingProject.roomSections);
       setFormData({
         title: existingProject.title,
         description: existingProject.description,
         category: existingProject.category,
-        room: existingProject.room || undefined,
         location: existingProject.location || "",
         year: existingProject.year || "",
         images: existingProject.images || [],
+        roomSections: roomSections,
         featured: existingProject.featured,
       });
     }
@@ -65,7 +77,17 @@ export default function AdminProjectForm() {
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      return apiRequest("POST", "/api/projects", data);
+      const submitData = {
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        location: data.location,
+        year: data.year,
+        featured: data.featured,
+        images: data.category === "construction" ? data.images : [],
+        roomSections: data.category === "interior" ? JSON.stringify(data.roomSections) : null,
+      };
+      return apiRequest("POST", "/api/projects", submitData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
@@ -86,7 +108,17 @@ export default function AdminProjectForm() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      return apiRequest("PUT", `/api/projects/${projectId}`, data);
+      const submitData = {
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        location: data.location,
+        year: data.year,
+        featured: data.featured,
+        images: data.category === "construction" ? data.images : [],
+        roomSections: data.category === "interior" ? JSON.stringify(data.roomSections) : null,
+      };
+      return apiRequest("PUT", `/api/projects/${projectId}`, submitData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
@@ -107,6 +139,32 @@ export default function AdminProjectForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (formData.category === "interior") {
+      // Check if at least one room has images
+      const hasImages = Object.values(formData.roomSections).some(
+        (images) => images && images.length > 0
+      );
+      if (!hasImages) {
+        toast({
+          title: "No Images",
+          description: "Please add at least one image for any room type.",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else {
+      // For construction projects, check images array
+      if (formData.images.length === 0) {
+        toast({
+          title: "No Images",
+          description: "Please add at least one image.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
     if (isEditing) {
       updateMutation.mutate(formData);
     } else {
@@ -116,18 +174,37 @@ export default function AdminProjectForm() {
 
   const addImage = () => {
     if (imageUrl.trim()) {
-      if (formData.images.length >= MAX_IMAGES) {
-        toast({
-          title: "Limit Reached",
-          description: `Maximum ${MAX_IMAGES} images allowed per project.`,
-          variant: "destructive",
+      if (formData.category === "interior") {
+        const currentRoomImages = formData.roomSections[selectedRoom as keyof RoomSections] || [];
+        if (currentRoomImages.length >= MAX_IMAGES_PER_ROOM) {
+          toast({
+            title: "Limit Reached",
+            description: `Maximum ${MAX_IMAGES_PER_ROOM} images per room allowed.`,
+            variant: "destructive",
+          });
+          return;
+        }
+        setFormData({
+          ...formData,
+          roomSections: {
+            ...formData.roomSections,
+            [selectedRoom]: [...currentRoomImages, imageUrl.trim()],
+          },
         });
-        return;
+      } else {
+        if (formData.images.length >= 30) {
+          toast({
+            title: "Limit Reached",
+            description: "Maximum 30 images allowed per project.",
+            variant: "destructive",
+          });
+          return;
+        }
+        setFormData({
+          ...formData,
+          images: [...formData.images, imageUrl.trim()],
+        });
       }
-      setFormData({
-        ...formData,
-        images: [...formData.images, imageUrl.trim()],
-      });
       setImageUrl("");
     }
   };
@@ -136,19 +213,9 @@ export default function AdminProjectForm() {
     const files = e.target.files;
     if (!files) return;
 
-    const remainingSlots = MAX_IMAGES - formData.images.length;
-    if (remainingSlots <= 0) {
-      toast({
-        title: "Limit Reached",
-        description: `Maximum ${MAX_IMAGES} images allowed per project.`,
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsUploading(true);
     try {
-      for (const file of Array.from(files).slice(0, remainingSlots)) {
+      for (const file of Array.from(files)) {
         const formDataObj = new FormData();
         formDataObj.append("file", file);
         formDataObj.append("upload_preset", "avighna_projects");
@@ -164,10 +231,25 @@ export default function AdminProjectForm() {
 
         if (response.ok) {
           const data = await response.json();
-          setFormData((prev) => ({
-            ...prev,
-            images: [...prev.images, data.secure_url],
-          }));
+          if (formData.category === "interior") {
+            const currentRoomImages = formData.roomSections[selectedRoom as keyof RoomSections] || [];
+            if (currentRoomImages.length < MAX_IMAGES_PER_ROOM) {
+              setFormData((prev) => ({
+                ...prev,
+                roomSections: {
+                  ...prev.roomSections,
+                  [selectedRoom]: [...currentRoomImages, data.secure_url],
+                },
+              }));
+            }
+          } else {
+            if (formData.images.length < 30) {
+              setFormData((prev) => ({
+                ...prev,
+                images: [...prev.images, data.secure_url],
+              }));
+            }
+          }
         } else {
           toast({
             title: "Upload Failed",
@@ -190,14 +272,29 @@ export default function AdminProjectForm() {
     }
   };
 
-  const removeImage = (index: number) => {
-    setFormData({
-      ...formData,
-      images: formData.images.filter((_, i) => i !== index),
-    });
+  const removeImage = (index: number, room?: string) => {
+    if (room) {
+      const images = formData.roomSections[room as keyof RoomSections] || [];
+      setFormData({
+        ...formData,
+        roomSections: {
+          ...formData.roomSections,
+          [room]: images.filter((_, i) => i !== index),
+        },
+      });
+    } else {
+      setFormData({
+        ...formData,
+        images: formData.images.filter((_, i) => i !== index),
+      });
+    }
   };
 
   const isPending = createMutation.isPending || updateMutation.isPending;
+  const isInterior = formData.category === "interior";
+  const currentRoomImages = isInterior 
+    ? (formData.roomSections[selectedRoom as keyof RoomSections] || [])
+    : formData.images;
 
   if (isEditing && isLoading) {
     return (
@@ -256,42 +353,18 @@ export default function AdminProjectForm() {
                   <Select
                     value={formData.category}
                     onValueChange={(value) =>
-                      setFormData({ ...formData, category: value, room: undefined })
+                      setFormData({ ...formData, category: value })
                     }
                   >
                     <SelectTrigger id="category" data-testid="select-category">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="interior">Interior</SelectItem>
+                      <SelectItem value="interior">Interior Design</SelectItem>
                       <SelectItem value="construction">Construction</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-
-                {formData.category === "interior" && (
-                  <div className="space-y-2">
-                    <Label htmlFor="room">Room Type *</Label>
-                    <Select
-                      value={formData.room || ""}
-                      onValueChange={(value) =>
-                        setFormData({ ...formData, room: value || undefined })
-                      }
-                    >
-                      <SelectTrigger id="room" data-testid="select-room">
-                        <SelectValue placeholder="Select a room type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="living">Living Room</SelectItem>
-                        <SelectItem value="kitchen">Kitchen</SelectItem>
-                        <SelectItem value="bedroom">Bedroom</SelectItem>
-                        <SelectItem value="bathroom">Bathroom</SelectItem>
-                        <SelectItem value="dining">Dining Room</SelectItem>
-                        <SelectItem value="foyer">Entrance</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="location">Location</Label>
@@ -335,25 +408,49 @@ export default function AdminProjectForm() {
                 />
               </div>
 
-              <div className="space-y-4">
+              {/* Image Upload Section */}
+              <div className="space-y-4 border-t pt-6">
                 <div className="flex items-center justify-between">
-                  <Label>Project Images</Label>
-                  <span className="text-xs text-muted-foreground">{formData.images.length}/{MAX_IMAGES}</span>
+                  <Label>Project Images *</Label>
+                  {isInterior && (
+                    <span className="text-xs text-muted-foreground">
+                      {currentRoomImages.length}/{MAX_IMAGES_PER_ROOM} images for {roomTypes.find(r => r.id === selectedRoom)?.label}
+                    </span>
+                  )}
                 </div>
+
+                {isInterior && (
+                  <div className="space-y-2">
+                    <Label htmlFor="room-select">Select Room Type for Images</Label>
+                    <Select value={selectedRoom} onValueChange={setSelectedRoom}>
+                      <SelectTrigger id="room-select" data-testid="select-room-upload">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {roomTypes.map((room) => (
+                          <SelectItem key={room.id} value={room.id}>
+                            {room.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <div className="flex gap-2">
                     <Input
                       placeholder="Paste image URL"
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
-                      disabled={formData.images.length >= MAX_IMAGES}
+                      disabled={currentRoomImages.length >= MAX_IMAGES_PER_ROOM}
                       data-testid="input-image-url"
                     />
                     <Button
                       type="button"
                       variant="outline"
                       onClick={addImage}
-                      disabled={formData.images.length >= MAX_IMAGES || !imageUrl.trim()}
+                      disabled={currentRoomImages.length >= MAX_IMAGES_PER_ROOM || !imageUrl.trim()}
                       data-testid="button-add-image"
                     >
                       Add URL
@@ -366,54 +463,64 @@ export default function AdminProjectForm() {
                       accept="image/*"
                       multiple
                       onChange={handleImageUpload}
-                      disabled={isUploading || formData.images.length >= MAX_IMAGES}
+                      disabled={isUploading || currentRoomImages.length >= MAX_IMAGES_PER_ROOM}
                       data-testid="input-image-upload"
                       className="flex-1"
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      disabled={!fileInputRef.current?.files?.length || isUploading || formData.images.length >= MAX_IMAGES}
+                      disabled={!fileInputRef.current?.files?.length || isUploading || currentRoomImages.length >= MAX_IMAGES_PER_ROOM}
                       data-testid="button-upload-images"
                     >
                       {isUploading ? "Uploading..." : "Upload"}
                     </Button>
                   </div>
                 </div>
+
                 <p className="text-sm text-muted-foreground">
-                  Upload up to {MAX_IMAGES} images for this project ({formData.images.length}/{MAX_IMAGES}). Cloudinary handles storage automatically.
+                  {isInterior
+                    ? `Upload up to ${MAX_IMAGES_PER_ROOM} images per room type. Select different rooms to upload images for each.`
+                    : "Upload up to 30 images for this project."} Cloudinary handles storage automatically.
                 </p>
 
-                {formData.images.length > 0 && (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {formData.images.map((url, index) => (
-                      <div
-                        key={index}
-                        className="relative aspect-video rounded-md overflow-hidden bg-muted"
-                      >
-                        <img
-                          src={url}
-                          alt={`Project image ${index + 1}`}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = "";
-                            (e.target as HTMLImageElement).alt = "Failed to load";
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeImage(index)}
-                          className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90"
-                          data-testid={`button-remove-image-${index}`}
+                {currentRoomImages.length > 0 && (
+                  <div>
+                    <h4 className="font-medium mb-2">
+                      {isInterior 
+                        ? `${roomTypes.find(r => r.id === selectedRoom)?.label} Images`
+                        : "Project Images"}
+                    </h4>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      {currentRoomImages.map((url, index) => (
+                        <div
+                          key={index}
+                          className="relative aspect-video rounded-md overflow-hidden bg-muted"
                         >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
+                          <img
+                            src={url}
+                            alt={`Image ${index + 1}`}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = "";
+                              (e.target as HTMLImageElement).alt = "Failed to load";
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeImage(index, isInterior ? selectedRoom : undefined)}
+                            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90"
+                            data-testid={`button-remove-image-${index}`}
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 
-                {formData.images.length === 0 && (
+                {currentRoomImages.length === 0 && (
                   <div className="border-2 border-dashed rounded-md p-8 text-center">
                     <ImageIcon className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
                     <p className="text-muted-foreground">
