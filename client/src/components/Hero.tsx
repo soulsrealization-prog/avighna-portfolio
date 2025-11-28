@@ -13,6 +13,10 @@ export function Hero() {
   });
 
   const backgroundImage = heroContent?.backgroundImage || heroImage;
+  // Add cache busting for dynamically loaded images
+  const imageSrc = backgroundImage?.startsWith('http') 
+    ? backgroundImage 
+    : `${backgroundImage}?v=${heroContent?.updatedAt}`;
   const title = heroContent?.title || "Transforming Spaces with Function & Elegance";
   const subtitle = heroContent?.subtitle || "We craft exceptional interiors that blend timeless design with modern functionality. From concept to completion, we bring your vision to life.";
   const ctaText = heroContent?.ctaText || "View Our Projects";
@@ -25,9 +29,10 @@ export function Hero() {
     >
       <div className="absolute inset-0 z-0">
         <img
-          src={backgroundImage}
+          src={imageSrc}
           alt="Luxury interior design"
           className="w-full h-full object-cover"
+          key={imageSrc}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
       </div>
