@@ -22,10 +22,10 @@ export const projects = pgTable("projects", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(), // "interior" or "construction"
-  room: text("room"), // for interior projects: "living", "kitchen", "bedroom", "bathroom", "dining", "foyer"
   location: text("location"),
   year: text("year"),
   images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
+  roomSections: text("room_sections"), // JSON string for interior projects: {"living": [...], "kitchen": [...], ...}
   featured: boolean("featured").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -53,3 +53,26 @@ export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
 export type InsertCompanyStats = z.infer<typeof insertCompanyStatsSchema>;
 export type CompanyStats = typeof companyStats.$inferSelect;
+
+// Room sections type for interior projects
+export type RoomSections = {
+  living?: string[];
+  kitchen?: string[];
+  bedroom?: string[];
+  bathroom?: string[];
+  dining?: string[];
+  foyer?: string[];
+};
+
+export const getRoomSections = (roomSectionsJson: string | null | undefined): RoomSections => {
+  if (!roomSectionsJson) return {};
+  try {
+    return JSON.parse(roomSectionsJson);
+  } catch {
+    return {};
+  }
+};
+
+export const stringifyRoomSections = (roomSections: RoomSections): string => {
+  return JSON.stringify(roomSections);
+};

@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ArrowLeft, MapPin, Calendar, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { Project } from "@shared/schema";
-
-import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
+import type { Project, RoomSections } from "@shared/schema";
+import { getRoomSections } from "@shared/schema";
 
 export default function ProjectDetailPage() {
   const params = useParams();
   const projectId = params.id;
   const [, setLocation] = useLocation();
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<string>("living");
 
   const { data: project, isLoading, error } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -61,27 +61,31 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const images = project.images && project.images.length > 0 
-    ? project.images 
-    : [livingRoom];
+  const isInteriorProject = project.category === "interior";
+  const roomSections = isInteriorProject ? getRoomSections(project.roomSections) : {};
+  
+  // For interior projects, get images for selected room; for construction, use all images
+  const currentImages = isInteriorProject 
+    ? (roomSections[selectedRoom as keyof RoomSections] || [])
+    : project.images;
 
-  const getRoomLabel = (room: string | null | undefined): string => {
-    if (!room) return "";
-    const roomMap: Record<string, string> = {
-      living: "Living Room",
-      kitchen: "Kitchen",
-      bedroom: "Bedroom",
-      bathroom: "Bathroom",
-      dining: "Dining Room",
-      foyer: "Foyer/Entrance",
-    };
-    return roomMap[room] || room;
+  const roomLabels: Record<string, string> = {
+    living: "Living Room",
+    kitchen: "Kitchen",
+    bedroom: "Bedroom",
+    bathroom: "Bathroom",
+    dining: "Dining Room",
+    foyer: "Foyer/Entrance",
   };
+
+  const availableRooms = isInteriorProject 
+    ? Object.keys(roomSections).sort() as Array<keyof RoomSections>
+    : [];
 
   const goToPrevious = () => {
     if (selectedImageIndex !== null) {
       setSelectedImageIndex(
-        selectedImageIndex === 0 ? images.length - 1 : selectedImageIndex - 1
+        selectedImageIndex === 0 ? currentImages.length - 1 : selectedImageIndex - 1
       );
     }
   };
@@ -89,7 +93,7 @@ export default function ProjectDetailPage() {
   const goToNext = () => {
     if (selectedImageIndex !== null) {
       setSelectedImageIndex(
-        selectedImageIndex === images.length - 1 ? 0 : selectedImageIndex + 1
+        selectedImageIndex === currentImages.length - 1 ? 0 : selectedImageIndex + 1
       );
     }
   };
@@ -118,11 +122,6 @@ export default function ProjectDetailPage() {
               <Badge variant="outline" className="capitalize">
                 {project.category}
               </Badge>
-              {project.room && (
-                <Badge variant="outline" className="capitalize">
-                  {getRoomLabel(project.room)}
-                </Badge>
-              )}
               {project.featured && (
                 <Badge variant="secondary">Featured</Badge>
               )}
@@ -131,13 +130,6 @@ export default function ProjectDetailPage() {
             <h1 className="font-serif text-4xl md:text-5xl font-light tracking-tight mb-6">
               {project.title}
             </h1>
-
-            {/* Room Type for Interior Projects */}
-            {project.category === "interior" && project.room && (
-              <p className="text-lg text-muted-foreground mb-4">
-                <span className="font-medium">Room Type:</span> {getRoomLabel(project.room)}
-              </p>
-            )}
 
             {/* Location and Year */}
             <div className="flex flex-wrap gap-6 mb-8 text-muted-foreground">
@@ -177,14 +169,36 @@ export default function ProjectDetailPage() {
 
           {/* Images Gallery Section */}
           <div className="mt-20 border-t pt-16">
-            {/* Interior Project - Room-based sections */}
-            {project.category === "interior" && project.room ? (
+            {/* Interior Project - Room Tabs */}
+            {isInteriorProject ? (
               <div>
+                {/* Room Selector Tabs */}
+                <div className="flex flex-wrap gap-2 mb-8 border-b pb-4">
+                  {availableRooms.map((room) => (
+                    <button
+                      key={room}
+                      onClick={() => {
+                        setSelectedRoom(room);
+                        setSelectedImageIndex(null);
+                      }}
+                      className={`px-4 py-2 rounded-md transition-colors font-medium ${
+                        selectedRoom === room
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:bg-muted/80"
+                      }`}
+                      data-testid={`button-room-${room}`}
+                    >
+                      {roomLabels[room] || room}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Room Images Gallery */}
                 <h2 className="font-serif text-3xl mb-10 font-light">
-                  {getRoomLabel(project.room)}
+                  {roomLabels[selectedRoom] || selectedRoom}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {images.map((img, index) => (
+                  {currentImages.map((img, index) => (
                     <button
                       key={index}
                       onClick={() => setSelectedImageIndex(index)}
@@ -193,7 +207,7 @@ export default function ProjectDetailPage() {
                     >
                       <img
                         src={img}
-                        alt={`${project.title} - Image ${index + 1}`}
+                        alt={`${project.title} - ${roomLabels[selectedRoom]} ${index + 1}`}
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                       />
                     </button>
@@ -205,7 +219,7 @@ export default function ProjectDetailPage() {
               <div>
                 <h2 className="font-serif text-3xl mb-10 font-light">Project Gallery</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {images.map((img, index) => (
+                  {currentImages.map((img, index) => (
                     <button
                       key={index}
                       onClick={() => setSelectedImageIndex(index)}
@@ -247,7 +261,7 @@ export default function ProjectDetailPage() {
               <>
                 <div className="w-full flex items-center justify-center px-4 py-8">
                   <img
-                    src={images[selectedImageIndex]}
+                    src={currentImages[selectedImageIndex]}
                     alt={`${project.title} - Image ${selectedImageIndex + 1}`}
                     className="max-w-full max-h-[70vh] object-contain"
                     data-testid="image-lightbox-main"
@@ -268,7 +282,7 @@ export default function ProjectDetailPage() {
 
                   {/* Image Counter */}
                   <div className="text-white text-sm font-medium">
-                    {selectedImageIndex + 1} / {images.length}
+                    {selectedImageIndex + 1} / {currentImages.length}
                   </div>
 
                   {/* Next Button */}
@@ -284,7 +298,7 @@ export default function ProjectDetailPage() {
 
                 {/* Thumbnail Strip */}
                 <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/50 to-transparent flex gap-2 overflow-x-auto">
-                  {images.map((img, index) => (
+                  {currentImages.map((img, index) => (
                     <button
                       key={index}
                       onClick={() => setSelectedImageIndex(index)}

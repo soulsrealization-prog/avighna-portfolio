@@ -68,15 +68,10 @@ export async function registerRoutes(
   // Public Project Routes
   app.get("/api/projects", async (req, res) => {
     try {
-      const { category, featured, room } = req.query;
+      const { category, featured } = req.query;
       
       if (featured === "true") {
         const projects = await storage.getFeaturedProjects();
-        return res.json(projects);
-      }
-      
-      if (room && typeof room === "string") {
-        const projects = await storage.getProjectsByRoom(room);
         return res.json(projects);
       }
       
