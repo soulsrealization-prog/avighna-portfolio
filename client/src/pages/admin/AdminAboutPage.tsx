@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ImageUploadField } from "@/components/ImageUploadField";
 import AdminLayout from "./AdminLayout";
 import { insertAboutSchema, type AboutContent } from "@shared/schema";
 
@@ -107,21 +108,14 @@ export default function AdminAboutPage() {
                   name="image"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Image URL</FormLabel>
-                      {field.value && (
-                        <div className="mb-4 rounded-md overflow-hidden border">
-                          <img 
-                            src={field.value} 
-                            alt="About preview" 
-                            className="w-full h-48 object-cover"
-                            onError={(e) => {
-                              e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e5e7eb' width='400' height='300'/%3E%3C/svg%3E";
-                            }}
-                          />
-                        </div>
-                      )}
+                      <FormLabel>Image</FormLabel>
                       <FormControl>
-                        <Input placeholder="https://..." {...field} value={field.value || ""} data-testid="input-about-image" />
+                        <ImageUploadField 
+                          value={field.value}
+                          onChange={field.onChange}
+                          label="About Image"
+                          previewHeight="h-48"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

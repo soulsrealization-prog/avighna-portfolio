@@ -1,0 +1,84 @@
+import { useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import { Upload, X } from "lucide-react";
+
+interface ImageUploadFieldProps {
+  value: string | null | undefined;
+  onChange: (url: string | null) => void;
+  label?: string;
+  previewHeight?: string;
+}
+
+export function ImageUploadField({ 
+  value, 
+  onChange, 
+  label = "Image Preview",
+  previewHeight = "h-48"
+}: ImageUploadFieldProps) {
+  const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        onChange(result);
+      };
+      reader.readAsDataURL(file);
+    }
+  }, [onChange]);
+
+  const handleClear = useCallback(() => {
+    onChange(null);
+  }, [onChange]);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          asChild
+          data-testid="button-upload-image"
+        >
+          <label className="cursor-pointer">
+            <Upload className="h-4 w-4 mr-2" />
+            Upload Image
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileSelect}
+              className="hidden"
+              data-testid="input-file-upload"
+            />
+          </label>
+        </Button>
+        {value && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleClear}
+            data-testid="button-clear-image"
+          >
+            <X className="h-4 w-4" />
+            Clear
+          </Button>
+        )}
+      </div>
+
+      {value && (
+        <div className={`rounded-md overflow-hidden border ${previewHeight}`}>
+          <img 
+            src={value} 
+            alt={label} 
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e5e7eb' width='400' height='300'/%3E%3C/svg%3E";
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
