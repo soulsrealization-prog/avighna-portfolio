@@ -22,22 +22,13 @@ export const projects = pgTable("projects", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(), // "interior" or "construction"
-  room: text("room"), // for single-room interior projects: "living", "kitchen", "bedroom", "bathroom", "dining", "foyer"
+  room: text("room"), // for interior projects: "living", "kitchen", "bedroom", "bathroom", "dining", "foyer"
   location: text("location"),
   year: text("year"),
-  images: text("images").notNull().default("[]"), // JSON: can be flat array or room-organized array
+  images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
   featured: boolean("featured").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
-
-// Type for room-organized images
-export type RoomImages = Array<{
-  room: string;
-  images: string[];
-}>;
-
-// Type for flat images
-export type FlatImages = string[];
 
 export const companyStats = pgTable("company_stats", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -62,45 +53,3 @@ export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
 export type InsertCompanyStats = z.infer<typeof insertCompanyStatsSchema>;
 export type CompanyStats = typeof companyStats.$inferSelect;
-
-// Helper to parse images from project
-export const getProjectImages = (project: Project): string[] => {
-  try {
-    const parsed = JSON.parse(project.images);
-    // If flat array of strings, return as-is
-    if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "string") {
-      return parsed as string[];
-    }
-    // If room-organized array, flatten all images
-    if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "object" && "images" in parsed[0]) {
-      return (parsed as RoomImages).flatMap(r => r.images);
-    }
-  } catch (e) {
-    // Fallback: try parsing as array
-  }
-  return [];
-};
-
-// Helper to get images by specific room
-export const getImagesByRoom = (project: Project, room: string): string[] => {
-  try {
-    const parsed = JSON.parse(project.images);
-    if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "object" && "images" in parsed[0]) {
-      const roomData = (parsed as RoomImages).find(r => r.room === room);
-      return roomData?.images || [];
-    }
-  } catch (e) {
-    // Fallback
-  }
-  return [];
-};
-
-// Helper to check if project has room-organized images
-export const hasRoomOrganizedImages = (project: Project): boolean => {
-  try {
-    const parsed = JSON.parse(project.images);
-    return Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "object" && "images" in parsed[0];
-  } catch (e) {
-    return false;
-  }
-};
