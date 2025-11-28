@@ -7,7 +7,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { Project } from "@shared/schema";
+import type { Project, RoomSections } from "@shared/schema";
+import { getRoomSections } from "@shared/schema";
 
 const roomNames: Record<string, string> = {
   living: "Living Room",
@@ -21,21 +22,23 @@ const roomNames: Record<string, string> = {
 export default function RoomGalleryPage() {
   const search = useSearch();
   const params = new URLSearchParams(search);
-  const room = params.get("room") || "";
+  const room = params.get("room") || "living";
   const [, setLocation] = useLocation();
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
-    queryKey: ["/api/projects?room=" + room],
+    queryKey: ["/api/projects?category=interior"],
   });
 
-  // Collect all images from all projects
-  const allImages = projects.flatMap((project) => 
-    (project.images || []).map((image) => ({
+  // Collect all images for the selected room from all interior projects
+  const allImages = projects.flatMap((project) => {
+    const roomSections = getRoomSections(project.roomSections);
+    const roomImages = roomSections[room as keyof RoomSections] || [];
+    return roomImages.map((image) => ({
       image,
       projectTitle: project.title,
-    }))
-  );
+    }));
+  });
 
   if (isLoading) {
     return (
