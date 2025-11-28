@@ -8,11 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 const footerLinks = {
   services: [
     { label: "Interior Design", href: "#services" },
-    { label: "Space Planning", href: "#services" },
-    { label: "Project Management", href: "#services" },
-    { label: "Turnkey Solutions", href: "#services" },
-    { label: "Renovation", href: "#services" },
-    { label: "Custom Furniture", href: "#services" },
+    { label: "Construction", href: "#services" },
   ],
   company: [
     { label: "About Us", href: "#about" },
