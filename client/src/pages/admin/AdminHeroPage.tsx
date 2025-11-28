@@ -35,7 +35,7 @@ export default function AdminHeroPage() {
         backgroundImage: hero.backgroundImage || "",
       });
     }
-  }, [hero, form]);
+  }, [hero]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/content/hero", data),

@@ -36,7 +36,7 @@ export default function AdminAboutPage() {
         image: about.image || "",
       });
     }
-  }, [about, form]);
+  }, [about]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/content/about", data),
