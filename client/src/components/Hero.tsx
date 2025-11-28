@@ -1,10 +1,21 @@
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
 import heroImage from "@assets/generated_images/luxury_modern_living_room_interior.png";
+import type { HeroContent } from "@shared/schema";
 
 export function Hero() {
   const [, setLocation] = useLocation();
+  
+  const { data: heroContent } = useQuery<HeroContent>({
+    queryKey: ["/api/content/hero"],
+  });
+
+  const backgroundImage = heroContent?.backgroundImage || heroImage;
+  const title = heroContent?.title || "Transforming Spaces with Function & Elegance";
+  const subtitle = heroContent?.subtitle || "We craft exceptional interiors that blend timeless design with modern functionality. From concept to completion, we bring your vision to life.";
+  const ctaText = heroContent?.ctaText || "View Our Projects";
 
   return (
     <section
@@ -14,7 +25,7 @@ export function Hero() {
     >
       <div className="absolute inset-0 z-0">
         <img
-          src={heroImage}
+          src={backgroundImage}
           alt="Luxury interior design"
           className="w-full h-full object-cover"
         />
@@ -30,11 +41,10 @@ export function Hero() {
             className="font-serif text-5xl md:text-7xl font-light tracking-tight text-white mb-6"
             data-testid="text-hero-headline"
           >
-            Transforming Spaces with Function & Elegance
+            {title}
           </h1>
           <p className="text-lg font-light text-white/90 leading-relaxed mb-8 max-w-xl" data-testid="text-hero-description">
-            We craft exceptional interiors that blend timeless design with modern functionality. 
-            From concept to completion, we bring your vision to life.
+            {subtitle}
           </p>
           <div className="flex flex-wrap gap-4">
             <Button
@@ -43,7 +53,7 @@ export function Hero() {
               className="bg-white text-black hover:bg-white/90 border-white"
               data-testid="button-view-projects"
             >
-              View Our Projects
+              {ctaText}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>

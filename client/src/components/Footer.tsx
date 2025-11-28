@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -5,6 +6,7 @@ import { Facebook, Instagram, Linkedin, Youtube, ArrowRight } from "lucide-react
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import type { FooterContent } from "@shared/schema";
 
 const footerLinks = {
   services: [
@@ -37,6 +39,13 @@ export function Footer() {
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [, setLocation] = useLocation();
+  const { data: footerContent } = useQuery<FooterContent>({
+    queryKey: ["/api/content/footer"],
+  });
+
+  const companyDescription = footerContent?.companyDescription || 
+    "Transforming spaces with function and elegance since 2009. We create exceptional interiors that reflect your unique style.";
+  const copyrightText = footerContent?.copyrightText || "All rights reserved.";
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,8 +80,7 @@ export function Footer() {
               Avighna <span className="text-background/70">Infra & Interiors</span>
             </a>
             <p className="mt-4 text-background/70 leading-relaxed max-w-sm">
-              Transforming spaces with function and elegance since 2009. We create
-              exceptional interiors that reflect your unique style.
+              {companyDescription}
             </p>
 
             <form onSubmit={handleSubscribe} className="mt-6">
@@ -166,7 +174,7 @@ export function Footer() {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-background/70">
-            © {new Date().getFullYear()} Avighna Infra & Interiors. All rights reserved.
+            © {new Date().getFullYear()} Avighna Infra & Interiors. {copyrightText}
           </p>
 
           <div className="flex items-center gap-4">

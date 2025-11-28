@@ -15,6 +15,8 @@ export function ImageUploadField({
   label = "Image Preview",
   previewHeight = "h-48"
 }: ImageUploadFieldProps) {
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
   const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -27,8 +29,12 @@ export function ImageUploadField({
     }
   }, [onChange]);
 
-  const handleClear = useCallback(() => {
+  const handleDelete = useCallback(() => {
     onChange(null);
+    // Trigger file input to open upload dialog
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
   }, [onChange]);
 
   return (
@@ -65,6 +71,7 @@ export function ImageUploadField({
             <Upload className="h-4 w-4 mr-2" />
             Upload Image
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*"
               onChange={handleFileSelect}
@@ -78,11 +85,11 @@ export function ImageUploadField({
             type="button"
             variant="destructive"
             size="sm"
-            onClick={handleClear}
-            data-testid="button-clear-image"
+            onClick={handleDelete}
+            data-testid="button-delete-image"
           >
             <X className="h-4 w-4 mr-2" />
-            Delete Image
+            Delete & Upload New
           </Button>
         )}
       </div>

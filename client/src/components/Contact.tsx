@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import type { ContactInfo as ContactInfoType } from "@shared/schema";
 
 const projectTypes = [
   { value: "residential", label: "Residential Interior" },
@@ -22,7 +24,7 @@ const projectTypes = [
   { value: "other", label: "Other" },
 ];
 
-const contactInfo = [
+const defaultContactInfo = [
   {
     icon: MapPin,
     label: "Visit Us",
@@ -47,6 +49,18 @@ const contactInfo = [
 
 export function Contact() {
   const { toast } = useToast();
+  const { data: apiContactInfo } = useQuery<ContactInfoType>({
+    queryKey: ["/api/contact-info"],
+  });
+
+  const contactInfo = apiContactInfo 
+    ? [
+        { icon: MapPin, label: "Visit Us", value: `${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} - ${apiContactInfo.zipCode}` },
+        { icon: Phone, label: "Call Us", value: apiContactInfo.phone },
+        { icon: Mail, label: "Email Us", value: apiContactInfo.email },
+        { icon: Clock, label: "Working Hours", value: "Mon - Sat: 10:00 AM - 7:00 PM" },
+      ]
+    : defaultContactInfo;
   const [formData, setFormData] = useState({
     name: "",
     email: "",

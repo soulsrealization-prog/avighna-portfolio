@@ -1,11 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Paintbrush, Building2, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
+import * as Icons from "lucide-react";
+import type { Service } from "@shared/schema";
 
-const services = [
+const defaultServices = [
   {
-    icon: Paintbrush,
+    icon: "Paintbrush",
     title: "Interior Design",
     description:
       "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
@@ -13,7 +16,7 @@ const services = [
     features: ["Space Planning", "Color Consultation", "Material Selection", "Custom Furniture"],
   },
   {
-    icon: Building2,
+    icon: "Building2",
     title: "Construction",
     description:
       "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
@@ -24,6 +27,21 @@ const services = [
 
 export function Services() {
   const [, setLocation] = useLocation();
+  const { data: apiServices = [] } = useQuery<Service[]>({
+    queryKey: ["/api/services"],
+  });
+
+  const services = apiServices.length > 0 
+    ? apiServices.map((service) => ({
+        ...service,
+        icon: (Icons as any)[service.icon] || Icons.Palette,
+        category: "interior",
+        features: [],
+      }))
+    : defaultServices.map((s) => ({
+        ...s,
+        icon: (Icons as any)[s.icon],
+      }));
 
   return (
     <section id="services" className="py-24 md:py-32 bg-muted/30" data-testid="section-services">
