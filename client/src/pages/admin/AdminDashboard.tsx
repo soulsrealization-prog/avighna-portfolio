@@ -5,6 +5,7 @@ import { FolderOpen, Building2, Paintbrush, Plus, Star } from "lucide-react";
 import { useLocation } from "wouter";
 import AdminLayout from "./AdminLayout";
 import type { Project } from "@shared/schema";
+import { getRoomSections } from "@shared/schema";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
@@ -104,16 +105,34 @@ export default function AdminDashboard() {
               </div>
             ) : (
               <div className="space-y-4">
-                {projects.slice(0, 5).map((project) => (
+                {projects.slice(0, 5).map((project) => {
+                  // Get image based on project type
+                  let thumbnailImage: string | null = null;
+                  
+                  if (project.category === "interior" && project.roomSections) {
+                    const rooms = getRoomSections(project.roomSections);
+                    // Get first image from living room, or first available room
+                    thumbnailImage = rooms.living?.[0] || 
+                                    rooms.kitchen?.[0] || 
+                                    rooms.bedroom?.[0] || 
+                                    rooms.bathroom?.[0] || 
+                                    rooms.dining?.[0] || 
+                                    rooms.foyer?.[0] || 
+                                    null;
+                  } else if (project.category === "construction" && project.images?.length > 0) {
+                    thumbnailImage = project.images[0];
+                  }
+                  
+                  return (
                   <div
                     key={project.id}
                     className="flex items-center justify-between p-3 rounded-md bg-muted/50"
                   >
                     <div className="flex items-center gap-3">
-                      {project.images && project.images.length > 0 ? (
+                      {thumbnailImage ? (
                         <div className="w-12 h-12 rounded-md overflow-hidden bg-muted shrink-0">
                           <img
-                            src={project.images[0]}
+                            src={thumbnailImage}
                             alt={project.title}
                             className="w-full h-full object-cover"
                           />
@@ -144,7 +163,8 @@ export default function AdminDashboard() {
                       Edit
                     </Button>
                   </div>
-                ))}
+                );
+                })}
               </div>
             )}
           </CardContent>
