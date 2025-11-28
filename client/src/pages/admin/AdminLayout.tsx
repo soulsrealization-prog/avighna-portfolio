@@ -22,6 +22,13 @@ interface AdminLayoutProps {
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin/dashboard" },
   { icon: FolderOpen, label: "Projects", href: "/admin/projects" },
+  { section: "Content Management" },
+  { icon: Home, label: "Hero Section", href: "/admin/hero" },
+  { icon: Settings, label: "About", href: "/admin/about" },
+  { icon: Settings, label: "Services", href: "/admin/services" },
+  { icon: Settings, label: "Testimonials", href: "/admin/testimonials" },
+  { icon: Settings, label: "Contact Info", href: "/admin/contact" },
+  { icon: Settings, label: "Footer", href: "/admin/footer" },
   { icon: Settings, label: "Statistics", href: "/admin/statistics" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
@@ -100,27 +107,36 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           </div>
 
           <nav className="flex-1 p-4 space-y-2">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setLocation(item.href);
-                  setIsSidebarOpen(false);
-                }}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-md transition-colors",
-                  location === item.href
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
-                )}
-                data-testid={`link-admin-${item.label.toLowerCase()}`}
-              >
-                <item.icon className="h-5 w-5" />
-                {item.label}
-              </a>
-            ))}
+            {navItems.map((item, idx) => {
+              if ("section" in item) {
+                return (
+                  <div key={idx} className="px-4 py-3 mt-4 mb-2">
+                    <p className="text-xs font-semibold uppercase text-muted-foreground">{item.section}</p>
+                  </div>
+                );
+              }
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLocation(item.href);
+                    setIsSidebarOpen(false);
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 px-4 py-3 rounded-md transition-colors",
+                    location === item.href
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
+                  )}
+                  data-testid={`link-admin-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  <item.icon className="h-5 w-5" />
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="p-4 border-t space-y-2">

@@ -1,7 +1,16 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProjectSchema, insertCompanyStatsSchema } from "@shared/schema";
+import {
+  insertProjectSchema,
+  insertCompanyStatsSchema,
+  insertHeroSchema,
+  insertAboutSchema,
+  insertServiceSchema,
+  insertTestimonialSchema,
+  insertContactInfoSchema,
+  insertFooterSchema,
+} from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
 
@@ -163,6 +172,200 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid stats data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to update stats" });
+    }
+  });
+
+  // Hero Content Routes
+  app.get("/api/content/hero", async (req, res) => {
+    try {
+      const hero = await storage.getHeroContent();
+      res.json(hero);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch hero content" });
+    }
+  });
+
+  app.put("/api/content/hero", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHeroSchema.partial().parse(req.body);
+      const hero = await storage.updateHeroContent(validatedData);
+      res.json(hero);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid hero data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update hero content" });
+    }
+  });
+
+  // About Content Routes
+  app.get("/api/content/about", async (req, res) => {
+    try {
+      const about = await storage.getAboutContent();
+      res.json(about);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch about content" });
+    }
+  });
+
+  app.put("/api/content/about", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertAboutSchema.partial().parse(req.body);
+      const about = await storage.updateAboutContent(validatedData);
+      res.json(about);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid about data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update about content" });
+    }
+  });
+
+  // Services Routes
+  app.get("/api/content/services", async (req, res) => {
+    try {
+      const services = await storage.getAllServices();
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch services" });
+    }
+  });
+
+  app.post("/api/content/services", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertServiceSchema.parse(req.body);
+      const service = await storage.createService(validatedData);
+      res.status(201).json(service);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid service data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create service" });
+    }
+  });
+
+  app.put("/api/content/services/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertServiceSchema.partial().parse(req.body);
+      const service = await storage.updateService(req.params.id, validatedData);
+      if (!service) {
+        return res.status(404).json({ message: "Service not found" });
+      }
+      res.json(service);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid service data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update service" });
+    }
+  });
+
+  app.delete("/api/content/services/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteService(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Service not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete service" });
+    }
+  });
+
+  // Testimonials Routes
+  app.get("/api/content/testimonials", async (req, res) => {
+    try {
+      const testimonials = await storage.getAllTestimonials();
+      res.json(testimonials);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch testimonials" });
+    }
+  });
+
+  app.post("/api/content/testimonials", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertTestimonialSchema.parse(req.body);
+      const testimonial = await storage.createTestimonial(validatedData);
+      res.status(201).json(testimonial);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid testimonial data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create testimonial" });
+    }
+  });
+
+  app.put("/api/content/testimonials/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertTestimonialSchema.partial().parse(req.body);
+      const testimonial = await storage.updateTestimonial(req.params.id, validatedData);
+      if (!testimonial) {
+        return res.status(404).json({ message: "Testimonial not found" });
+      }
+      res.json(testimonial);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid testimonial data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update testimonial" });
+    }
+  });
+
+  app.delete("/api/content/testimonials/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteTestimonial(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Testimonial not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete testimonial" });
+    }
+  });
+
+  // Contact Info Routes
+  app.get("/api/content/contact", async (req, res) => {
+    try {
+      const contact = await storage.getContactInfo();
+      res.json(contact);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch contact info" });
+    }
+  });
+
+  app.put("/api/content/contact", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertContactInfoSchema.partial().parse(req.body);
+      const contact = await storage.updateContactInfo(validatedData);
+      res.json(contact);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid contact data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update contact info" });
+    }
+  });
+
+  // Footer Content Routes
+  app.get("/api/content/footer", async (req, res) => {
+    try {
+      const footer = await storage.getFooterContent();
+      res.json(footer);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch footer content" });
+    }
+  });
+
+  app.put("/api/content/footer", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertFooterSchema.partial().parse(req.body);
+      const footer = await storage.updateFooterContent(validatedData);
+      res.json(footer);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid footer data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update footer content" });
     }
   });
 

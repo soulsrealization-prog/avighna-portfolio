@@ -18,6 +18,12 @@ import AdminProjects from "@/pages/admin/AdminProjects";
 import AdminProjectForm from "@/pages/admin/AdminProjectForm";
 import AdminStats from "@/pages/admin/AdminStats";
 import AdminSettings from "@/pages/admin/AdminSettings";
+import AdminHeroPage from "@/pages/admin/AdminHeroPage";
+import AdminAboutPage from "@/pages/admin/AdminAboutPage";
+import AdminServicesPage from "@/pages/admin/AdminServicesPage";
+import AdminTestimonialsPage from "@/pages/admin/AdminTestimonialsPage";
+import AdminContactPage from "@/pages/admin/AdminContactPage";
+import AdminFooterPage from "@/pages/admin/AdminFooterPage";
 
 function Router() {
   return (
@@ -34,6 +40,12 @@ function Router() {
       <Route path="/admin/projects" component={AdminProjects} />
       <Route path="/admin/projects/new" component={AdminProjectForm} />
       <Route path="/admin/projects/:id" component={AdminProjectForm} />
+      <Route path="/admin/hero" component={AdminHeroPage} />
+      <Route path="/admin/about" component={AdminAboutPage} />
+      <Route path="/admin/services" component={AdminServicesPage} />
+      <Route path="/admin/testimonials" component={AdminTestimonialsPage} />
+      <Route path="/admin/contact" component={AdminContactPage} />
+      <Route path="/admin/footer" component={AdminFooterPage} />
       <Route path="/admin/statistics" component={AdminStats} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />

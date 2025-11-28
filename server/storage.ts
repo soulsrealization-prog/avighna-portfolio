@@ -5,9 +5,27 @@ import {
   type InsertProject,
   type CompanyStats,
   type InsertCompanyStats,
+  type HeroContent,
+  type InsertHero,
+  type AboutContent,
+  type InsertAbout,
+  type Service,
+  type InsertService,
+  type Testimonial,
+  type InsertTestimonial,
+  type ContactInfo,
+  type InsertContactInfo,
+  type FooterContent,
+  type InsertFooter,
   users,
   projects,
   companyStats,
+  heroContent,
+  aboutContent,
+  services,
+  testimonials,
+  contactInfo,
+  footerContent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -30,6 +48,34 @@ export interface IStorage {
   // Company Stats
   getCompanyStats(): Promise<CompanyStats | undefined>;
   updateCompanyStats(stats: Partial<InsertCompanyStats>): Promise<CompanyStats>;
+
+  // Hero Content
+  getHeroContent(): Promise<HeroContent | undefined>;
+  updateHeroContent(content: Partial<InsertHero>): Promise<HeroContent>;
+
+  // About Content
+  getAboutContent(): Promise<AboutContent | undefined>;
+  updateAboutContent(content: Partial<InsertAbout>): Promise<AboutContent>;
+
+  // Services
+  getAllServices(): Promise<Service[]>;
+  createService(service: InsertService): Promise<Service>;
+  updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined>;
+  deleteService(id: string): Promise<boolean>;
+
+  // Testimonials
+  getAllTestimonials(): Promise<Testimonial[]>;
+  createTestimonial(testimonial: InsertTestimonial): Promise<Testimonial>;
+  updateTestimonial(id: string, testimonial: Partial<InsertTestimonial>): Promise<Testimonial | undefined>;
+  deleteTestimonial(id: string): Promise<boolean>;
+
+  // Contact Info
+  getContactInfo(): Promise<ContactInfo | undefined>;
+  updateContactInfo(info: Partial<InsertContactInfo>): Promise<ContactInfo>;
+
+  // Footer Content
+  getFooterContent(): Promise<FooterContent | undefined>;
+  updateFooterContent(content: Partial<InsertFooter>): Promise<FooterContent>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -98,7 +144,6 @@ export class DatabaseStorage implements IStorage {
   async getCompanyStats(): Promise<CompanyStats | undefined> {
     const stats = await db.select().from(companyStats).limit(1);
     if (stats.length === 0) {
-      // Create default stats if none exist
       const [newStats] = await db.insert(companyStats).values({}).returning();
       return newStats;
     }
@@ -117,6 +162,159 @@ export class DatabaseStorage implements IStorage {
     }
     const [newStats] = await db.insert(companyStats).values(statsData || {}).returning();
     return newStats;
+  }
+
+  // Hero Content
+  async getHeroContent(): Promise<HeroContent | undefined> {
+    const hero = await db.select().from(heroContent).limit(1);
+    if (hero.length === 0) {
+      const [newHero] = await db.insert(heroContent).values({}).returning();
+      return newHero;
+    }
+    return hero[0];
+  }
+
+  async updateHeroContent(contentData: Partial<InsertHero>): Promise<HeroContent> {
+    const existing = await this.getHeroContent();
+    if (existing) {
+      const [updated] = await db
+        .update(heroContent)
+        .set({ ...contentData, updatedAt: new Date() })
+        .where(eq(heroContent.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newHero] = await db.insert(heroContent).values(contentData || {}).returning();
+    return newHero;
+  }
+
+  // About Content
+  async getAboutContent(): Promise<AboutContent | undefined> {
+    const about = await db.select().from(aboutContent).limit(1);
+    if (about.length === 0) {
+      const [newAbout] = await db.insert(aboutContent).values({}).returning();
+      return newAbout;
+    }
+    return about[0];
+  }
+
+  async updateAboutContent(contentData: Partial<InsertAbout>): Promise<AboutContent> {
+    const existing = await this.getAboutContent();
+    if (existing) {
+      const [updated] = await db
+        .update(aboutContent)
+        .set({ ...contentData, updatedAt: new Date() })
+        .where(eq(aboutContent.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newAbout] = await db.insert(aboutContent).values(contentData || {}).returning();
+    return newAbout;
+  }
+
+  // Services
+  async getAllServices(): Promise<Service[]> {
+    return db.select().from(services).orderBy(services.id);
+  }
+
+  async createService(service: InsertService): Promise<Service> {
+    const [newService] = await db.insert(services).values(service).returning();
+    return newService;
+  }
+
+  async updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined> {
+    const [updated] = await db
+      .update(services)
+      .set({ ...service, updatedAt: new Date() })
+      .where(eq(services.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteService(id: string): Promise<boolean> {
+    const result = await db.delete(services).where(eq(services.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Testimonials
+  async getAllTestimonials(): Promise<Testimonial[]> {
+    return db.select().from(testimonials).orderBy(testimonials.id);
+  }
+
+  async createTestimonial(testimonial: InsertTestimonial): Promise<Testimonial> {
+    const [newTestimonial] = await db.insert(testimonials).values(testimonial).returning();
+    return newTestimonial;
+  }
+
+  async updateTestimonial(id: string, testimonial: Partial<InsertTestimonial>): Promise<Testimonial | undefined> {
+    const [updated] = await db
+      .update(testimonials)
+      .set({ ...testimonial, updatedAt: new Date() })
+      .where(eq(testimonials.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteTestimonial(id: string): Promise<boolean> {
+    const result = await db.delete(testimonials).where(eq(testimonials.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Contact Info
+  async getContactInfo(): Promise<ContactInfo | undefined> {
+    const info = await db.select().from(contactInfo).limit(1);
+    if (info.length === 0) {
+      const [newInfo] = await db.insert(contactInfo).values({
+        email: "info@avighna.com",
+        phone: "+91 XXXXX XXXXX",
+        address: "Avighna Office",
+        city: "City",
+        state: "State",
+        zipCode: "000000",
+        latitude: "0",
+        longitude: "0",
+      } as InsertContactInfo).returning();
+      return newInfo;
+    }
+    return info[0];
+  }
+
+  async updateContactInfo(infoData: Partial<InsertContactInfo>): Promise<ContactInfo> {
+    const existing = await this.getContactInfo();
+    if (existing) {
+      const [updated] = await db
+        .update(contactInfo)
+        .set({ ...infoData, updatedAt: new Date() })
+        .where(eq(contactInfo.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newInfo] = await db.insert(contactInfo).values(infoData || {}).returning();
+    return newInfo;
+  }
+
+  // Footer Content
+  async getFooterContent(): Promise<FooterContent | undefined> {
+    const footer = await db.select().from(footerContent).limit(1);
+    if (footer.length === 0) {
+      const [newFooter] = await db.insert(footerContent).values({}).returning();
+      return newFooter;
+    }
+    return footer[0];
+  }
+
+  async updateFooterContent(contentData: Partial<InsertFooter>): Promise<FooterContent> {
+    const existing = await this.getFooterContent();
+    if (existing) {
+      const [updated] = await db
+        .update(footerContent)
+        .set({ ...contentData, updatedAt: new Date() })
+        .where(eq(footerContent.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newFooter] = await db.insert(footerContent).values(contentData || {}).returning();
+    return newFooter;
   }
 }
 

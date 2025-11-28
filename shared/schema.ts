@@ -39,6 +39,66 @@ export const companyStats = pgTable("company_stats", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// CMS Content Tables
+export const heroContent = pgTable("hero_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull().default("Transform Your Space"),
+  subtitle: text("subtitle").notNull().default("Premium Interior Design & Construction"),
+  ctaText: text("cta_text").notNull().default("Explore Our Work"),
+  backgroundImage: text("background_image"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const aboutContent = pgTable("about_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull().default("About Avighna"),
+  description: text("description").notNull().default(""),
+  mission: text("mission").notNull().default(""),
+  vision: text("vision").notNull().default(""),
+  image: text("image"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const services = pgTable("services", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull().default("Palette"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const testimonials = pgTable("testimonials", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  company: text("company"),
+  content: text("content").notNull(),
+  image: text("image"),
+  rating: text("rating").notNull().default("5"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const contactInfo = pgTable("contact_info", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  address: text("address").notNull(),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  zipCode: text("zip_code").notNull(),
+  latitude: text("latitude").notNull(),
+  longitude: text("longitude").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const footerContent = pgTable("footer_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyDescription: text("company_description").notNull().default(""),
+  copyrightText: text("copyright_text").notNull().default("All rights reserved."),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Insert schemas
 export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true,
   createdAt: true,
@@ -49,10 +109,53 @@ export const insertCompanyStatsSchema = createInsertSchema(companyStats).omit({
   updatedAt: true,
 });
 
+export const insertHeroSchema = createInsertSchema(heroContent).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertAboutSchema = createInsertSchema(aboutContent).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertServiceSchema = createInsertSchema(services).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertTestimonialSchema = createInsertSchema(testimonials).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertContactInfoSchema = createInsertSchema(contactInfo).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertFooterSchema = createInsertSchema(footerContent).omit({
+  id: true,
+  updatedAt: true,
+});
+
+// Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
 export type InsertCompanyStats = z.infer<typeof insertCompanyStatsSchema>;
 export type CompanyStats = typeof companyStats.$inferSelect;
+export type InsertHero = z.infer<typeof insertHeroSchema>;
+export type HeroContent = typeof heroContent.$inferSelect;
+export type InsertAbout = z.infer<typeof insertAboutSchema>;
+export type AboutContent = typeof aboutContent.$inferSelect;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type Service = typeof services.$inferSelect;
+export type InsertTestimonial = z.infer<typeof insertTestimonialSchema>;
+export type Testimonial = typeof testimonials.$inferSelect;
+export type InsertContactInfo = z.infer<typeof insertContactInfoSchema>;
+export type ContactInfo = typeof contactInfo.$inferSelect;
+export type InsertFooter = z.infer<typeof insertFooterSchema>;
+export type FooterContent = typeof footerContent.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {
