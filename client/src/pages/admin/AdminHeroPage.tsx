@@ -38,7 +38,7 @@ export default function AdminHeroPage() {
   }, [hero, form]);
 
   const updateMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/content/hero", "PATCH", data),
+    mutationFn: (data: any) => apiRequest("PUT", "/api/content/hero", data),
     onSuccess: () => {
       toast({ title: "Success", description: "Hero section updated" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/hero"] });

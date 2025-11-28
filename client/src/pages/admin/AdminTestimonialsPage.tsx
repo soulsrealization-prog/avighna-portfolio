@@ -16,7 +16,8 @@ import { useState } from "react";
 
 export default function AdminTestimonialsPage() {
   const { toast } = useToast();
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreating, setIsCreating] = useState<false | "edit" | "create">(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const { data: testimonials = [] } = useQuery<Testimonial[]>({
     queryKey: ["/api/content/testimonials"],
@@ -28,7 +29,7 @@ export default function AdminTestimonialsPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/content/testimonials", "POST", data),
+    mutationFn: (data: any) => apiRequest("POST", "/api/content/testimonials", data),
     onSuccess: () => {
       toast({ title: "Success", description: "Testimonial created" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/testimonials"] });
@@ -40,8 +41,22 @@ export default function AdminTestimonialsPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: any) => apiRequest("PUT", `/api/content/testimonials/${id}`, data),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Testimonial updated" });
+      queryClient.invalidateQueries({ queryKey: ["/api/content/testimonials"] });
+      form.reset();
+      setIsCreating(false);
+      setEditingId(null);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update testimonial" });
+    },
+  });
+
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/content/testimonials/${id}`, "DELETE"),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/content/testimonials/${id}`),
     onSuccess: () => {
       toast({ title: "Success", description: "Testimonial deleted" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/testimonials"] });
@@ -59,11 +74,17 @@ export default function AdminTestimonialsPage() {
         {isCreating ? (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>Add New Testimonial</CardTitle>
+              <CardTitle>{editingId ? "Edit Testimonial" : "Add New Testimonial"}</CardTitle>
             </CardHeader>
             <CardContent>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit((data) => createMutation.mutate(data))} className="space-y-6">
+                <form onSubmit={form.handleSubmit((data) => {
+                if (editingId !== null) {
+                  updateMutation.mutate({ id: editingId, data });
+                } else {
+                  createMutation.mutate(data);
+                }
+              })} className="space-y-6">
                   <FormField
                     control={form.control}
                     name="name"
@@ -154,10 +175,10 @@ export default function AdminTestimonialsPage() {
                   />
 
                   <div className="flex gap-2">
-                    <Button type="submit" disabled={createMutation.isPending} data-testid="button-create-testimonial">
-                      {createMutation.isPending ? "Creating..." : "Create Testimonial"}
+                    <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending} data-testid={editingId ? "button-update-testimonial" : "button-create-testimonial"}>
+                      {createMutation.isPending || updateMutation.isPending ? (editingId ? "Updating..." : "Creating...") : (editingId ? "Update Testimonial" : "Create Testimonial")}
                     </Button>
-                    <Button type="button" variant="outline" onClick={() => setIsCreating(false)}>
+                    <Button type="button" variant="outline" onClick={() => { setIsCreating(false); setEditingId(null); form.reset(); }}>
                       Cancel
                     </Button>
                   </div>
@@ -166,7 +187,7 @@ export default function AdminTestimonialsPage() {
             </CardContent>
           </Card>
         ) : (
-          <Button onClick={() => setIsCreating(true)} className="mb-8" data-testid="button-add-testimonial">
+          <Button onClick={() => { setIsCreating("create"); setEditingId(null); form.reset(); }} className="mb-8" data-testid="button-add-testimonial">
             <Plus className="mr-2 h-4 w-4" />
             Add Testimonial
           </Button>
@@ -177,7 +198,7 @@ export default function AdminTestimonialsPage() {
             <Card key={testimonial.id} data-testid={`card-testimonial-${testimonial.id}`}>
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">
-                  <div>
+                  <div className="flex-1">
                     <h3 className="font-medium text-lg">{testimonial.name}</h3>
                     <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                     {testimonial.company && (
@@ -186,15 +207,29 @@ export default function AdminTestimonialsPage() {
                     <p className="text-sm mt-3 italic">{testimonial.content}</p>
                     <p className="text-xs text-muted-foreground mt-2">Rating: {testimonial.rating}/5</p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => deleteMutation.mutate(testimonial.id)}
-                    disabled={deleteMutation.isPending}
-                    data-testid={`button-delete-testimonial-${testimonial.id}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <div className="flex gap-2 shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        form.reset({ name: testimonial.name, role: testimonial.role, company: testimonial.company, content: testimonial.content, rating: testimonial.rating, image: testimonial.image });
+                        setEditingId(testimonial.id);
+                        setIsCreating("edit");
+                      }}
+                      data-testid={`button-edit-testimonial-${testimonial.id}`}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => deleteMutation.mutate(testimonial.id)}
+                      disabled={deleteMutation.isPending}
+                      data-testid={`button-delete-testimonial-${testimonial.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

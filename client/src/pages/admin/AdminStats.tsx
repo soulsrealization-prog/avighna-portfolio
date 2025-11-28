@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,18 @@ export default function AdminStats() {
     yearsExperience: stats?.yearsExperience || "15",
     expertTeamMembers: stats?.expertTeamMembers || "50",
   });
+
+  // Sync form with loaded stats
+  React.useEffect(() => {
+    if (stats) {
+      setFormData({
+        projectsCompleted: stats.projectsCompleted || "500",
+        happyClients: stats.happyClients || "450",
+        yearsExperience: stats.yearsExperience || "15",
+        expertTeamMembers: stats.expertTeamMembers || "50",
+      });
+    }
+  }, [stats]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: typeof formData) => {

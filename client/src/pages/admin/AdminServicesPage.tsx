@@ -15,7 +15,8 @@ import { useState } from "react";
 
 export default function AdminServicesPage() {
   const { toast } = useToast();
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreating, setIsCreating] = useState<false | "edit" | "create">(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const { data: services = [] } = useQuery<Service[]>({
     queryKey: ["/api/content/services"],
@@ -27,7 +28,7 @@ export default function AdminServicesPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/content/services", "POST", data),
+    mutationFn: (data: any) => apiRequest("POST", "/api/content/services", data),
     onSuccess: () => {
       toast({ title: "Success", description: "Service created" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/services"] });
@@ -39,8 +40,21 @@ export default function AdminServicesPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: any) => apiRequest("PUT", `/api/content/services/${id}`, data),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Service updated" });
+      queryClient.invalidateQueries({ queryKey: ["/api/content/services"] });
+      form.reset();
+      setIsCreating(false);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update service" });
+    },
+  });
+
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/content/services/${id}`, "DELETE"),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/content/services/${id}`),
     onSuccess: () => {
       toast({ title: "Success", description: "Service deleted" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/services"] });
@@ -58,11 +72,18 @@ export default function AdminServicesPage() {
         {isCreating ? (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>Add New Service</CardTitle>
+              <CardTitle>{editingId ? "Edit Service" : "Add New Service"}</CardTitle>
             </CardHeader>
             <CardContent>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit((data) => createMutation.mutate(data))} className="space-y-6">
+                <form onSubmit={form.handleSubmit((data) => {
+              if (editingId) {
+                updateMutation.mutate({ id: editingId, data });
+                setEditingId(null);
+              } else {
+                createMutation.mutate(data);
+              }
+            })} className="space-y-6">
                   <FormField
                     control={form.control}
                     name="title"
@@ -106,10 +127,10 @@ export default function AdminServicesPage() {
                   />
 
                   <div className="flex gap-2">
-                    <Button type="submit" disabled={createMutation.isPending} data-testid="button-create-service">
-                      {createMutation.isPending ? "Creating..." : "Create Service"}
+                    <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending} data-testid={editingId ? "button-update-service" : "button-create-service"}>
+                      {createMutation.isPending || updateMutation.isPending ? (editingId ? "Updating..." : "Creating...") : (editingId ? "Update Service" : "Create Service")}
                     </Button>
-                    <Button type="button" variant="outline" onClick={() => setIsCreating(false)}>
+                    <Button type="button" variant="outline" onClick={() => { setIsCreating(false); setEditingId(null); form.reset(); }}>
                       Cancel
                     </Button>
                   </div>
@@ -118,7 +139,7 @@ export default function AdminServicesPage() {
             </CardContent>
           </Card>
         ) : (
-          <Button onClick={() => setIsCreating(true)} className="mb-8" data-testid="button-add-service">
+          <Button onClick={() => { setIsCreating("create"); setEditingId(null); form.reset(); }} className="mb-8" data-testid="button-add-service">
             <Plus className="mr-2 h-4 w-4" />
             Add Service
           </Button>
@@ -129,20 +150,33 @@ export default function AdminServicesPage() {
             <Card key={service.id} data-testid={`card-service-${service.id}`}>
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">
-                  <div>
+                  <div className="flex-1">
                     <h3 className="font-medium text-lg">{service.title}</h3>
                     <p className="text-sm text-muted-foreground mt-2">{service.description}</p>
                     <p className="text-xs text-muted-foreground mt-2">Icon: {service.icon}</p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => deleteMutation.mutate(service.id)}
-                    disabled={deleteMutation.isPending}
-                    data-testid={`button-delete-service-${service.id}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <div className="flex gap-2 shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        form.reset({ title: service.title, description: service.description, icon: service.icon });
+                        setIsCreating("edit");
+                      }}
+                      data-testid={`button-edit-service-${service.id}`}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => deleteMutation.mutate(service.id)}
+                      disabled={deleteMutation.isPending}
+                      data-testid={`button-delete-service-${service.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

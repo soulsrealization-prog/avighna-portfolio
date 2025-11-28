@@ -39,7 +39,7 @@ export default function AdminAboutPage() {
   }, [about, form]);
 
   const updateMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/content/about", "PATCH", data),
+    mutationFn: (data: any) => apiRequest("PUT", "/api/content/about", data),
     onSuccess: () => {
       toast({ title: "Success", description: "About section updated" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/about"] });

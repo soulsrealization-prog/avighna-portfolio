@@ -23,7 +23,7 @@ export default function AdminFooterPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/content/footer", "PATCH", data),
+    mutationFn: (data: any) => apiRequest("PUT", "/api/content/footer", data),
     onSuccess: () => {
       toast({ title: "Success", description: "Footer content updated" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/footer"] });

@@ -32,7 +32,7 @@ export default function AdminContactPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/content/contact", "PATCH", data),
+    mutationFn: (data: any) => apiRequest("PUT", "/api/content/contact", data),
     onSuccess: () => {
       toast({ title: "Success", description: "Contact info updated" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/contact"] });
