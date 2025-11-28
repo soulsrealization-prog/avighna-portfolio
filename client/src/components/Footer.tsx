@@ -4,24 +4,25 @@ import { Separator } from "@/components/ui/separator";
 import { Facebook, Instagram, Linkedin, Youtube, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 const footerLinks = {
   services: [
-    { label: "Interior Design", href: "#services" },
-    { label: "Construction", href: "#services" },
+    { label: "Interior Design", href: "/services", external: false },
+    { label: "Construction", href: "/services", external: false },
   ],
   company: [
-    { label: "About Us", href: "#about" },
-    { label: "Our Projects", href: "#projects" },
-    { label: "Testimonials", href: "#testimonials" },
-    { label: "Careers", href: "#" },
-    { label: "Blog", href: "#" },
+    { label: "About Us", href: "/about", external: false },
+    { label: "Our Projects", href: "/projects", external: false },
+    { label: "Testimonials", href: "/", external: false },
+    { label: "Careers", href: "#", external: false },
+    { label: "Blog", href: "#", external: false },
   ],
   support: [
-    { label: "Contact Us", href: "#contact" },
-    { label: "FAQs", href: "#" },
-    { label: "Privacy Policy", href: "#" },
-    { label: "Terms of Service", href: "#" },
+    { label: "Contact Us", href: "/contact", external: false },
+    { label: "FAQs", href: "#", external: false },
+    { label: "Privacy Policy", href: "#", external: false },
+    { label: "Terms of Service", href: "#", external: false },
   ],
 };
 
@@ -35,6 +36,7 @@ const socialLinks = [
 export function Footer() {
   const { toast } = useToast();
   const [email, setEmail] = useState("");
+  const [, setLocation] = useLocation();
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,8 +49,12 @@ export function Footer() {
     }
   };
 
-  const scrollToSection = (href: string) => {
-    if (href.startsWith("#")) {
+  const handleLinkClick = (href: string) => {
+    if (href.startsWith("/")) {
+      // Navigate to page
+      setLocation(href);
+    } else if (href.startsWith("#") && href !== "#") {
+      // Scroll to anchor
       const element = document.querySelector(href);
       if (element) {
         element.scrollIntoView({ behavior: "smooth" });
@@ -101,9 +107,10 @@ export function Footer() {
                     href={link.href}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToSection(link.href);
+                      handleLinkClick(link.href);
                     }}
-                    className="text-sm text-background/70 hover:text-background transition-colors"
+                    className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {link.label}
                   </a>
@@ -121,9 +128,10 @@ export function Footer() {
                     href={link.href}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToSection(link.href);
+                      handleLinkClick(link.href);
                     }}
-                    className="text-sm text-background/70 hover:text-background transition-colors"
+                    className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {link.label}
                   </a>
@@ -141,9 +149,10 @@ export function Footer() {
                     href={link.href}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToSection(link.href);
+                      handleLinkClick(link.href);
                     }}
-                    className="text-sm text-background/70 hover:text-background transition-colors"
+                    className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {link.label}
                   </a>
