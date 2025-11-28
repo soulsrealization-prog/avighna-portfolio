@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,21 +21,8 @@ export default function AdminAboutPage() {
 
   const form = useForm({
     resolver: zodResolver(insertAboutSchema),
-    defaultValues: { title: "", description: "", mission: "", vision: "", image: "" },
+    values: about ? { title: about.title || "", description: about.description || "", mission: about.mission || "", vision: about.vision || "", image: about.image || "" } : { title: "", description: "", mission: "", vision: "", image: "" },
   });
-
-  // Update form when data loads
-  useEffect(() => {
-    if (about) {
-      form.reset({
-        title: about.title || "",
-        description: about.description || "",
-        mission: about.mission || "",
-        vision: about.vision || "",
-        image: about.image || "",
-      });
-    }
-  }, [about]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/content/about", data),
