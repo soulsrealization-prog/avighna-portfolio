@@ -219,7 +219,7 @@ export default function ContactPage() {
 
               <div className="aspect-video rounded-lg overflow-hidden bg-muted">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243647.3170848544!2d78.24323149999999!3d17.4126274!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb99daeaebd2c7%3A0xae93b78392bafbc2!2sHyderabad%2C%20Telangana!5e0!3m2!1sen!2sin!4v1709123456789!5m2!1sen!2sin"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.3652819753387!2d78.3975379!3d17.3552035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb97645abcde17:0x6079586702de68b3!8m2!3d17.3552035!4d78.3975379!16s%2Fg%2F11t46s9m4k"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
