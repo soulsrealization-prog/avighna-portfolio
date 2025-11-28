@@ -10,9 +10,21 @@ export function serveStatic(app: Express) {
     );
   }
 
-  // Serve attached assets (generated images)
+  // Serve attached assets (generated images) with correct MIME types
   const assetsPath = path.resolve(__dirname, "..", "attached_assets");
-  app.use("/attached_assets", express.static(assetsPath));
+  app.use("/attached_assets", express.static(assetsPath, {
+    setHeaders: (res, path) => {
+      if (path.endsWith(".png")) {
+        res.setHeader("Content-Type", "image/png");
+      } else if (path.endsWith(".jpg") || path.endsWith(".jpeg")) {
+        res.setHeader("Content-Type", "image/jpeg");
+      } else if (path.endsWith(".gif")) {
+        res.setHeader("Content-Type", "image/gif");
+      } else if (path.endsWith(".webp")) {
+        res.setHeader("Content-Type", "image/webp");
+      }
+    }
+  }));
 
   app.use(express.static(distPath));
 
