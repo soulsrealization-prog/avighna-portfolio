@@ -8,9 +8,31 @@ import type { HeroContent } from "@shared/schema";
 export function Hero() {
   const [, setLocation] = useLocation();
   
-  const { data: heroContent } = useQuery<HeroContent>({
+  const { data: heroContent, isLoading } = useQuery<HeroContent>({
     queryKey: ["/api/content/hero"],
   });
+
+  // Only show content after data is loaded to prevent image flashing
+  if (!heroContent && isLoading) {
+    return (
+      <section
+        id="home"
+        className="relative h-screen flex items-center"
+        data-testid="section-hero"
+      >
+        <div className="absolute inset-0 z-0 bg-gray-900" />
+        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-20">
+          <div className="max-w-2xl">
+            <div className="h-6 w-32 bg-gray-700 rounded mb-4 animate-pulse" />
+            <div className="h-16 w-3/4 bg-gray-700 rounded mb-6 animate-pulse" />
+            <div className="h-6 w-full bg-gray-700 rounded mb-2 animate-pulse" />
+            <div className="h-6 w-2/3 bg-gray-700 rounded mb-8 animate-pulse" />
+            <div className="h-12 w-40 bg-gray-700 rounded animate-pulse" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const backgroundImage = heroContent?.backgroundImage || heroImage;
   // Add cache busting for dynamically loaded images

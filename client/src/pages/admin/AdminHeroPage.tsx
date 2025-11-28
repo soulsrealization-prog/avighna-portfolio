@@ -21,7 +21,7 @@ export default function AdminHeroPage() {
 
   const form = useForm({
     resolver: zodResolver(insertHeroSchema),
-    values: hero ? { 
+    defaultValues: hero ? { 
       title: hero.title || "", 
       subtitle: hero.subtitle || "", 
       ctaText: hero.ctaText || "", 

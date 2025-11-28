@@ -21,7 +21,7 @@ export default function AdminAboutPage() {
 
   const form = useForm({
     resolver: zodResolver(insertAboutSchema),
-    values: about ? { 
+    defaultValues: about ? { 
       title: about.title || "", 
       description: about.description || "", 
       mission: about.mission || "", 
