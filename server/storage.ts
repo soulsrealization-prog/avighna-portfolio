@@ -142,7 +142,7 @@ export class DatabaseStorage implements IStorage {
 
   // Company Stats
   async getCompanyStats(): Promise<CompanyStats | undefined> {
-    const stats = await db.select().from(companyStats).limit(1);
+    const stats = await db.select().from(companyStats).orderBy(desc(companyStats.updatedAt)).limit(1);
     if (stats.length === 0) {
       const [newStats] = await db.insert(companyStats).values({}).returning();
       return newStats;
@@ -166,7 +166,7 @@ export class DatabaseStorage implements IStorage {
 
   // Hero Content
   async getHeroContent(): Promise<HeroContent | undefined> {
-    const hero = await db.select().from(heroContent).limit(1);
+    const hero = await db.select().from(heroContent).orderBy(desc(heroContent.updatedAt)).limit(1);
     if (hero.length === 0) {
       const [newHero] = await db.insert(heroContent).values({}).returning();
       return newHero;
@@ -190,7 +190,7 @@ export class DatabaseStorage implements IStorage {
 
   // About Content
   async getAboutContent(): Promise<AboutContent | undefined> {
-    const about = await db.select().from(aboutContent).limit(1);
+    const about = await db.select().from(aboutContent).orderBy(desc(aboutContent.updatedAt)).limit(1);
     if (about.length === 0) {
       const [newAbout] = await db.insert(aboutContent).values({}).returning();
       return newAbout;
@@ -262,7 +262,7 @@ export class DatabaseStorage implements IStorage {
 
   // Contact Info
   async getContactInfo(): Promise<ContactInfo | undefined> {
-    const info = await db.select().from(contactInfo).limit(1);
+    const info = await db.select().from(contactInfo).orderBy(desc(contactInfo.updatedAt)).limit(1);
     if (info.length === 0) {
       const [newInfo] = await db.insert(contactInfo).values({
         email: "info@avighna.com",
@@ -295,7 +295,7 @@ export class DatabaseStorage implements IStorage {
 
   // Footer Content
   async getFooterContent(): Promise<FooterContent | undefined> {
-    const footer = await db.select().from(footerContent).limit(1);
+    const footer = await db.select().from(footerContent).orderBy(desc(footerContent.updatedAt)).limit(1);
     if (footer.length === 0) {
       const [newFooter] = await db.insert(footerContent).values({}).returning();
       return newFooter;
