@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,8 +22,19 @@ export default function AdminHeroPage() {
 
   const form = useForm({
     resolver: zodResolver(insertHeroSchema),
-    values: hero ? { title: hero.title || "", subtitle: hero.subtitle || "", ctaText: hero.ctaText || "", backgroundImage: hero.backgroundImage || "" } : { title: "", subtitle: "", ctaText: "", backgroundImage: "" },
+    defaultValues: { title: "", subtitle: "", ctaText: "", backgroundImage: "" },
   });
+
+  useEffect(() => {
+    if (hero) {
+      form.reset({
+        title: hero.title || "",
+        subtitle: hero.subtitle || "",
+        ctaText: hero.ctaText || "",
+        backgroundImage: hero.backgroundImage || "",
+      });
+    }
+  }, [hero?.id]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/content/hero", data),
