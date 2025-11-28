@@ -139,6 +139,18 @@ export default function AdminTestimonialsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Image URL</FormLabel>
+                        {field.value && (
+                          <div className="mb-4 rounded-md overflow-hidden border">
+                            <img 
+                              src={field.value} 
+                              alt="Testimonial preview" 
+                              className="w-full h-32 object-cover"
+                              onError={(e) => {
+                                e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e5e7eb' width='400' height='300'/%3E%3C/svg%3E";
+                              }}
+                            />
+                          </div>
+                        )}
                         <FormControl>
                           <Input placeholder="https://..." {...field} data-testid="input-testimonial-image" />
                         </FormControl>
