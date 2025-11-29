@@ -17,8 +17,6 @@ const footerLinks = {
     { label: "About Us", href: "/about", external: false },
     { label: "Our Projects", href: "/projects", external: false },
     { label: "Testimonials", href: "/", external: false },
-    { label: "Careers", href: "#", external: false },
-    { label: "Blog", href: "#", external: false },
   ],
   support: [
     { label: "Contact Us", href: "/contact", external: false },
