@@ -28,12 +28,12 @@ const defaultContactInfo = [
   {
     icon: MapPin,
     label: "Visit Us",
-    value: "123 Design District, Jubilee Hills, Hyderabad - 500033",
+    value: "Vasusri Residency, Padmasri Hills Rd, Hyder Shah Kote, Bandlaguda Jagir, Telangana 500086, India",
   },
   {
     icon: Phone,
     label: "Call Us",
-    value: "+91 98765 43210",
+    value: "+91 9985558118 / +91 9160141160",
   },
   {
     icon: Mail,
@@ -43,7 +43,7 @@ const defaultContactInfo = [
   {
     icon: Clock,
     label: "Working Hours",
-    value: "Mon - Sat: 10:00 AM - 7:00 PM",
+    value: "Saturday: 9 AM - 9 PM | Sunday: 9 AM - 2 PM | Monday-Friday: 9 AM - 9 PM",
   },
 ];
 
@@ -55,10 +55,10 @@ export function Contact() {
 
   const contactInfo = apiContactInfo 
     ? [
-        { icon: MapPin, label: "Visit Us", value: `${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} - ${apiContactInfo.zipCode}` },
+        { icon: MapPin, label: "Visit Us", value: `${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India` },
         { icon: Phone, label: "Call Us", value: apiContactInfo.phone },
         { icon: Mail, label: "Email Us", value: apiContactInfo.email },
-        { icon: Clock, label: "Working Hours", value: "Mon - Sat: 10:00 AM - 7:00 PM" },
+        { icon: Clock, label: "Working Hours", value: "Saturday: 9 AM - 9 PM | Sunday: 9 AM - 2 PM | Monday-Friday: 9 AM - 9 PM" },
       ]
     : defaultContactInfo;
   const [formData, setFormData] = useState({
