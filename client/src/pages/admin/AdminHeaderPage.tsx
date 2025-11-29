@@ -82,7 +82,7 @@ export default function AdminHeaderPage() {
                           value={field.value}
                           onChange={field.onChange}
                           label="Logo"
-                          previewHeight="h-40"
+                          previewHeight="h-64"
                         />
                       </FormControl>
                       <FormMessage />

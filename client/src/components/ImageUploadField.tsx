@@ -44,7 +44,7 @@ export function ImageUploadField({
           <img 
             src={value} 
             alt={label} 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain p-2"
             data-testid="img-preview"
             onError={(e) => {
               e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e5e7eb' width='400' height='300'/%3E%3C/svg%3E";
