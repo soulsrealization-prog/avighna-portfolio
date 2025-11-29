@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import { Navigation } from "@/components/Navigation";
@@ -35,6 +35,10 @@ export default function ProjectsPage() {
   const [activeRoom, setActiveRoom] = useState<string | null>(initialRoom);
   const [hoveredProject, setHoveredProject] = useState<string | null>(null);
   const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [initialCategory, initialRoom]);
 
   // Determine which API query to use
   const apiKey = activeRoom 
