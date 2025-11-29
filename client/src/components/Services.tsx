@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Home, Hammer, Palette } from "lucide-react";
 import { useLocation } from "wouter";
 import * as Icons from "lucide-react";
 import type { Service } from "@shared/schema";
@@ -31,17 +31,25 @@ export function Services() {
     queryKey: ["/api/services"],
   });
 
+  const iconMap: Record<string, any> = {
+    Home,
+    Hammer,
+    Palette,
+    Paintbrush: Icons.Paintbrush,
+    Building2: Icons.Building2,
+  };
+
   const services = apiServices.length > 0 
     ? apiServices.map((service) => ({
         title: service.title,
         description: service.description,
-        icon: (Icons as any)[service.icon] || Icons.Palette,
+        icon: iconMap[service.icon] || Palette,
         category: service.title === "Interior Design" ? "interior" : "construction",
         features: [],
       }))
     : defaultServices.map((s) => ({
         ...s,
-        icon: (Icons as any)[s.icon],
+        icon: iconMap[s.icon] || Palette,
       }));
 
   return (
