@@ -12,8 +12,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { Label } from "@/components/ui/label";
 import AdminLayout from "./AdminLayout";
-import { insertHeroSchema, insertAboutSchema, insertFooterSchema, insertHomepageSectionsSchema } from "@shared/schema";
-import type { HeroContent, AboutContent, FooterContent, CompanyStats, HomepageSections } from "@shared/schema";
+import { insertHeroSchema, insertAboutSchema, insertHomepageSectionsSchema } from "@shared/schema";
+import type { HeroContent, AboutContent, CompanyStats, HomepageSections } from "@shared/schema";
 
 export default function AdminHomePage() {
   const { toast } = useToast();
@@ -21,7 +21,6 @@ export default function AdminHomePage() {
   // Query all homepage content
   const { data: hero } = useQuery<HeroContent>({ queryKey: ["/api/content/hero"] });
   const { data: about } = useQuery<AboutContent>({ queryKey: ["/api/content/about"] });
-  const { data: footer } = useQuery<FooterContent>({ queryKey: ["/api/content/footer"] });
   const { data: stats } = useQuery<CompanyStats>({ queryKey: ["/api/stats"] });
   const { data: sections } = useQuery<HomepageSections>({ queryKey: ["/api/content/homepage-sections"] });
 
@@ -44,11 +43,6 @@ export default function AdminHomePage() {
     values: about || { title: "", description: "", mission: "", vision: "", image: "" },
   });
 
-  // Form for footer
-  const footerForm = useForm({
-    resolver: zodResolver(insertFooterSchema),
-    values: footer || { companyDescription: "", copyrightText: "" },
-  });
 
   // Form for browse by room
   const browseRoomForm = useForm({
@@ -144,14 +138,6 @@ export default function AdminHomePage() {
     onError: () => toast({ title: "Error", description: "Failed to update How It Works" }),
   });
 
-  const footerMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/footer", data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Footer updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/footer"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update footer" }),
-  });
 
   return (
     <AdminLayout>
@@ -518,49 +504,6 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 8. Footer */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>8. Footer</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...footerForm}>
-              <form onSubmit={footerForm.handleSubmit((data) => footerMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={footerForm.control}
-                  name="companyDescription"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Company Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Brief company description for footer" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={footerForm.control}
-                  name="copyrightText"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Copyright Text</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., All rights reserved 2024" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" disabled={footerMutation.isPending}>
-                  {footerMutation.isPending ? "Saving..." : "Save Footer"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
       </div>
     </AdminLayout>
   );
