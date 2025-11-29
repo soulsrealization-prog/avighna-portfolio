@@ -231,7 +231,7 @@ export function Contact() {
 
             <Card className="overflow-hidden">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3804.1234567890!2d78.3956!3d17.3850!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb91a8e5555555%3A0x1234567890!2sJubilee%20Hills%2C%20Hyderabad!5e0!3m2!1sen!2sin!4v1234567890"
+                src="https://www.google.com/maps?q=Avighna+Infra+Interiors+Hyderabad&output=embed"
                 width="100%"
                 height="400"
                 style={{ border: 0 }}
