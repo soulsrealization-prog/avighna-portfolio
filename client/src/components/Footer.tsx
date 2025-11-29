@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Facebook, Instagram, Linkedin, Youtube, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
+import { Link } from "wouter";
 import type { FooterContent } from "@shared/schema";
 
 const footerLinks = {
@@ -38,7 +38,6 @@ const socialLinks = [
 export function Footer() {
   const { toast } = useToast();
   const [email, setEmail] = useState("");
-  const [, setLocation] = useLocation();
   const { data: footerContent } = useQuery<FooterContent>({
     queryKey: ["/api/content/footer"],
   });
@@ -58,27 +57,14 @@ export function Footer() {
     }
   };
 
-  const handleLinkClick = (href: string) => {
-    if (href.startsWith("/")) {
-      // Navigate to page
-      setLocation(href);
-    } else if (href.startsWith("#") && href !== "#") {
-      // Scroll to anchor
-      const element = document.querySelector(href);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  };
-
   return (
     <footer className="bg-foreground text-background" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
           <div className="col-span-2 lg:col-span-2">
-            <a href="#home" className="font-serif text-xl font-medium tracking-tight">
+            <Link href="/" className="font-serif text-xl font-medium tracking-tight">
               Avighna <span className="text-background/70">Infra & Interiors</span>
-            </a>
+            </Link>
             <p className="mt-4 text-background/70 leading-relaxed max-w-sm">
               {companyDescription}
             </p>
@@ -111,17 +97,13 @@ export function Footer() {
             <ul className="space-y-3">
               {footerLinks.services.map((link) => (
                 <li key={link.label}>
-                  <a
+                  <Link
                     href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleLinkClick(link.href);
-                    }}
-                    className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+                    className="text-sm text-background/70 hover:text-background transition-colors"
                     data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -132,17 +114,23 @@ export function Footer() {
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleLinkClick(link.href);
-                    }}
-                    className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
-                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {link.label}
-                  </a>
+                  {link.href.startsWith("/") ? (
+                    <Link
+                      href={link.href}
+                      className="text-sm text-background/70 hover:text-background transition-colors"
+                      data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+                      data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -153,17 +141,23 @@ export function Footer() {
             <ul className="space-y-3">
               {footerLinks.support.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleLinkClick(link.href);
-                    }}
-                    className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
-                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {link.label}
-                  </a>
+                  {link.href.startsWith("/") ? (
+                    <Link
+                      href={link.href}
+                      className="text-sm text-background/70 hover:text-background transition-colors"
+                      data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+                      data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
