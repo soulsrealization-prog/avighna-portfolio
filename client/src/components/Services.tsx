@@ -33,9 +33,10 @@ export function Services() {
 
   const services = apiServices.length > 0 
     ? apiServices.map((service) => ({
-        ...service,
+        title: service.title,
+        description: service.description,
         icon: (Icons as any)[service.icon] || Icons.Palette,
-        category: "interior",
+        category: service.title === "Interior Design" ? "interior" : "construction",
         features: [],
       }))
     : defaultServices.map((s) => ({
