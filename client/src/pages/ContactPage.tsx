@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Phone, Mail, MapPin, Clock, Send, MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import type { ContactInfo as ContactInfoType } from "@shared/schema";
@@ -43,6 +43,11 @@ const defaultContactInfo = [
 
 export default function ContactPage() {
   const { toast } = useToast();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const { data: apiContactInfo } = useQuery<ContactInfoType>({
     queryKey: ["/api/contact-info"],
   });

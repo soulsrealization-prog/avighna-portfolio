@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Navigation } from "@/components/Navigation";
 import { Hero } from "@/components/Hero";
@@ -14,6 +15,10 @@ import { ProjectsByRoom } from "@/components/ProjectsByRoom";
 import type { Project } from "@shared/schema";
 
 export default function Home() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const { data: projects = [] } = useQuery<Project[]>({
     queryKey: ["/api/projects?featured=true"],
   });

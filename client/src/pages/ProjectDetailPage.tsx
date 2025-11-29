@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { Navigation } from "@/components/Navigation";
@@ -17,6 +17,10 @@ export default function ProjectDetailPage() {
   const [, setLocation] = useLocation();
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [selectedRoom, setSelectedRoom] = useState<string>("living");
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [projectId]);
 
   const { data: project, isLoading, error } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
