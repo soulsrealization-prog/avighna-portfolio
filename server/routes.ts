@@ -14,11 +14,7 @@ import {
   insertAboutValueSchema,
 } from "@shared/schema";
 import session from "express-session";
-import MemoryStore from "memorystore";
 import { z } from "zod";
-
-// Create memory store for sessions
-const MemStore = MemoryStore(session);
 
 declare module "express-session" {
   interface SessionData {
@@ -41,12 +37,9 @@ export async function registerRoutes(
   // Session middleware
   app.use(
     session({
-      store: new MemStore({
-        checkPeriod: 86400000, // prune expired entries every 24h
-      }),
       secret: process.env.SESSION_SECRET || "avighna-secret-key-change-in-production",
       resave: false,
-      saveUninitialized: true,
+      saveUninitialized: false,
       cookie: {
         secure: false,
         httpOnly: true,
