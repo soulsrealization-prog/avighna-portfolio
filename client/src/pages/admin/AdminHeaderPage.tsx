@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import AdminLayout from "./AdminLayout";
 import { insertHeaderSchema, type HeaderContent } from "@shared/schema";
+import { z } from "zod";
 
 export default function AdminHeaderPage() {
   const { toast } = useToast();
@@ -17,10 +18,23 @@ export default function AdminHeaderPage() {
     queryKey: ["/api/content/header"],
   });
 
+  const extendedHeaderSchema = insertHeaderSchema.extend({
+    navHome: z.string().min(1, "Home label is required"),
+    navServices: z.string().min(1, "Services label is required"),
+    navProjects: z.string().min(1, "Projects label is required"),
+    navAbout: z.string().min(1, "About label is required"),
+    navContact: z.string().min(1, "Contact label is required"),
+  });
+
   const form = useForm({
-    resolver: zodResolver(insertHeaderSchema),
+    resolver: zodResolver(extendedHeaderSchema),
     values: header || {
       logoPath: "/logo.png",
+      navHome: "Home",
+      navServices: "Services",
+      navProjects: "Projects",
+      navAbout: "About",
+      navContact: "Contact",
     },
   });
 
@@ -36,6 +50,14 @@ export default function AdminHeaderPage() {
       toast({ title: "Error", description: "Failed to update header" });
     },
   });
+
+  const navItems = [
+    { label: "Home", field: "navHome" as const },
+    { label: "Services", field: "navServices" as const },
+    { label: "Projects", field: "navProjects" as const },
+    { label: "About", field: "navAbout" as const },
+    { label: "Contact", field: "navContact" as const },
+  ];
 
   return (
     <AdminLayout>
@@ -104,36 +126,34 @@ export default function AdminHeaderPage() {
           </Card>
         </div>
 
-        {/* Navigation Info */}
+        {/* Navigation Labels */}
         <Card className="mt-8">
           <CardHeader>
-            <CardTitle>Navigation Links</CardTitle>
+            <CardTitle>Navigation Link Labels</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Navigation links are fixed page routes:</p>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-primary" />
-                  <span>Home</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-primary" />
-                  <span>Services</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-primary" />
-                  <span>Projects</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-primary" />
-                  <span>About</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-primary" />
-                  <span>Contact</span>
-                </li>
-              </ul>
+            <p className="text-sm text-muted-foreground mb-6">Customize the label text for each navigation link</p>
+            <div className="grid md:grid-cols-2 gap-6">
+              {navItems.map((item) => (
+                <FormField
+                  key={item.field}
+                  control={form.control}
+                  name={item.field}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{item.label}</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder={item.label} 
+                          {...field} 
+                          data-testid={`input-nav-${item.field}`}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ))}
             </div>
           </CardContent>
         </Card>

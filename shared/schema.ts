@@ -118,6 +118,11 @@ export const aboutValues = pgTable("about_values", {
 export const headerContent = pgTable("header_content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   logoPath: text("logo_path").notNull().default("/logo.png"),
+  navHome: text("nav_home").notNull().default("Home"),
+  navServices: text("nav_services").notNull().default("Services"),
+  navProjects: text("nav_projects").notNull().default("Projects"),
+  navAbout: text("nav_about").notNull().default("About"),
+  navContact: text("nav_contact").notNull().default("Contact"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

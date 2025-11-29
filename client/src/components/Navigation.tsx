@@ -6,13 +6,13 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HeaderContent } from "@shared/schema";
 
-const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
+const defaultNavLinks = [
+  { key: "navHome", href: "/" },
+  { key: "navServices", href: "/services" },
+  { key: "navProjects", href: "/projects" },
+  { key: "navAbout", href: "/about" },
+  { key: "navContact", href: "/contact" },
+] as const;
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -22,6 +22,11 @@ export function Navigation() {
     queryKey: ["/api/content/header"],
   });
   const logoPath = headerContent?.logoPath || "/logo.png";
+  
+  const navLinks = defaultNavLinks.map(link => ({
+    label: headerContent?.[link.key as keyof HeaderContent] as string || link.key.replace("nav", ""),
+    href: link.href,
+  }));
 
   useEffect(() => {
     const handleScroll = () => {
