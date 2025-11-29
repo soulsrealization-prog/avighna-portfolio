@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { ContactInfo as ContactInfoType } from "@shared/schema";
 
@@ -36,6 +36,12 @@ const defaultContactInfo = [
     value: "+91 9985558118 / +91 9160141160",
   },
   {
+    icon: MessageCircle,
+    label: "WhatsApp Us",
+    value: "+91 9985558118",
+    link: "https://wa.me/919985558118",
+  },
+  {
     icon: Mail,
     label: "Email Us",
     value: "hello@avighnainfrainteriors.com",
@@ -57,6 +63,7 @@ export function Contact() {
     ? [
         { icon: MapPin, label: "Visit Us", value: `${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India` },
         { icon: Phone, label: "Call Us", value: apiContactInfo.phone },
+        { icon: MessageCircle, label: "WhatsApp Us", value: "+91 9985558118", link: "https://wa.me/919985558118" },
         { icon: Mail, label: "Email Us", value: apiContactInfo.email },
         { icon: Clock, label: "Working Hours", value: "Mon-Fri: 9 AM - 9 PM | Sun: 9 AM - 2 PM" },
       ]
@@ -214,7 +221,7 @@ export function Contact() {
 
           <div className="space-y-8">
             <div className="space-y-6">
-              {contactInfo.map((info) => (
+              {contactInfo.map((info: any) => (
                 <div key={info.label} className="flex gap-4">
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                     <info.icon className="h-5 w-5 text-primary" />
@@ -223,7 +230,19 @@ export function Contact() {
                     <div className="text-sm text-muted-foreground mb-1">
                       {info.label}
                     </div>
-                    <div className="font-medium">{info.value}</div>
+                    {info.link ? (
+                      <a
+                        href={info.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium hover:text-primary transition-colors"
+                        data-testid={`link-${info.label.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {info.value}
+                      </a>
+                    ) : (
+                      <div className="font-medium">{info.value}</div>
+                    )}
                   </div>
                 </div>
               ))}
