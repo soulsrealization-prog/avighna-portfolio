@@ -6,35 +6,56 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, MapPin, Clock, Send } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Send, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import type { ContactInfo as ContactInfoType } from "@shared/schema";
 
-const contactInfo = [
+const defaultContactInfo = [
   {
     icon: Phone,
     title: "Phone",
-    details: ["+91 98765 43210", "+91 87654 32109"],
+    details: ["+91 9985558118", "+91 9160141160"],
+  },
+  {
+    icon: MessageCircle,
+    title: "WhatsApp",
+    details: ["+91 9985558118"],
+    link: "https://wa.me/919985558118",
   },
   {
     icon: Mail,
     title: "Email",
-    details: ["info@avighnainfra.com", "projects@avighnainfra.com"],
+    details: ["hello@avighnainfrainteriors.com"],
   },
   {
     icon: MapPin,
     title: "Address",
-    details: ["123 Design Street", "Hyderabad, Telangana 500001"],
+    details: ["Vasusri Residency, Padmasri Hills Rd, Hyder Shah Kote, Bandlaguda Jagir, Telangana 500086, India"],
   },
   {
     icon: Clock,
     title: "Business Hours",
-    details: ["Mon - Sat: 9:00 AM - 6:00 PM", "Sunday: Closed"],
+    details: ["Mon-Fri: 9 AM - 9 PM", "Sun: 9 AM - 2 PM"],
   },
 ];
 
 export default function ContactPage() {
   const { toast } = useToast();
+  const { data: apiContactInfo } = useQuery<ContactInfoType>({
+    queryKey: ["/api/contact-info"],
+  });
+
+  const contactInfo = apiContactInfo
+    ? [
+        { icon: Phone, title: "Phone", details: apiContactInfo.phone?.split('/').map((p: string) => p.trim()) || [] },
+        { icon: MessageCircle, title: "WhatsApp", details: ["+91 9985558118"], link: "https://wa.me/919985558118" },
+        { icon: Mail, title: "Email", details: [apiContactInfo.email || ""] },
+        { icon: MapPin, title: "Address", details: [`${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India`] },
+        { icon: Clock, title: "Business Hours", details: ["Mon-Fri: 9 AM - 9 PM", "Sun: 9 AM - 2 PM"] },
+      ]
+    : defaultContactInfo;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -86,7 +107,7 @@ export default function ContactPage() {
           </div>
 
           <div className="grid lg:grid-cols-3 gap-8 mb-16">
-            {contactInfo.map((item) => (
+            {contactInfo.map((item: any) => (
               <Card key={item.title} className="hover-elevate">
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
@@ -95,10 +116,22 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h3 className="font-medium mb-2">{item.title}</h3>
-                      {item.details.map((detail, index) => (
-                        <p key={index} className="text-sm text-muted-foreground">
-                          {detail}
-                        </p>
+                      {item.details.map((detail: string, index: number) => (
+                        item.link && item.title === "WhatsApp" ? (
+                          <a
+                            key={index}
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-muted-foreground hover:text-primary transition-colors block"
+                          >
+                            {detail}
+                          </a>
+                        ) : (
+                          <p key={index} className="text-sm text-muted-foreground">
+                            {detail}
+                          </p>
+                        )
                       ))}
                     </div>
                   </div>
