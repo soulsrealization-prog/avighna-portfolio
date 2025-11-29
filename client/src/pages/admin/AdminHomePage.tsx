@@ -69,7 +69,14 @@ export default function AdminHomePage() {
   // Form for homepage sections
   const sectionsForm = useForm({
     resolver: zodResolver(insertHomepageSectionsSchema),
-    values: sections || { browseRoomTitle: "", browseRoomDesc: "", featuredProjectsTitle: "", featuredProjectsDesc: "", howItWorksTitle: "", howItWorksDesc: "" },
+    defaultValues: {
+      browseRoomTitle: "Browse By Room",
+      browseRoomDesc: "Explore design ideas for every space in your home",
+      featuredProjectsTitle: "Featured Projects",
+      featuredProjectsDesc: "Explore our collection of stunning interior and construction transformations",
+      howItWorksTitle: "How It Works",
+      howItWorksDesc: "A simple, transparent process to transform your space",
+    },
   });
 
   // Sync stats form when data loads
