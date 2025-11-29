@@ -487,8 +487,89 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
+        {/* Browse by Room Info */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Browse by Room</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <Label className="font-medium">Title</Label>
+                <p className="text-muted-foreground">Get Inspired</p>
+              </div>
+              <div>
+                <Label className="font-medium">Description</Label>
+                <p className="text-muted-foreground">Explore design ideas for every space in your home</p>
+              </div>
+              <div>
+                <Label className="font-medium">Room Categories</Label>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Living Room</li>
+                  <li>• Kitchen</li>
+                  <li>• Bedroom</li>
+                  <li>• Bathroom</li>
+                  <li>• Dining Room</li>
+                  <li>• Entrance</li>
+                </ul>
+              </div>
+              <p className="text-xs text-muted-foreground italic">Room categories are fixed and managed via the website design.</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Featured Projects Info */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Featured Projects</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <Label className="font-medium">Title</Label>
+                <p className="text-muted-foreground">Featured Projects</p>
+              </div>
+              <div>
+                <Label className="font-medium">Description</Label>
+                <p className="text-muted-foreground">Explore our collection of stunning interior and construction transformations</p>
+              </div>
+              <p className="text-xs text-muted-foreground italic">Featured projects are managed via the Projects admin page. The top 6 projects are automatically displayed here.</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* How It Works Info */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>How It Works</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <Label className="font-medium">Title</Label>
+                <p className="text-muted-foreground">How It Works</p>
+              </div>
+              <div>
+                <Label className="font-medium">Description</Label>
+                <p className="text-muted-foreground">A simple, transparent process to transform your space</p>
+              </div>
+              <div>
+                <Label className="font-medium">Process Steps</Label>
+                <ul className="text-sm text-muted-foreground space-y-2">
+                  <li><strong>01 - Consultation</strong>: Share your vision with us. We'll discuss your requirements, preferences, style, and budget.</li>
+                  <li><strong>02 - Design & Planning</strong>: Our designers create detailed 3D visualizations and floor plans.</li>
+                  <li><strong>03 - Execution</strong>: Our skilled craftsmen bring the design to life with precision.</li>
+                  <li><strong>04 - Handover</strong>: Walk into your transformed space with every detail perfected.</li>
+                </ul>
+              </div>
+              <p className="text-xs text-muted-foreground italic">Process steps are fixed and managed via the website design.</p>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="text-sm text-muted-foreground text-center py-8">
-          For Services, Testimonials, Milestones, and Values, use their dedicated admin pages in the sidebar.
+          <p className="mb-2">Homepage sections editable here:</p>
+          <p>Header • Hero • Statistics • Services • Browse by Room • Featured Projects • How It Works • About • Contact • Footer</p>
         </div>
       </div>
     </AdminLayout>
