@@ -30,23 +30,23 @@ export function Footer() {
   return (
     <footer className="bg-foreground text-background" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-8 lg:gap-12">
-          <div className="col-span-2 md:col-span-1">
+        <div className="flex flex-col md:flex-row items-start justify-between gap-8 md:gap-12">
+          <div className="flex-shrink-0 max-w-xs">
             <Link href="/" className="font-serif text-xl font-medium tracking-tight">
               Avighna <span className="text-background/70">Infra & Interiors</span>
             </Link>
-            <p className="mt-4 text-background/70 leading-relaxed max-w-sm">
+            <p className="mt-4 text-background/70 leading-relaxed text-sm">
               {companyDescription}
             </p>
           </div>
 
-          <div className="col-span-2 md:col-span-2">
-            <ul className="space-y-3">
+          <div className="flex-grow">
+            <ul className="flex flex-wrap gap-6 md:gap-8">
               {footerLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-sm text-background/70 hover:text-background transition-colors"
+                    className="text-sm text-background/70 hover:text-background transition-colors whitespace-nowrap"
                     data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {link.label}
