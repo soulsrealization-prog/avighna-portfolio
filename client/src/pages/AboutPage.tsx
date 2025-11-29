@@ -36,12 +36,12 @@ const values = [
 ];
 
 const milestones = [
-  { year: "2009", event: "Founded Avighna Infra & Interiors" },
-  { year: "2012", event: "Completed 100+ residential projects" },
-  { year: "2015", event: "Expanded to commercial interiors" },
-  { year: "2018", event: "Opened new design studio" },
-  { year: "2021", event: "Reached 500+ project milestone" },
-  { year: "2024", event: "Serving clients across India" },
+  { year: "2018", event: "Founded Avighna Infra & Interiors" },
+  { year: "2020", event: "Completed 100+ residential projects" },
+  { year: "2021", event: "Expanded to commercial interiors & Constructions" },
+  { year: "2022", event: "Opened new studio office" },
+  { year: "2023", event: "Reached 250+ project milestone" },
+  { year: "2025", event: "Serving clients across India" },
 ];
 
 export default function AboutPage() {
@@ -97,7 +97,7 @@ export default function AboutPage() {
               </h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  Founded in 2009, Avighna Infra & Interiors began with a simple
+                  Founded in 2018, Avighna Infra & Interiors began with a simple
                   vision: to transform ordinary spaces into extraordinary experiences.
                   What started as a small design studio has grown into one of the
                   most trusted names in interior design and construction.
