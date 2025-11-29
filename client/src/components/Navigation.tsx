@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { HeaderContent } from "@shared/schema";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -16,6 +18,10 @@ export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [location, setLocation] = useLocation();
+  const { data: headerContent } = useQuery<HeaderContent>({
+    queryKey: ["/api/content/header"],
+  });
+  const logoPath = headerContent?.logoPath || "/logo.png";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,7 +66,7 @@ export function Navigation() {
           data-testid="link-logo"
         >
           <img 
-            src="/logo.png" 
+            src={logoPath} 
             alt="Avighna Infra & Interiors" 
             className="h-24 w-auto object-contain drop-shadow-md"
             style={{ 

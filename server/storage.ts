@@ -21,6 +21,8 @@ import {
   type InsertAboutMilestone,
   type AboutValue,
   type InsertAboutValue,
+  type HeaderContent,
+  type InsertHeader,
   users,
   projects,
   companyStats,
@@ -32,6 +34,7 @@ import {
   footerContent,
   aboutMilestones,
   aboutValues,
+  headerContent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -94,6 +97,10 @@ export interface IStorage {
   createValue(value: InsertAboutValue): Promise<AboutValue>;
   updateValue(id: string, value: Partial<InsertAboutValue>): Promise<AboutValue | undefined>;
   deleteValue(id: string): Promise<boolean>;
+
+  // Header Content
+  getHeaderContent(): Promise<HeaderContent | undefined>;
+  updateHeaderContent(content: Partial<InsertHeader>): Promise<HeaderContent>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -381,6 +388,26 @@ export class DatabaseStorage implements IStorage {
   async deleteValue(id: string): Promise<boolean> {
     const result = await db.delete(aboutValues).where(eq(aboutValues.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Header Content
+  async getHeaderContent(): Promise<HeaderContent | undefined> {
+    const [header] = await db.select().from(headerContent).limit(1);
+    return header;
+  }
+
+  async updateHeaderContent(content: Partial<InsertHeader>): Promise<HeaderContent> {
+    const existing = await this.getHeaderContent();
+    if (existing) {
+      const [updated] = await db
+        .update(headerContent)
+        .set({ ...content, updatedAt: new Date() })
+        .where(eq(headerContent.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newHeader] = await db.insert(headerContent).values(content).returning();
+    return newHeader;
   }
 }
 

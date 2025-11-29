@@ -26,6 +26,7 @@ import AdminContactPage from "@/pages/admin/AdminContactPage";
 import AdminFooterPage from "@/pages/admin/AdminFooterPage";
 import AdminAboutMilestonesPage from "@/pages/admin/AdminAboutMilestonesPage";
 import AdminAboutValuesPage from "@/pages/admin/AdminAboutValuesPage";
+import AdminHeaderPage from "@/pages/admin/AdminHeaderPage";
 
 function Router() {
   return (
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/admin/testimonials" component={AdminTestimonialsPage} />
       <Route path="/admin/contact" component={AdminContactPage} />
       <Route path="/admin/footer" component={AdminFooterPage} />
+      <Route path="/admin/header" component={AdminHeaderPage} />
       <Route path="/admin/statistics" component={AdminStats} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />

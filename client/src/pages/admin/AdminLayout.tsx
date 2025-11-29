@@ -23,6 +23,7 @@ const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin/dashboard" },
   { icon: FolderOpen, label: "Projects", href: "/admin/projects" },
   { section: "Content Management" },
+  { icon: Settings, label: "Header", href: "/admin/header" },
   { icon: Home, label: "Hero Section", href: "/admin/hero" },
   { icon: Settings, label: "About", href: "/admin/about" },
   { icon: Settings, label: "Journey Milestones", href: "/admin/milestones" },

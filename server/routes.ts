@@ -12,6 +12,7 @@ import {
   insertFooterSchema,
   insertAboutMilestoneSchema,
   insertAboutValueSchema,
+  insertHeaderSchema,
 } from "@shared/schema";
 import session from "express-session";
 import jwt from "jsonwebtoken";
@@ -503,6 +504,29 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete value" });
+    }
+  });
+
+  // Header Content Routes
+  app.get("/api/content/header", async (req, res) => {
+    try {
+      const header = await storage.getHeaderContent();
+      res.json(header);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch header content" });
+    }
+  });
+
+  app.put("/api/content/header", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHeaderSchema.partial().parse(req.body);
+      const header = await storage.updateHeaderContent(validatedData);
+      res.json(header);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid header data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update header content" });
     }
   });
 
