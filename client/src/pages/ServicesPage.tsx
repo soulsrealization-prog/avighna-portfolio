@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -6,11 +7,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Paintbrush, Building2, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import * as Icons from "lucide-react";
+import type { Service } from "@shared/schema";
 
 import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
 import office from "@assets/generated_images/modern_commercial_office_interior.png";
 
-const services = {
+const defaultServices = {
   interior: {
     title: "Interior Design",
     icon: Paintbrush,
@@ -47,6 +50,29 @@ const services = {
 
 export default function ServicesPage() {
   const [, setLocation] = useLocation();
+  const { data: apiServices = [] } = useQuery<Service[]>({
+    queryKey: ["/api/content/services"],
+  });
+
+  const iconMap: Record<string, any> = {
+    Paintbrush: Icons.Paintbrush,
+    Building2: Icons.Building2,
+  };
+
+  // Use API services if available, fallback to defaults
+  const displayServices = apiServices.length > 0 
+    ? apiServices.map((service) => ({
+        title: service.title,
+        icon: iconMap[service.icon] || Paintbrush,
+        image: service.title === "Interior Design" ? livingRoom : office,
+        description: service.description,
+        category: service.title === "Interior Design" ? "interior" : "construction",
+        features: [],
+      }))
+    : Object.entries(defaultServices).map(([key, service]) => ({
+        ...service,
+        category: key,
+      }));
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -72,8 +98,8 @@ export default function ServicesPage() {
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8 mb-16">
-            {Object.entries(services).map(([key, service]) => (
-              <Card key={key} id={`${key}-design`} className="overflow-hidden group" data-testid={`card-service-${key}`}>
+            {displayServices.map((service, index) => (
+              <Card key={index} id={`${service.category}-design`} className="overflow-hidden group" data-testid={`card-service-${service.category}`}>
                 <div className="aspect-video overflow-hidden">
                   <img
                     src={service.image}
@@ -92,7 +118,7 @@ export default function ServicesPage() {
                     {service.description}
                   </p>
                   <div className="grid sm:grid-cols-2 gap-3 mb-6">
-                    {service.features.map((feature) => (
+                    {service.features && service.features.length > 0 && service.features.map((feature) => (
                       <div key={feature} className="flex items-center gap-2">
                         <CheckCircle className="h-4 w-4 text-primary shrink-0" />
                         <span className="text-sm">{feature}</span>
@@ -100,8 +126,8 @@ export default function ServicesPage() {
                     ))}
                   </div>
                   <Button
-                    onClick={() => setLocation(`/projects?category=${key}`)}
-                    data-testid={`button-view-${key}-projects`}
+                    onClick={() => setLocation(`/projects?category=${service.category}`)}
+                    data-testid={`button-view-${service.category}-projects`}
                   >
                     View {service.title} Projects
                     <ArrowRight className="ml-2 h-4 w-4" />
