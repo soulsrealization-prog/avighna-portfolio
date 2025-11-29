@@ -20,7 +20,8 @@ export default function AdminLogin() {
 
     try {
       const response = await apiRequest("POST", "/api/admin/login", { password });
-      if (response.success) {
+      const data = await response.json();
+      if (data.success) {
         // Invalidate the admin check cache and refetch
         await queryClient.invalidateQueries({ queryKey: ["/api/admin/check"] });
         toast({

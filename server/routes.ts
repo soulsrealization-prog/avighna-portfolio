@@ -56,7 +56,12 @@ export async function registerRoutes(
     
     if (password === adminPassword) {
       req.session.isAdmin = true;
-      res.json({ success: true });
+      req.session.save((err) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to save session" });
+        }
+        res.json({ success: true });
+      });
     } else {
       res.status(401).json({ message: "Invalid password" });
     }
