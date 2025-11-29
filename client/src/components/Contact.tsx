@@ -43,7 +43,7 @@ const defaultContactInfo = [
   {
     icon: Clock,
     label: "Working Hours",
-    value: "Saturday: 9 AM - 9 PM | Sunday: 9 AM - 2 PM | Monday-Friday: 9 AM - 9 PM",
+    value: "Mon-Fri: 9 AM - 9 PM | Sun: 9 AM - 2 PM",
   },
 ];
 
@@ -58,7 +58,7 @@ export function Contact() {
         { icon: MapPin, label: "Visit Us", value: `${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India` },
         { icon: Phone, label: "Call Us", value: apiContactInfo.phone },
         { icon: Mail, label: "Email Us", value: apiContactInfo.email },
-        { icon: Clock, label: "Working Hours", value: "Saturday: 9 AM - 9 PM | Sunday: 9 AM - 2 PM | Monday-Friday: 9 AM - 9 PM" },
+        { icon: Clock, label: "Working Hours", value: "Mon-Fri: 9 AM - 9 PM | Sun: 9 AM - 2 PM" },
       ]
     : defaultContactInfo;
   const [formData, setFormData] = useState({
