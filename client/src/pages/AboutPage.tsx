@@ -38,7 +38,7 @@ const values = [
 const milestones = [
   { year: "2018", event: "Founded Avighna Infra & Interiors" },
   { year: "2020", event: "Completed 100+ residential projects" },
-  { year: "2021", event: "Expanded to commercial interiors & Constructions" },
+  { year: "2021", event: "Expanded to commercial interiors & constructions" },
   { year: "2022", event: "Opened new studio office" },
   { year: "2023", event: "Reached 250+ project milestone" },
   { year: "2025", event: "Serving clients across India" },
