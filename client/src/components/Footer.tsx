@@ -20,8 +20,6 @@ const footerLinks = {
   ],
   support: [
     { label: "Contact Us", href: "/contact", external: false },
-    { label: "FAQs", href: "#", external: false },
-    { label: "Privacy Policy", href: "#", external: false },
     { label: "Terms of Service", href: "#", external: false },
   ],
 };
