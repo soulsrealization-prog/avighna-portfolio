@@ -159,23 +159,10 @@ export default function AdminHomePage() {
         <h1 className="text-3xl font-serif font-light mb-2">Edit Homepage</h1>
         <p className="text-muted-foreground mb-8">Edit all homepage content sections in the order they appear</p>
 
-        {/* 1. Header */}
+        {/* 1. Hero Section */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>1. Header</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">Edit logo and navigation links</p>
-            <Button variant="outline" onClick={() => window.location.href = "/admin/header"}>
-              Edit Header & Navigation
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* 2. Hero Section */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>2. Hero</CardTitle>
+            <CardTitle>1. Hero</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...heroForm}>
@@ -244,10 +231,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 3. Statistics */}
+        {/* 2. Statistics */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>3. Statistics</CardTitle>
+            <CardTitle>2. Statistics</CardTitle>
           </CardHeader>
           <CardContent>
             <form
@@ -300,10 +287,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 4. Our Services */}
+        {/* 3. Our Services */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>4. Our Services</CardTitle>
+            <CardTitle>3. Our Services</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground mb-4">Edit services and add/remove service items</p>
@@ -313,10 +300,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 5. Browse by Room */}
+        {/* 4. Browse by Room */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>5. Browse by Room</CardTitle>
+            <CardTitle>4. Browse by Room</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...browseRoomForm}>
@@ -357,10 +344,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 6. Featured Projects */}
+        {/* 5. Featured Projects */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>6. Featured Projects</CardTitle>
+            <CardTitle>5. Featured Projects</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...featuredProjectsForm}>
@@ -401,10 +388,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 7. How It Works */}
+        {/* 6. How It Works */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>7. How It Works</CardTitle>
+            <CardTitle>6. How It Works</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...howItWorksForm}>
@@ -445,10 +432,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 8. About Us */}
+        {/* 7. About Us */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>8. About Us</CardTitle>
+            <CardTitle>7. About Us</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...aboutForm}>
@@ -531,10 +518,10 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* 9. Footer */}
+        {/* 8. Footer */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>9. Footer</CardTitle>
+            <CardTitle>8. Footer</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...footerForm}>
