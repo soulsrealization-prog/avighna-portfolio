@@ -73,7 +73,7 @@ export function About({ onContactClick }: AboutProps) {
               className="font-serif text-4xl font-light tracking-tight mb-6"
               data-testid="text-about-title"
             >
-              Crafting Exceptional Spaces Since 2009
+              Crafting Exceptional Spaces Since 2018
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
               <p>

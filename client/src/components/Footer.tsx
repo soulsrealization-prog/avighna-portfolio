@@ -44,7 +44,7 @@ export function Footer() {
   });
 
   const companyDescription = footerContent?.companyDescription || 
-    "Transforming spaces with function and elegance since 2009. We create exceptional interiors that reflect your unique style.";
+    "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
   const copyrightText = footerContent?.copyrightText || "All rights reserved.";
 
   const handleSubscribe = (e: React.FormEvent) => {
