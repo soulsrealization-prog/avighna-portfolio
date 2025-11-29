@@ -41,7 +41,7 @@ export function Footer() {
           </div>
 
           <div className="col-span-2 md:col-span-2">
-            <ul className="space-y-3 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <ul className="space-y-3">
               {footerLinks.map((link) => (
                 <li key={link.label}>
                   <Link
