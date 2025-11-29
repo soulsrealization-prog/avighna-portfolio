@@ -39,8 +39,8 @@ export function Hero() {
   const imageSrc = backgroundImage?.startsWith('http') 
     ? backgroundImage 
     : `${backgroundImage}?v=${heroContent?.updatedAt}`;
-  const title = heroContent?.title || "Transforming Spaces with Function & Elegance";
-  const subtitle = heroContent?.subtitle || "We craft exceptional interiors that blend timeless design with modern functionality. From concept to completion, we bring your vision to life.";
+  const title = heroContent?.title || "Your Trusted Partner in Space Transformation";
+  const subtitle = heroContent?.subtitle || "Expert Interior Design & Construction Across Homes, Offices & Retail Environments";
   const ctaText = heroContent?.ctaText || "View Our Projects";
 
   return (
