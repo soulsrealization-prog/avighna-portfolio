@@ -4,21 +4,12 @@ import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
 import { Link } from "wouter";
 import type { FooterContent } from "@shared/schema";
 
-const footerLinks = {
-  services: [
-    { label: "Interior Design", href: "/services#interior-design", external: false },
-    { label: "Construction", href: "/services#construction-design", external: false },
-  ],
-  company: [
-    { label: "About Us", href: "/about", external: false },
-    { label: "Our Projects", href: "/projects", external: false },
-    { label: "Testimonials", href: "/", external: false },
-  ],
-  support: [
-    { label: "Contact Us", href: "/contact", external: false },
-    { label: "Terms of Service", href: "#", external: false },
-  ],
-};
+const footerLinks = [
+  { label: "Services", href: "/services", external: false },
+  { label: "About Us", href: "/about", external: false },
+  { label: "Our Projects", href: "/projects", external: false },
+  { label: "Testimonials", href: "/", external: false },
+];
 
 const socialLinks = [
   { icon: Facebook, href: "#", label: "Facebook" },
@@ -39,8 +30,8 @@ export function Footer() {
   return (
     <footer className="bg-foreground text-background" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
-          <div className="col-span-2 lg:col-span-2">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8 lg:gap-12">
+          <div className="col-span-2 md:col-span-1">
             <Link href="/" className="font-serif text-xl font-medium tracking-tight">
               Avighna <span className="text-background/70">Infra & Interiors</span>
             </Link>
@@ -49,10 +40,9 @@ export function Footer() {
             </p>
           </div>
 
-          <div>
-            <h4 className="font-medium mb-4">Services</h4>
-            <ul className="space-y-3">
-              {footerLinks.services.map((link) => (
+          <div className="col-span-2 md:col-span-2">
+            <ul className="space-y-3 grid grid-cols-2 md:grid-cols-4 gap-4">
+              {footerLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
@@ -61,33 +51,6 @@ export function Footer() {
                   >
                     {link.label}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-medium mb-4">Company</h4>
-            <ul className="space-y-3">
-              {footerLinks.company.map((link) => (
-                <li key={link.label}>
-                  {link.href.startsWith("/") ? (
-                    <Link
-                      href={link.href}
-                      className="text-sm text-background/70 hover:text-background transition-colors"
-                      data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                    >
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <a
-                      href={link.href}
-                      className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
-                      data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                    >
-                      {link.label}
-                    </a>
-                  )}
                 </li>
               ))}
             </ul>
