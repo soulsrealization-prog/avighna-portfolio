@@ -19,19 +19,31 @@ export default function AdminLogin() {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest("POST", "/api/admin/login", { password });
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Invalid password");
+      }
+      
       const data = await response.json();
-      if (data.success) {
-        // Invalidate the admin check cache and refetch
-        await queryClient.invalidateQueries({ queryKey: ["/api/admin/check"] });
+      if (data.success && data.token) {
+        // Store token in localStorage
+        localStorage.setItem("adminToken", data.token);
+        
+        // Invalidate cache
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/check"] });
+        
         toast({
           title: "Welcome!",
           description: "You are now logged in as admin.",
         });
-        // Use a small delay to ensure session is established
-        setTimeout(() => {
-          setLocation("/admin/dashboard");
-        }, 100);
+        
+        // Redirect to dashboard
+        setLocation("/admin/dashboard");
       }
     } catch (error: any) {
       toast({

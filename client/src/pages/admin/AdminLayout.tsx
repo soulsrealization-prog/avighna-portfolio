@@ -53,12 +53,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const handleLogout = async () => {
     try {
       await apiRequest("POST", "/api/admin/logout", {});
+      // Clear token from localStorage
+      localStorage.removeItem("adminToken");
       toast({
         title: "Logged out",
         description: "You have been logged out successfully.",
       });
       setLocation("/admin");
     } catch (error) {
+      // Clear token even if logout request fails
+      localStorage.removeItem("adminToken");
       toast({
         title: "Error",
         description: "Failed to logout. Please try again.",

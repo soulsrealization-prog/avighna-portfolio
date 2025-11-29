@@ -14,6 +14,7 @@ import {
   insertAboutValueSchema,
 } from "@shared/schema";
 import session from "express-session";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
 
 declare module "express-session" {
@@ -22,14 +23,28 @@ declare module "express-session" {
   }
 }
 
-// Simple in-memory admin session tracking
-const adminSessions = new Set<string>();
+declare global {
+  namespace Express {
+    interface Request {
+      isAdmin?: boolean;
+    }
+  }
+}
+
+const JWT_SECRET = process.env.JWT_SECRET || "avighna-jwt-secret-key";
 
 const adminAuthMiddleware = (req: Request, res: Response, next: NextFunction) => {
-  const sessionId = req.sessionID;
-  if (sessionId && adminSessions.has(sessionId)) {
+  const token = req.headers.authorization?.split(" ")[1];
+  
+  if (!token) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  
+  try {
+    jwt.verify(token, JWT_SECRET);
+    req.isAdmin = true;
     next();
-  } else {
+  } catch (err) {
     res.status(401).json({ message: "Unauthorized" });
   }
 };
@@ -59,30 +74,29 @@ export async function registerRoutes(
     const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
     
     if (password === adminPassword) {
-      req.session.isAdmin = true;
-      adminSessions.add(req.sessionID);
-      res.json({ success: true });
+      const token = jwt.sign({ admin: true }, JWT_SECRET, { expiresIn: "24h" });
+      res.json({ success: true, token });
     } else {
       res.status(401).json({ message: "Invalid password" });
     }
   });
 
   app.post("/api/admin/logout", (req, res) => {
-    if (req.sessionID) {
-      adminSessions.delete(req.sessionID);
-    }
-    req.session.destroy((err) => {
-      if (err) {
-        res.status(500).json({ message: "Logout failed" });
-      } else {
-        res.json({ success: true });
-      }
-    });
+    res.json({ success: true });
   });
 
   app.get("/api/admin/check", (req, res) => {
-    const isAdmin = req.sessionID && adminSessions.has(req.sessionID);
-    res.json({ isAdmin });
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) {
+      return res.json({ isAdmin: false });
+    }
+    
+    try {
+      jwt.verify(token, JWT_SECRET);
+      res.json({ isAdmin: true });
+    } catch (err) {
+      res.json({ isAdmin: false });
+    }
   });
 
   // Public Project Routes
