@@ -62,7 +62,7 @@ export default function AboutPage() {
               About Us
             </p>
             <h1 className="font-serif text-4xl md:text-5xl font-light tracking-tight mb-6">
-              Crafting Exceptional Spaces Since 2009
+              Crafting Exceptional Spaces Since 2018
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
               At Avighna Infra & Interiors, we believe that every space tells a story.
