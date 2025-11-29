@@ -1,10 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Facebook, Instagram, Linkedin, Youtube, ArrowRight } from "lucide-react";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
 import { Link } from "wouter";
 import type { FooterContent } from "@shared/schema";
 
@@ -32,8 +28,6 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const { toast } = useToast();
-  const [email, setEmail] = useState("");
   const { data: footerContent } = useQuery<FooterContent>({
     queryKey: ["/api/content/footer"],
   });
@@ -41,17 +35,6 @@ export function Footer() {
   const companyDescription = footerContent?.companyDescription || 
     "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
   const copyrightText = footerContent?.copyrightText || "All rights reserved.";
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      toast({
-        title: "Subscribed!",
-        description: "You'll receive our latest updates and design inspiration.",
-      });
-      setEmail("");
-    }
-  };
 
   return (
     <footer className="bg-foreground text-background" data-testid="footer">
