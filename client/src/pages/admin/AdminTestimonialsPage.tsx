@@ -12,7 +12,7 @@ import { ImageUploadField } from "@/components/ImageUploadField";
 import AdminLayout from "./AdminLayout";
 import { insertTestimonialSchema, type Testimonial } from "@shared/schema";
 import { Trash2, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function AdminTestimonialsPage() {
   const { toast } = useToast();
@@ -27,6 +27,23 @@ export default function AdminTestimonialsPage() {
     resolver: zodResolver(insertTestimonialSchema),
     defaultValues: { name: "", role: "", company: "", content: "", image: "", rating: "5" },
   });
+
+  // Pre-fill form when editing
+  useEffect(() => {
+    if (editingId && testimonials.length > 0) {
+      const testimonial = testimonials.find(t => t.id === editingId);
+      if (testimonial) {
+        form.reset({ 
+          name: testimonial.name, 
+          role: testimonial.role, 
+          company: testimonial.company || "", 
+          content: testimonial.content, 
+          image: testimonial.image || "", 
+          rating: testimonial.rating 
+        });
+      }
+    }
+  }, [editingId, testimonials, form]);
 
   const createMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/content/testimonials", data),

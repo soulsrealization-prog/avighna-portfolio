@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import AdminLayout from "./AdminLayout";
 import { insertServiceSchema, type Service } from "@shared/schema";
 import { Trash2, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function AdminServicesPage() {
   const { toast } = useToast();
@@ -26,6 +26,16 @@ export default function AdminServicesPage() {
     resolver: zodResolver(insertServiceSchema),
     defaultValues: { title: "", description: "", icon: "Palette" },
   });
+
+  // Pre-fill form when editing
+  useEffect(() => {
+    if (editingId && services.length > 0) {
+      const service = services.find(s => s.id === editingId);
+      if (service) {
+        form.reset({ title: service.title, description: service.description, icon: service.icon });
+      }
+    }
+  }, [editingId, services, form]);
 
   const createMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/content/services", data),
@@ -47,6 +57,7 @@ export default function AdminServicesPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/content/services"] });
       form.reset();
       setIsCreating(false);
+      setEditingId(null);
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to update service" });
