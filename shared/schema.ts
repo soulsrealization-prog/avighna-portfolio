@@ -106,6 +106,15 @@ export const aboutMilestones = pgTable("about_milestones", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const aboutValues = pgTable("about_values", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull().default("Award"),
+  order: text("order").notNull().default("0"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Insert schemas
 export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true,
@@ -152,6 +161,11 @@ export const insertAboutMilestoneSchema = createInsertSchema(aboutMilestones).om
   updatedAt: true,
 });
 
+export const insertAboutValueSchema = createInsertSchema(aboutValues).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
@@ -171,6 +185,8 @@ export type InsertFooter = z.infer<typeof insertFooterSchema>;
 export type FooterContent = typeof footerContent.$inferSelect;
 export type InsertAboutMilestone = z.infer<typeof insertAboutMilestoneSchema>;
 export type AboutMilestone = typeof aboutMilestones.$inferSelect;
+export type InsertAboutValue = z.infer<typeof insertAboutValueSchema>;
+export type AboutValue = typeof aboutValues.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {

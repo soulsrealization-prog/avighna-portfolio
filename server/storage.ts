@@ -19,6 +19,8 @@ import {
   type InsertFooter,
   type AboutMilestone,
   type InsertAboutMilestone,
+  type AboutValue,
+  type InsertAboutValue,
   users,
   projects,
   companyStats,
@@ -29,6 +31,7 @@ import {
   contactInfo,
   footerContent,
   aboutMilestones,
+  aboutValues,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -85,6 +88,12 @@ export interface IStorage {
   createMilestone(milestone: InsertAboutMilestone): Promise<AboutMilestone>;
   updateMilestone(id: string, milestone: Partial<InsertAboutMilestone>): Promise<AboutMilestone | undefined>;
   deleteMilestone(id: string): Promise<boolean>;
+
+  // About Values
+  getAllValues(): Promise<AboutValue[]>;
+  createValue(value: InsertAboutValue): Promise<AboutValue>;
+  updateValue(id: string, value: Partial<InsertAboutValue>): Promise<AboutValue | undefined>;
+  deleteValue(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -347,6 +356,30 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMilestone(id: string): Promise<boolean> {
     const result = await db.delete(aboutMilestones).where(eq(aboutMilestones.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // About Values
+  async getAllValues(): Promise<AboutValue[]> {
+    return db.select().from(aboutValues).orderBy(aboutValues.order);
+  }
+
+  async createValue(value: InsertAboutValue): Promise<AboutValue> {
+    const [newValue] = await db.insert(aboutValues).values(value).returning();
+    return newValue;
+  }
+
+  async updateValue(id: string, value: Partial<InsertAboutValue>): Promise<AboutValue | undefined> {
+    const [updated] = await db
+      .update(aboutValues)
+      .set({ ...value, updatedAt: new Date() })
+      .where(eq(aboutValues.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteValue(id: string): Promise<boolean> {
+    const result = await db.delete(aboutValues).where(eq(aboutValues.id, id)).returning();
     return result.length > 0;
   }
 }

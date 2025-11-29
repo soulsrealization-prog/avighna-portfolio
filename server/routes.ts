@@ -11,6 +11,7 @@ import {
   insertContactInfoSchema,
   insertFooterSchema,
   insertAboutMilestoneSchema,
+  insertAboutValueSchema,
 } from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
@@ -428,6 +429,57 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete milestone" });
+    }
+  });
+
+  // About Values Routes
+  app.get("/api/content/values", async (req, res) => {
+    try {
+      const values = await storage.getAllValues();
+      res.json(values);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch values" });
+    }
+  });
+
+  app.post("/api/content/values", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertAboutValueSchema.parse(req.body);
+      const value = await storage.createValue(validatedData);
+      res.status(201).json(value);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid value data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create value" });
+    }
+  });
+
+  app.put("/api/content/values/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertAboutValueSchema.partial().parse(req.body);
+      const value = await storage.updateValue(req.params.id, validatedData);
+      if (!value) {
+        return res.status(404).json({ message: "Value not found" });
+      }
+      res.json(value);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid value data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update value" });
+    }
+  });
+
+  app.delete("/api/content/values/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteValue(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Value not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete value" });
     }
   });
 
