@@ -25,6 +25,7 @@ const navItems = [
   { section: "Content Management" },
   { icon: Home, label: "Hero Section", href: "/admin/hero" },
   { icon: Settings, label: "About", href: "/admin/about" },
+  { icon: Settings, label: "Journey Milestones", href: "/admin/milestones" },
   { icon: Settings, label: "Services", href: "/admin/services" },
   { icon: Settings, label: "Testimonials", href: "/admin/testimonials" },
   { icon: Settings, label: "Contact Info", href: "/admin/contact" },

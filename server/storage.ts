@@ -17,6 +17,8 @@ import {
   type InsertContactInfo,
   type FooterContent,
   type InsertFooter,
+  type AboutMilestone,
+  type InsertAboutMilestone,
   users,
   projects,
   companyStats,
@@ -26,6 +28,7 @@ import {
   testimonials,
   contactInfo,
   footerContent,
+  aboutMilestones,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -76,6 +79,12 @@ export interface IStorage {
   // Footer Content
   getFooterContent(): Promise<FooterContent | undefined>;
   updateFooterContent(content: Partial<InsertFooter>): Promise<FooterContent>;
+
+  // About Milestones
+  getAllMilestones(): Promise<AboutMilestone[]>;
+  createMilestone(milestone: InsertAboutMilestone): Promise<AboutMilestone>;
+  updateMilestone(id: string, milestone: Partial<InsertAboutMilestone>): Promise<AboutMilestone | undefined>;
+  deleteMilestone(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -315,6 +324,30 @@ export class DatabaseStorage implements IStorage {
     }
     const [newFooter] = await db.insert(footerContent).values(contentData || {}).returning();
     return newFooter;
+  }
+
+  // About Milestones
+  async getAllMilestones(): Promise<AboutMilestone[]> {
+    return db.select().from(aboutMilestones).orderBy(aboutMilestones.order);
+  }
+
+  async createMilestone(milestone: InsertAboutMilestone): Promise<AboutMilestone> {
+    const [newMilestone] = await db.insert(aboutMilestones).values(milestone).returning();
+    return newMilestone;
+  }
+
+  async updateMilestone(id: string, milestone: Partial<InsertAboutMilestone>): Promise<AboutMilestone | undefined> {
+    const [updated] = await db
+      .update(aboutMilestones)
+      .set({ ...milestone, updatedAt: new Date() })
+      .where(eq(aboutMilestones.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteMilestone(id: string): Promise<boolean> {
+    const result = await db.delete(aboutMilestones).where(eq(aboutMilestones.id, id)).returning();
+    return result.length > 0;
   }
 }
 

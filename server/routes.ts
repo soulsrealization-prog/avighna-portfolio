@@ -10,6 +10,7 @@ import {
   insertTestimonialSchema,
   insertContactInfoSchema,
   insertFooterSchema,
+  insertAboutMilestoneSchema,
 } from "@shared/schema";
 import session from "express-session";
 import { z } from "zod";
@@ -376,6 +377,57 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid footer data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to update footer content" });
+    }
+  });
+
+  // About Milestones Routes
+  app.get("/api/content/milestones", async (req, res) => {
+    try {
+      const milestones = await storage.getAllMilestones();
+      res.json(milestones);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch milestones" });
+    }
+  });
+
+  app.post("/api/content/milestones", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertAboutMilestoneSchema.parse(req.body);
+      const milestone = await storage.createMilestone(validatedData);
+      res.status(201).json(milestone);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid milestone data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create milestone" });
+    }
+  });
+
+  app.put("/api/content/milestones/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertAboutMilestoneSchema.partial().parse(req.body);
+      const milestone = await storage.updateMilestone(req.params.id, validatedData);
+      if (!milestone) {
+        return res.status(404).json({ message: "Milestone not found" });
+      }
+      res.json(milestone);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid milestone data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update milestone" });
+    }
+  });
+
+  app.delete("/api/content/milestones/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteMilestone(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Milestone not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete milestone" });
     }
   });
 

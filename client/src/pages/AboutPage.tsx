@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -6,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Award, Users, Clock, Shield, ArrowRight, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import type { AboutMilestone } from "@shared/schema";
 
 import kitchen from "@assets/generated_images/modern_luxury_kitchen_interior.png";
 import bedroom from "@assets/generated_images/elegant_luxury_bedroom_interior.png";
@@ -35,17 +37,12 @@ const values = [
   },
 ];
 
-const milestones = [
-  { year: "2018", event: "Founded Avighna Infra & Interiors" },
-  { year: "2020", event: "Completed 100+ residential projects" },
-  { year: "2021", event: "Expanded to commercial interiors & constructions" },
-  { year: "2022", event: "Opened new studio office" },
-  { year: "2023", event: "Reached 250+ project milestone" },
-  { year: "2025", event: "Serving clients across India" },
-];
-
 export default function AboutPage() {
   const [, setLocation] = useLocation();
+  
+  const { data: milestones = [] } = useQuery<AboutMilestone[]>({
+    queryKey: ["/api/content/milestones"],
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
