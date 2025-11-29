@@ -10,6 +10,7 @@ import {
   Menu,
   X,
   Home,
+  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiRequest } from "@/lib/queryClient";
@@ -24,15 +25,11 @@ const navItems = [
   { icon: FolderOpen, label: "Projects", href: "/admin/projects" },
   { section: "Content Management" },
   { icon: Settings, label: "Header", href: "/admin/header" },
-  { icon: Home, label: "Hero Section", href: "/admin/hero" },
-  { icon: Settings, label: "Statistics", href: "/admin/statistics" },
-  { icon: Settings, label: "About", href: "/admin/about" },
+  { icon: FileText, label: "Homepage Content", href: "/admin/homepage" },
   { icon: Settings, label: "Journey Milestones", href: "/admin/milestones" },
   { icon: Settings, label: "Company Values", href: "/admin/values" },
   { icon: Settings, label: "Services", href: "/admin/services" },
   { icon: Settings, label: "Testimonials", href: "/admin/testimonials" },
-  { icon: Settings, label: "Contact Info", href: "/admin/contact" },
-  { icon: Settings, label: "Footer", href: "/admin/footer" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 
