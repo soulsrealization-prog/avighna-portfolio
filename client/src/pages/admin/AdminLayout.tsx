@@ -25,6 +25,7 @@ const navItems = [
   { section: "Content Management" },
   { icon: Settings, label: "Header", href: "/admin/header" },
   { icon: Home, label: "Hero Section", href: "/admin/hero" },
+  { icon: Settings, label: "Statistics", href: "/admin/statistics" },
   { icon: Settings, label: "About", href: "/admin/about" },
   { icon: Settings, label: "Journey Milestones", href: "/admin/milestones" },
   { icon: Settings, label: "Company Values", href: "/admin/values" },
@@ -32,7 +33,6 @@ const navItems = [
   { icon: Settings, label: "Testimonials", href: "/admin/testimonials" },
   { icon: Settings, label: "Contact Info", href: "/admin/contact" },
   { icon: Settings, label: "Footer", href: "/admin/footer" },
-  { icon: Settings, label: "Statistics", href: "/admin/statistics" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 
