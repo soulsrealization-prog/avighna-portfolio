@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
-import heroImage from "@assets/generated_images/luxury_modern_living_room_interior.png";
+import heroImage from "@assets/generated_images/luxury_modern_interior_design_showcase.png";
 import type { HeroContent } from "@shared/schema";
 
 export function Hero() {

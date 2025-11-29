@@ -18,8 +18,12 @@ import bedroom from "@assets/generated_images/elegant_luxury_bedroom_interior.pn
 import office from "@assets/generated_images/modern_commercial_office_interior.png";
 import bathroom from "@assets/generated_images/luxury_marble_bathroom_interior.png";
 import restaurant from "@assets/generated_images/upscale_restaurant_interior_design.png";
+import newShowcase from "@assets/generated_images/luxury_modern_interior_design_showcase.png";
+import urbanApt from "@assets/generated_images/urban_industrial_luxury_apartment.png";
+import bedroomSuite from "@assets/generated_images/contemporary_elegant_bedroom_suite.png";
+import modernKitchen from "@assets/generated_images/modern_luxury_kitchen_design.png";
 
-const placeholderImages = [livingRoom, kitchen, bedroom, office, bathroom, restaurant];
+const placeholderImages = [livingRoom, kitchen, bedroom, office, bathroom, restaurant, newShowcase, urbanApt, bedroomSuite, modernKitchen];
 
 export default function ProjectsPage() {
   const search = useSearch();
