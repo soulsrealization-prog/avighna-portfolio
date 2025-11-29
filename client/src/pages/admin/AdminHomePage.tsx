@@ -12,8 +12,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { Label } from "@/components/ui/label";
 import AdminLayout from "./AdminLayout";
-import { insertHeroSchema, insertAboutSchema, insertContactInfoSchema, insertFooterSchema, insertHomepageSectionsSchema } from "@shared/schema";
-import type { HeroContent, AboutContent, ContactInfo, FooterContent, CompanyStats, HomepageSections } from "@shared/schema";
+import { insertHeroSchema, insertAboutSchema, insertFooterSchema, insertHomepageSectionsSchema } from "@shared/schema";
+import type { HeroContent, AboutContent, FooterContent, CompanyStats, HomepageSections } from "@shared/schema";
 
 export default function AdminHomePage() {
   const { toast } = useToast();
@@ -21,7 +21,6 @@ export default function AdminHomePage() {
   // Query all homepage content
   const { data: hero } = useQuery<HeroContent>({ queryKey: ["/api/content/hero"] });
   const { data: about } = useQuery<AboutContent>({ queryKey: ["/api/content/about"] });
-  const { data: contact } = useQuery<ContactInfo>({ queryKey: ["/api/content/contact"] });
   const { data: footer } = useQuery<FooterContent>({ queryKey: ["/api/content/footer"] });
   const { data: stats } = useQuery<CompanyStats>({ queryKey: ["/api/stats"] });
   const { data: sections } = useQuery<HomepageSections>({ queryKey: ["/api/content/homepage-sections"] });
@@ -43,21 +42,6 @@ export default function AdminHomePage() {
   const aboutForm = useForm({
     resolver: zodResolver(insertAboutSchema),
     values: about || { title: "", description: "", mission: "", vision: "", image: "" },
-  });
-
-  // Form for contact info
-  const contactForm = useForm({
-    resolver: zodResolver(insertContactInfoSchema),
-    values: contact || {
-      email: "",
-      phone: "",
-      address: "",
-      city: "",
-      state: "",
-      zipCode: "",
-      latitude: "0",
-      longitude: "0",
-    },
   });
 
   // Form for footer
@@ -124,15 +108,6 @@ export default function AdminHomePage() {
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
     },
     onError: () => toast({ title: "Error", description: "Failed to update statistics" }),
-  });
-
-  const contactMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/contact", data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Contact info updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/contact"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update contact info" }),
   });
 
   const footerMutation = useMutation({
@@ -373,106 +348,6 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* Contact Section */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Contact Information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...contactForm}>
-              <form onSubmit={contactForm.handleSubmit((data) => contactMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={contactForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" placeholder="Email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={contactForm.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Phone number" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={contactForm.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Address</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Street address" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={contactForm.control}
-                  name="city"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>City</FormLabel>
-                      <FormControl>
-                        <Input placeholder="City" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={contactForm.control}
-                  name="state"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>State</FormLabel>
-                      <FormControl>
-                        <Input placeholder="State" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={contactForm.control}
-                  name="zipCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Zip Code</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Zip code" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" disabled={contactMutation.isPending}>
-                  {contactMutation.isPending ? "Saving..." : "Save Contact"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-
         {/* Footer Section */}
         <Card className="mb-8">
           <CardHeader>
@@ -628,7 +503,7 @@ export default function AdminHomePage() {
 
         <div className="text-sm text-muted-foreground text-center py-8">
           <p className="mb-2">Homepage sections editable here:</p>
-          <p>Header • Hero • Statistics • Services • Browse by Room • Featured Projects • How It Works • About • Contact • Footer</p>
+          <p>Header • Hero • Statistics • Services • Browse by Room • Featured Projects • How It Works • About • Footer</p>
         </div>
       </div>
     </AdminLayout>
