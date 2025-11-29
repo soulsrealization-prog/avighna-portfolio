@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Lock } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function AdminLogin() {
   const [password, setPassword] = useState("");
@@ -19,16 +19,23 @@ export default function AdminLogin() {
     setIsLoading(true);
 
     try {
-      await apiRequest("POST", "/api/admin/login", { password });
-      toast({
-        title: "Welcome!",
-        description: "You are now logged in as admin.",
-      });
-      setLocation("/admin/dashboard");
-    } catch (error) {
+      const response = await apiRequest("POST", "/api/admin/login", { password });
+      if (response.success) {
+        // Invalidate the admin check cache and refetch
+        await queryClient.invalidateQueries({ queryKey: ["/api/admin/check"] });
+        toast({
+          title: "Welcome!",
+          description: "You are now logged in as admin.",
+        });
+        // Use a small delay to ensure session is established
+        setTimeout(() => {
+          setLocation("/admin/dashboard");
+        }, 100);
+      }
+    } catch (error: any) {
       toast({
         title: "Login Failed",
-        description: "Invalid password. Please try again.",
+        description: error?.message || "Invalid password. Please try again.",
         variant: "destructive",
       });
     } finally {
