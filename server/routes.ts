@@ -22,8 +22,12 @@ declare module "express-session" {
   }
 }
 
+// Simple in-memory admin session tracking
+const adminSessions = new Set<string>();
+
 const adminAuthMiddleware = (req: Request, res: Response, next: NextFunction) => {
-  if (req.session.isAdmin) {
+  const sessionId = req.sessionID;
+  if (sessionId && adminSessions.has(sessionId)) {
     next();
   } else {
     res.status(401).json({ message: "Unauthorized" });
@@ -56,6 +60,7 @@ export async function registerRoutes(
     
     if (password === adminPassword) {
       req.session.isAdmin = true;
+      adminSessions.add(req.sessionID);
       res.json({ success: true });
     } else {
       res.status(401).json({ message: "Invalid password" });
@@ -63,6 +68,9 @@ export async function registerRoutes(
   });
 
   app.post("/api/admin/logout", (req, res) => {
+    if (req.sessionID) {
+      adminSessions.delete(req.sessionID);
+    }
     req.session.destroy((err) => {
       if (err) {
         res.status(500).json({ message: "Logout failed" });
@@ -73,7 +81,8 @@ export async function registerRoutes(
   });
 
   app.get("/api/admin/check", (req, res) => {
-    res.json({ isAdmin: !!req.session.isAdmin });
+    const isAdmin = req.sessionID && adminSessions.has(req.sessionID);
+    res.json({ isAdmin });
   });
 
   // Public Project Routes
