@@ -289,7 +289,7 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return updated;
     }
-    const [newInfo] = await db.insert(contactInfo).values(infoData || {}).returning();
+    const [newInfo] = await db.insert(contactInfo).values((infoData || {}) as InsertContactInfo).returning();
     return newInfo;
   }
 
