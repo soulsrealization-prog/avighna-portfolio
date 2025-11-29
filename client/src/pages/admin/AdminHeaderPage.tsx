@@ -63,42 +63,41 @@ export default function AdminHeaderPage() {
       <div className="max-w-4xl">
         <h1 className="text-3xl font-serif font-light mb-8">Edit Header & Navigation</h1>
 
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Logo Upload</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <FormField
-                control={form.control}
-                name="logoPath"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Upload Logo</FormLabel>
-                    <FormControl>
-                      <ImageUploadField
-                        value={field.value}
-                        onChange={field.onChange}
-                        label="Logo"
-                        previewHeight="h-32"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </Form>
-          </CardContent>
-        </Card>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((data) => updateMutation.mutate(data))} className="space-y-6">
+            {/* Logo Upload */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Logo Upload</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <FormField
+                  control={form.control}
+                  name="logoPath"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Upload Logo</FormLabel>
+                      <FormControl>
+                        <ImageUploadField
+                          value={field.value}
+                          onChange={field.onChange}
+                          label="Logo"
+                          previewHeight="h-40"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
 
-        {/* Navigation Labels */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Navigation Link Labels</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit((data) => updateMutation.mutate(data))} className="space-y-6">
+            {/* Navigation Labels */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Navigation Link Labels</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <p className="text-sm text-muted-foreground mb-6">Customize the label text for each navigation link</p>
                 <div className="grid md:grid-cols-2 gap-6">
                   {navItems.map((item) => (
@@ -122,19 +121,20 @@ export default function AdminHeaderPage() {
                     />
                   ))}
                 </div>
+              </CardContent>
+            </Card>
 
-                <Button 
-                  type="submit" 
-                  disabled={updateMutation.isPending} 
-                  data-testid="button-save-header"
-                  className="mt-6"
-                >
-                  {updateMutation.isPending ? "Saving..." : "Save All Changes"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+            {/* Save Button */}
+            <Button 
+              type="submit" 
+              disabled={updateMutation.isPending} 
+              data-testid="button-save-header"
+              className="w-full"
+            >
+              {updateMutation.isPending ? "Saving..." : "Save All Changes"}
+            </Button>
+          </form>
+        </Form>
       </div>
     </AdminLayout>
   );
