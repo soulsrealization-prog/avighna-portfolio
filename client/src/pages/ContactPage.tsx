@@ -145,129 +145,25 @@ export default function ContactPage() {
             ))}
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
-            <div>
-              <h2 className="font-serif text-2xl font-light mb-4">
-                Send Us a Message
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Fill out the form below and we'll get back to you as soon as
-                possible.
-              </p>
+          <div>
+            <h2 className="font-serif text-2xl font-light mb-4">
+              Visit Our Office
+            </h2>
+            <p className="text-muted-foreground mb-6">
+              Come see our design studio and discuss your project in person.
+            </p>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Your Name *</Label>
-                    <Input
-                      id="name"
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
-                      required
-                      data-testid="input-contact-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="john@example.com"
-                      value={formData.email}
-                      onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
-                      }
-                      required
-                      data-testid="input-contact-email"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      placeholder="+91 98765 43210"
-                      value={formData.phone}
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
-                      data-testid="input-contact-phone"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="subject">Subject *</Label>
-                    <Input
-                      id="subject"
-                      placeholder="Interior Design Inquiry"
-                      value={formData.subject}
-                      onChange={(e) =>
-                        setFormData({ ...formData, subject: e.target.value })
-                      }
-                      required
-                      data-testid="input-contact-subject"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message">Your Message *</Label>
-                  <Textarea
-                    id="message"
-                    placeholder="Tell us about your project..."
-                    rows={6}
-                    value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
-                    required
-                    data-testid="input-contact-message"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={isSubmitting}
-                  data-testid="button-contact-submit"
-                >
-                  {isSubmitting ? (
-                    "Sending..."
-                  ) : (
-                    <>
-                      <Send className="mr-2 h-4 w-4" />
-                      Send Message
-                    </>
-                  )}
-                </Button>
-              </form>
-            </div>
-
-            <div>
-              <h2 className="font-serif text-2xl font-light mb-4">
-                Visit Our Office
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Come see our design studio and discuss your project in person.
-              </p>
-
-              <div className="aspect-video rounded-lg overflow-hidden bg-muted">
-                <iframe
-                  src="https://www.google.com/maps?q=Avighna+Infra+Interiors+Hyderabad&output=embed"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Avighna Infra & Interiors Location"
-                />
-              </div>
-
+            <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+              <iframe
+                src="https://www.google.com/maps?q=Avighna+Infra+Interiors+Hyderabad&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Avighna Infra & Interiors Location"
+              />
             </div>
           </div>
         </div>

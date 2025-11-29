@@ -7,7 +7,6 @@ import { Services } from "@/components/Services";
 import { RoomCategories } from "@/components/RoomCategories";
 import { HowItWorks } from "@/components/HowItWorks";
 import { About } from "@/components/About";
-import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FeaturedProjects } from "@/components/FeaturedProjects";
@@ -39,7 +38,6 @@ export default function Home() {
       <ProjectsByRoom projects={interiorProjects} />
       <HowItWorks />
       <About />
-      <Contact />
       <Footer />
       <div className="fixed bottom-6 right-6 z-50">
         <ThemeToggle />
