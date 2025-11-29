@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Award, Users, Clock, Shield } from "lucide-react";
+import { useLocation } from "wouter";
 
 import kitchen from "@assets/generated_images/modern_luxury_kitchen_interior.png";
 import bedroom from "@assets/generated_images/elegant_luxury_bedroom_interior.png";
@@ -18,11 +19,10 @@ interface AboutProps {
 }
 
 export function About({ onContactClick }: AboutProps) {
-  const scrollToContact = () => {
-    const element = document.querySelector("#contact");
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+  const [, setLocation] = useLocation();
+
+  const handleContactClick = () => {
+    setLocation("/contact");
     onContactClick?.();
   };
 
@@ -107,7 +107,7 @@ export function About({ onContactClick }: AboutProps) {
               ))}
             </div>
 
-            <Button size="lg" onClick={scrollToContact} data-testid="button-about-contact">
+            <Button size="lg" onClick={handleContactClick} data-testid="button-about-contact">
               Get In Touch
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
