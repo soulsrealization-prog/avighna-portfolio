@@ -100,10 +100,10 @@ export default function RoomGalleryPage() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Navigation />
 
-      <section className="pt-32 pb-24 md:pb-32">
+      <section className="pt-32 pb-24 md:pb-32 flex-1">
         <div className="max-w-7xl mx-auto px-6">
           <Button
             variant="ghost"
