@@ -73,7 +73,7 @@ export default function ServicesPage() {
 
           <div className="grid lg:grid-cols-2 gap-8 mb-16">
             {Object.entries(services).map(([key, service]) => (
-              <Card key={key} className="overflow-hidden group" data-testid={`card-service-${key}`}>
+              <Card key={key} id={`${key}-design`} className="overflow-hidden group" data-testid={`card-service-${key}`}>
                 <div className="aspect-video overflow-hidden">
                   <img
                     src={service.image}

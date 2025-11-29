@@ -10,8 +10,8 @@ import type { FooterContent } from "@shared/schema";
 
 const footerLinks = {
   services: [
-    { label: "Interior Design", href: "/services", external: false },
-    { label: "Construction", href: "/services", external: false },
+    { label: "Interior Design", href: "/services#interior-design", external: false },
+    { label: "Construction", href: "/services#construction-design", external: false },
   ],
   company: [
     { label: "About Us", href: "/about", external: false },
