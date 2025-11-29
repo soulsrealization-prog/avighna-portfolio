@@ -64,28 +64,6 @@ export function Footer() {
             <p className="mt-4 text-background/70 leading-relaxed max-w-sm">
               {companyDescription}
             </p>
-
-            <form onSubmit={handleSubscribe} className="mt-6">
-              <p className="text-sm font-medium mb-3">Subscribe to our newsletter</p>
-              <div className="flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-background/10 border-background/20 text-background placeholder:text-background/50"
-                  data-testid="input-newsletter"
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  variant="secondary"
-                  data-testid="button-newsletter-submit"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </form>
           </div>
 
           <div>
