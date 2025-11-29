@@ -30,7 +30,7 @@ export function Footer() {
   return (
     <footer className="bg-foreground text-background" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="flex flex-col md:flex-row items-start justify-between gap-8 md:gap-12">
+        <div className="flex flex-col md:flex-row items-start gap-8 md:gap-16">
           <div className="flex-shrink-0 max-w-xs">
             <Link href="/" className="font-serif text-xl font-medium tracking-tight">
               Avighna <span className="text-background/70">Infra & Interiors</span>
@@ -40,8 +40,8 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="flex-grow">
-            <ul className="flex flex-wrap gap-6 md:gap-8">
+          <nav>
+            <ul className="flex flex-col gap-3 md:flex-row md:gap-6">
               {footerLinks.map((link) => (
                 <li key={link.label}>
                   <Link
@@ -54,7 +54,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
         </div>
 
