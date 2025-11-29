@@ -13,6 +13,7 @@ import {
   insertAboutMilestoneSchema,
   insertAboutValueSchema,
   insertHeaderSchema,
+  insertHomepageSectionsSchema,
 } from "@shared/schema";
 import session from "express-session";
 import jwt from "jsonwebtoken";
@@ -527,6 +528,29 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid header data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to update header content" });
+    }
+  });
+
+  // Homepage Sections Routes
+  app.get("/api/content/homepage-sections", async (req, res) => {
+    try {
+      const sections = await storage.getHomepageSections();
+      res.json(sections);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch homepage sections" });
+    }
+  });
+
+  app.put("/api/content/homepage-sections", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHomepageSectionsSchema.partial().parse(req.body);
+      const sections = await storage.updateHomepageSections(validatedData);
+      res.json(sections);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid homepage sections data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update homepage sections" });
     }
   });
 

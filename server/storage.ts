@@ -23,6 +23,8 @@ import {
   type InsertAboutValue,
   type HeaderContent,
   type InsertHeader,
+  type HomepageSections,
+  type InsertHomepageSections,
   users,
   projects,
   companyStats,
@@ -35,6 +37,7 @@ import {
   aboutMilestones,
   aboutValues,
   headerContent,
+  homepageSections,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -101,6 +104,10 @@ export interface IStorage {
   // Header Content
   getHeaderContent(): Promise<HeaderContent | undefined>;
   updateHeaderContent(content: Partial<InsertHeader>): Promise<HeaderContent>;
+
+  // Homepage Sections
+  getHomepageSections(): Promise<HomepageSections | undefined>;
+  updateHomepageSections(sections: Partial<InsertHomepageSections>): Promise<HomepageSections>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -408,6 +415,26 @@ export class DatabaseStorage implements IStorage {
     }
     const [newHeader] = await db.insert(headerContent).values(content).returning();
     return newHeader;
+  }
+
+  // Homepage Sections
+  async getHomepageSections(): Promise<HomepageSections | undefined> {
+    const [sections] = await db.select().from(homepageSections).limit(1);
+    return sections;
+  }
+
+  async updateHomepageSections(sections: Partial<InsertHomepageSections>): Promise<HomepageSections> {
+    const existing = await this.getHomepageSections();
+    if (existing) {
+      const [updated] = await db
+        .update(homepageSections)
+        .set({ ...sections, updatedAt: new Date() })
+        .where(eq(homepageSections.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [newSections] = await db.insert(homepageSections).values(sections).returning();
+    return newSections;
   }
 }
 

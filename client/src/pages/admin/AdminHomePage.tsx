@@ -12,8 +12,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { Label } from "@/components/ui/label";
 import AdminLayout from "./AdminLayout";
-import { insertHeroSchema, insertAboutSchema, insertContactInfoSchema, insertFooterSchema } from "@shared/schema";
-import type { HeroContent, AboutContent, ContactInfo, FooterContent, CompanyStats } from "@shared/schema";
+import { insertHeroSchema, insertAboutSchema, insertContactInfoSchema, insertFooterSchema, insertHomepageSectionsSchema } from "@shared/schema";
+import type { HeroContent, AboutContent, ContactInfo, FooterContent, CompanyStats, HomepageSections } from "@shared/schema";
 
 export default function AdminHomePage() {
   const { toast } = useToast();
@@ -24,6 +24,7 @@ export default function AdminHomePage() {
   const { data: contact } = useQuery<ContactInfo>({ queryKey: ["/api/content/contact"] });
   const { data: footer } = useQuery<FooterContent>({ queryKey: ["/api/content/footer"] });
   const { data: stats } = useQuery<CompanyStats>({ queryKey: ["/api/stats"] });
+  const { data: sections } = useQuery<HomepageSections>({ queryKey: ["/api/content/homepage-sections"] });
 
   const [statsFormData, setStatsFormData] = useState({
     projectsCompleted: stats?.projectsCompleted || "500",
@@ -65,6 +66,12 @@ export default function AdminHomePage() {
     values: footer || { companyDescription: "", copyrightText: "" },
   });
 
+  // Form for homepage sections
+  const sectionsForm = useForm({
+    resolver: zodResolver(insertHomepageSectionsSchema),
+    values: sections || { browseRoomTitle: "", browseRoomDesc: "", featuredProjectsTitle: "", featuredProjectsDesc: "", howItWorksTitle: "", howItWorksDesc: "" },
+  });
+
   // Sync stats form when data loads
   useEffect(() => {
     if (stats) {
@@ -76,6 +83,13 @@ export default function AdminHomePage() {
       });
     }
   }, [stats]);
+
+  // Sync sections form when data loads
+  useEffect(() => {
+    if (sections) {
+      sectionsForm.reset(sections);
+    }
+  }, [sections, sectionsForm]);
 
   // Mutations
   const heroMutation = useMutation({
@@ -121,6 +135,15 @@ export default function AdminHomePage() {
       queryClient.invalidateQueries({ queryKey: ["/api/content/footer"] });
     },
     onError: () => toast({ title: "Error", description: "Failed to update footer" }),
+  });
+
+  const sectionsMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("PUT", "/api/content/homepage-sections", data),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Homepage sections updated" });
+      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-sections"] });
+    },
+    onError: () => toast({ title: "Error", description: "Failed to update sections" }),
   });
 
   return (
@@ -487,83 +510,112 @@ export default function AdminHomePage() {
           </CardContent>
         </Card>
 
-        {/* Browse by Room Info */}
+        {/* Homepage Sections - Browse by Room, Featured Projects, How It Works */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Browse by Room</CardTitle>
+            <CardTitle>Homepage Section Titles & Descriptions</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div>
-                <Label className="font-medium">Title</Label>
-                <p className="text-muted-foreground">Get Inspired</p>
-              </div>
-              <div>
-                <Label className="font-medium">Description</Label>
-                <p className="text-muted-foreground">Explore design ideas for every space in your home</p>
-              </div>
-              <div>
-                <Label className="font-medium">Room Categories</Label>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Living Room</li>
-                  <li>• Kitchen</li>
-                  <li>• Bedroom</li>
-                  <li>• Bathroom</li>
-                  <li>• Dining Room</li>
-                  <li>• Entrance</li>
-                </ul>
-              </div>
-              <p className="text-xs text-muted-foreground italic">Room categories are fixed and managed via the website design.</p>
-            </div>
-          </CardContent>
-        </Card>
+            <Form {...sectionsForm}>
+              <form onSubmit={sectionsForm.handleSubmit((data) => sectionsMutation.mutate(data))} className="space-y-6">
+                {/* Browse by Room */}
+                <div className="border-t pt-6">
+                  <h3 className="font-semibold mb-4">Browse by Room</h3>
+                  <FormField
+                    control={sectionsForm.control}
+                    name="browseRoomTitle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Title</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Browse by Room title" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={sectionsForm.control}
+                    name="browseRoomDesc"
+                    render={({ field }) => (
+                      <FormItem className="mt-3">
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Browse by Room description" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-        {/* Featured Projects Info */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Featured Projects</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <Label className="font-medium">Title</Label>
-                <p className="text-muted-foreground">Featured Projects</p>
-              </div>
-              <div>
-                <Label className="font-medium">Description</Label>
-                <p className="text-muted-foreground">Explore our collection of stunning interior and construction transformations</p>
-              </div>
-              <p className="text-xs text-muted-foreground italic">Featured projects are managed via the Projects admin page. The top 6 projects are automatically displayed here.</p>
-            </div>
-          </CardContent>
-        </Card>
+                {/* Featured Projects */}
+                <div className="border-t pt-6">
+                  <h3 className="font-semibold mb-4">Featured Projects</h3>
+                  <FormField
+                    control={sectionsForm.control}
+                    name="featuredProjectsTitle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Title</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Featured Projects title" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={sectionsForm.control}
+                    name="featuredProjectsDesc"
+                    render={({ field }) => (
+                      <FormItem className="mt-3">
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Featured Projects description" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-        {/* How It Works Info */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>How It Works</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <Label className="font-medium">Title</Label>
-                <p className="text-muted-foreground">How It Works</p>
-              </div>
-              <div>
-                <Label className="font-medium">Description</Label>
-                <p className="text-muted-foreground">A simple, transparent process to transform your space</p>
-              </div>
-              <div>
-                <Label className="font-medium">Process Steps</Label>
-                <ul className="text-sm text-muted-foreground space-y-2">
-                  <li><strong>01 - Consultation</strong>: Share your vision with us. We'll discuss your requirements, preferences, style, and budget.</li>
-                  <li><strong>02 - Design & Planning</strong>: Our designers create detailed 3D visualizations and floor plans.</li>
-                  <li><strong>03 - Execution</strong>: Our skilled craftsmen bring the design to life with precision.</li>
-                  <li><strong>04 - Handover</strong>: Walk into your transformed space with every detail perfected.</li>
-                </ul>
-              </div>
-              <p className="text-xs text-muted-foreground italic">Process steps are fixed and managed via the website design.</p>
-            </div>
+                {/* How It Works */}
+                <div className="border-t pt-6">
+                  <h3 className="font-semibold mb-4">How It Works</h3>
+                  <FormField
+                    control={sectionsForm.control}
+                    name="howItWorksTitle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Title</FormLabel>
+                        <FormControl>
+                          <Input placeholder="How It Works title" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={sectionsForm.control}
+                    name="howItWorksDesc"
+                    render={({ field }) => (
+                      <FormItem className="mt-3">
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="How It Works description" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <Button type="submit" disabled={sectionsMutation.isPending} className="w-full">
+                  {sectionsMutation.isPending ? "Saving..." : "Save Section Titles & Descriptions"}
+                </Button>
+              </form>
+            </Form>
           </CardContent>
         </Card>
 

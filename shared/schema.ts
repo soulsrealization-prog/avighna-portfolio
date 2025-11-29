@@ -126,6 +126,17 @@ export const headerContent = pgTable("header_content", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const homepageSections = pgTable("homepage_sections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  browseRoomTitle: text("browse_room_title").notNull().default("Browse By Room"),
+  browseRoomDesc: text("browse_room_desc").notNull().default("Explore design ideas for every space in your home"),
+  featuredProjectsTitle: text("featured_projects_title").notNull().default("Featured Projects"),
+  featuredProjectsDesc: text("featured_projects_desc").notNull().default("Explore our collection of stunning interior and construction transformations"),
+  howItWorksTitle: text("how_it_works_title").notNull().default("How It Works"),
+  howItWorksDesc: text("how_it_works_desc").notNull().default("A simple, transparent process to transform your space"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Insert schemas
 export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true,
@@ -182,6 +193,11 @@ export const insertHeaderSchema = createInsertSchema(headerContent).omit({
   updatedAt: true,
 });
 
+export const insertHomepageSectionsSchema = createInsertSchema(homepageSections).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
@@ -205,6 +221,8 @@ export type InsertAboutValue = z.infer<typeof insertAboutValueSchema>;
 export type AboutValue = typeof aboutValues.$inferSelect;
 export type InsertHeader = z.infer<typeof insertHeaderSchema>;
 export type HeaderContent = typeof headerContent.$inferSelect;
+export type InsertHomepageSections = z.infer<typeof insertHomepageSectionsSchema>;
+export type HomepageSections = typeof homepageSections.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {
