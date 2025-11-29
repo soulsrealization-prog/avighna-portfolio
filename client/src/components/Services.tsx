@@ -28,7 +28,7 @@ const defaultServices = [
 export function Services() {
   const [, setLocation] = useLocation();
   const { data: apiServices = [] } = useQuery<Service[]>({
-    queryKey: ["/api/services"],
+    queryKey: ["/api/content/services"],
   });
 
   const iconMap: Record<string, any> = {
