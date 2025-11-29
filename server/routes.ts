@@ -161,6 +161,16 @@ export async function registerRoutes(
     }
   });
 
+  // Public Services Routes
+  app.get("/api/services", async (req, res) => {
+    try {
+      const services = await storage.getAllServices();
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch services" });
+    }
+  });
+
   // Admin Stats Routes
   app.put("/api/stats", adminAuthMiddleware, async (req, res) => {
     try {
