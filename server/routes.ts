@@ -10,6 +10,7 @@ import {
   insertTestimonialSchema,
   insertContactInfoSchema,
   insertFooterSchema,
+  insertFooterLinkSchema,
   insertAboutMilestoneSchema,
   insertAboutValueSchema,
   insertHeaderSchema,
@@ -665,6 +666,57 @@ export async function registerRoutes(
       res.json(contact);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch contact info" });
+    }
+  });
+
+  // Footer Links Routes
+  app.get("/api/content/footer-links", async (req, res) => {
+    try {
+      const links = await storage.getAllFooterLinks();
+      res.json(links);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch footer links" });
+    }
+  });
+
+  app.post("/api/content/footer-links", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertFooterLinkSchema.parse(req.body);
+      const link = await storage.createFooterLink(validatedData);
+      res.status(201).json(link);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid link data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create footer link" });
+    }
+  });
+
+  app.put("/api/content/footer-links/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertFooterLinkSchema.partial().parse(req.body);
+      const link = await storage.updateFooterLink(req.params.id, validatedData);
+      if (!link) {
+        return res.status(404).json({ message: "Link not found" });
+      }
+      res.json(link);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid link data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update footer link" });
+    }
+  });
+
+  app.delete("/api/content/footer-links/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteFooterLink(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Link not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete footer link" });
     }
   });
 
