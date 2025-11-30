@@ -8,7 +8,7 @@ import type { Service } from "@shared/schema";
 
 const defaultServices = [
   {
-    icon: "Paintbrush",
+    icon: "Home",
     title: "Interior Design",
     description:
       "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
@@ -16,7 +16,7 @@ const defaultServices = [
     features: ["Space Planning", "Color Consultation", "Material Selection", "Custom Furniture"],
   },
   {
-    icon: "Building2",
+    icon: "Hammer",
     title: "Construction",
     description:
       "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
@@ -32,11 +32,11 @@ export function Services() {
   });
 
   const iconMap: Record<string, any> = {
-    Home,
-    Hammer,
-    Palette,
-    Paintbrush: Icons.Paintbrush,
-    Building2: Icons.Building2,
+    Home: Icons.Home,
+    Hammer: Icons.Hammer,
+    Palette: Icons.Palette,
+    Paintbrush: Icons.Home, // Map old name to Home
+    Building2: Icons.Hammer, // Map old name to Hammer
   };
 
   const services = apiServices.length > 0 

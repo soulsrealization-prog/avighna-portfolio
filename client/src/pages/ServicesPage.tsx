@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Paintbrush, Building2, CheckCircle } from "lucide-react";
+import { ArrowRight, Home, Hammer, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import * as Icons from "lucide-react";
 import type { Service } from "@shared/schema";
@@ -16,7 +16,7 @@ import office from "@assets/generated_images/modern_commercial_office_interior.p
 const defaultServices = {
   interior: {
     title: "Interior Design",
-    icon: Paintbrush,
+    icon: Home,
     image: livingRoom,
     description: "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
     features: [
@@ -32,7 +32,7 @@ const defaultServices = {
   },
   construction: {
     title: "Construction",
-    icon: Building2,
+    icon: Hammer,
     image: office,
     description: "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
     features: [
@@ -55,15 +55,17 @@ export default function ServicesPage() {
   });
 
   const iconMap: Record<string, any> = {
-    Paintbrush: Icons.Paintbrush,
-    Building2: Icons.Building2,
+    Home: Icons.Home,
+    Hammer: Icons.Hammer,
+    Paintbrush: Icons.Home, // Map old name to Home
+    Building2: Icons.Hammer, // Map old name to Hammer
   };
 
   // Use API services if available, fallback to defaults
   const displayServices = apiServices.length > 0 
     ? apiServices.map((service) => ({
         title: service.title,
-        icon: iconMap[service.icon] || Paintbrush,
+        icon: iconMap[service.icon] || Home,
         image: service.title === "Interior Design" ? livingRoom : office,
         description: service.description,
         category: service.title === "Interior Design" ? "interior" : "construction",
