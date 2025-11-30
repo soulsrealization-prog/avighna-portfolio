@@ -52,13 +52,19 @@ export default function ContactPage() {
     queryKey: ["/api/contact-info"],
   });
 
+  const whatsappNumber = apiContactInfo?.whatsapp?.replace(/\D/g, '') || "919985558118";
+  const whatsappLink = `https://wa.me/${whatsappNumber}`;
+  
   const contactInfo = apiContactInfo
     ? [
         { icon: Phone, title: "Phone", details: apiContactInfo.phone?.split('/').map((p: string) => p.trim()) || [] },
-        { icon: MessageCircle, title: "WhatsApp", details: ["+91 9985558118"], link: "https://wa.me/919985558118" },
+        { icon: MessageCircle, title: "WhatsApp", details: [apiContactInfo.whatsapp || "+91 9985558118"], link: whatsappLink },
         { icon: Mail, title: "Email", details: [apiContactInfo.email || ""] },
         { icon: MapPin, title: "Address", details: [`${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India`] },
-        { icon: Clock, title: "Business Hours", details: ["Mon-Fri: 9 AM - 9 PM", "Sun: 9 AM - 2 PM"] },
+        { icon: Clock, title: "Business Hours", details: [
+          apiContactInfo.businessHoursWeekday || "Mon-Fri: 9 AM - 9 PM", 
+          apiContactInfo.businessHoursWeekend || "Sun: 9 AM - 2 PM"
+        ] },
       ]
     : defaultContactInfo;
   const [isSubmitting, setIsSubmitting] = useState(false);

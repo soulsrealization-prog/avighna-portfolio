@@ -22,12 +22,15 @@ export default function AdminContactPage() {
     values: contact || {
       email: "",
       phone: "",
+      whatsapp: "+91 9985558118",
       address: "",
       city: "",
       state: "",
       zipCode: "",
       latitude: "0",
       longitude: "0",
+      businessHoursWeekday: "Mon-Fri: 9 AM - 9 PM",
+      businessHoursWeekend: "Sun: 9 AM - 2 PM",
     },
   });
 
@@ -76,6 +79,20 @@ export default function AdminContactPage() {
                       <FormLabel>Phone</FormLabel>
                       <FormControl>
                         <Input placeholder="+91 XXXXX XXXXX" {...field} data-testid="input-contact-phone" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="whatsapp"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>WhatsApp Number</FormLabel>
+                      <FormControl>
+                        <Input placeholder="+91 9985558118" {...field} data-testid="input-contact-whatsapp" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -160,6 +177,34 @@ export default function AdminContactPage() {
                       <FormLabel>Longitude (for Map)</FormLabel>
                       <FormControl>
                         <Input placeholder="0" {...field} data-testid="input-contact-lng" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="businessHoursWeekday"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Hours (Weekdays)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Mon-Fri: 9 AM - 9 PM" {...field} data-testid="input-contact-hours-weekday" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="businessHoursWeekend"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Hours (Weekend)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Sun: 9 AM - 2 PM" {...field} data-testid="input-contact-hours-weekend" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
