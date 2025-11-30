@@ -11,6 +11,7 @@ import {
   insertContactInfoSchema,
   insertFooterSchema,
   insertFooterLinkSchema,
+  insertHeaderLinkSchema,
   insertAboutMilestoneSchema,
   insertAboutValueSchema,
   insertHeaderSchema,
@@ -717,6 +718,57 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete footer link" });
+    }
+  });
+
+  // Header Links Routes
+  app.get("/api/content/header-links", async (req, res) => {
+    try {
+      const links = await storage.getAllHeaderLinks();
+      res.json(links);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch header links" });
+    }
+  });
+
+  app.post("/api/content/header-links", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHeaderLinkSchema.parse(req.body);
+      const link = await storage.createHeaderLink(validatedData);
+      res.status(201).json(link);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid link data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create header link" });
+    }
+  });
+
+  app.put("/api/content/header-links/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHeaderLinkSchema.partial().parse(req.body);
+      const link = await storage.updateHeaderLink(req.params.id, validatedData);
+      if (!link) {
+        return res.status(404).json({ message: "Link not found" });
+      }
+      res.json(link);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid link data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update header link" });
+    }
+  });
+
+  app.delete("/api/content/header-links/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteHeaderLink(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Link not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete header link" });
     }
   });
 

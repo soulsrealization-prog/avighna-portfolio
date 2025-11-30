@@ -4,29 +4,37 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { HeaderContent } from "@shared/schema";
+import type { HeaderContent, HeaderLink } from "@shared/schema";
 
 const defaultNavLinks = [
-  { key: "navHome", href: "/" },
-  { key: "navServices", href: "/services" },
-  { key: "navProjects", href: "/projects" },
-  { key: "navAbout", href: "/about" },
-  { key: "navContact", href: "/contact" },
-] as const;
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Projects", href: "/projects" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [location, setLocation] = useLocation();
+  
   const { data: headerContent } = useQuery<HeaderContent>({
     queryKey: ["/api/content/header"],
   });
+  
+  const { data: headerLinks = [] } = useQuery<HeaderLink[]>({
+    queryKey: ["/api/content/header-links"],
+  });
+  
   const logoPath = headerContent?.logoPath || "/logo.png";
   
-  const navLinks = defaultNavLinks.map(link => ({
-    label: headerContent?.[link.key as keyof HeaderContent] as string || link.key.replace("nav", ""),
-    href: link.href,
-  }));
+  const navLinks = headerLinks.length > 0
+    ? headerLinks
+        .filter(link => link.isActive)
+        .sort((a, b) => parseInt(a.order) - parseInt(b.order))
+        .map(link => ({ label: link.label, href: link.href }))
+    : defaultNavLinks;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,11 +45,16 @@ export function Navigation() {
   }, []);
 
   const handleNavClick = (href: string) => {
-    setLocation(href);
+    if (href.startsWith('http')) {
+      window.open(href, '_blank');
+    } else {
+      setLocation(href);
+    }
     setIsMobileMenuOpen(false);
   };
 
   const isActive = (href: string) => {
+    if (href.startsWith('http')) return false;
     if (href === "/") return location === "/";
     return location.startsWith(href);
   };
@@ -97,7 +110,7 @@ export function Navigation() {
                     ? "text-foreground/80 hover:text-primary" 
                     : "text-white/90 hover:text-white drop-shadow-sm"
               )}
-              data-testid={`link-nav-${link.label.toLowerCase()}`}
+              data-testid={`link-nav-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
             >
               {link.label}
               {isActive(link.href) && (
@@ -142,7 +155,7 @@ export function Navigation() {
                     ? "text-primary"
                     : "text-foreground/80 hover:text-primary"
                 )}
-                data-testid={`link-mobile-${link.label.toLowerCase()}`}
+                data-testid={`link-mobile-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 {link.label}
               </a>

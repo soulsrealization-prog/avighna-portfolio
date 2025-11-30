@@ -142,6 +142,15 @@ export const headerContent = pgTable("header_content", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const headerLinks = pgTable("header_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  label: text("label").notNull(),
+  href: text("href").notNull(),
+  order: text("order").notNull().default("0"),
+  isActive: boolean("is_active").notNull().default(true),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const homepageSections = pgTable("homepage_sections", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   browseRoomTitle: text("browse_room_title").notNull().default("Browse By Room"),
@@ -254,6 +263,11 @@ export const insertFooterLinkSchema = createInsertSchema(footerLinks).omit({
   updatedAt: true,
 });
 
+export const insertHeaderLinkSchema = createInsertSchema(headerLinks).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
@@ -285,6 +299,8 @@ export type InsertSocialLink = z.infer<typeof insertSocialLinkSchema>;
 export type SocialLink = typeof socialLinks.$inferSelect;
 export type InsertFooterLink = z.infer<typeof insertFooterLinkSchema>;
 export type FooterLink = typeof footerLinks.$inferSelect;
+export type InsertHeaderLink = z.infer<typeof insertHeaderLinkSchema>;
+export type HeaderLink = typeof headerLinks.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {
