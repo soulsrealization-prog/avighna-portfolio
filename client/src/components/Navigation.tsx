@@ -73,7 +73,7 @@ export function Navigation() {
           <img 
             src={logoPath} 
             alt="Avighna Infra & Interiors" 
-            className="h-24 w-auto object-contain drop-shadow-md"
+            className="h-32 w-auto object-contain drop-shadow-md"
             style={{ 
               filter: isScrolled || !isHomePage ? 'invert(0)' : 'invert(1) brightness(1.1)'
             }}
