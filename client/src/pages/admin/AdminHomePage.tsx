@@ -66,37 +66,6 @@ export default function AdminHomePage() {
           Manage all content across your website. Each section below links to its dedicated editing page.
         </p>
 
-        {/* GLOBAL CONTENT */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-serif font-light mb-4">Global Content</h2>
-          <p className="text-muted-foreground mb-6">Appears on every page of your website</p>
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/header")}>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle>Header & Navigation</CardTitle>
-                    <CardDescription>Logo and menu items</CardDescription>
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                </div>
-              </CardHeader>
-            </Card>
-
-            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/footer")}>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle>Footer</CardTitle>
-                    <CardDescription>Company description and copyright</CardDescription>
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                </div>
-              </CardHeader>
-            </Card>
-          </div>
-        </div>
-
         {/* PAGE CONTENT */}
         <div className="mb-12">
           <h2 className="text-2xl font-serif font-light mb-4">Page Content</h2>
