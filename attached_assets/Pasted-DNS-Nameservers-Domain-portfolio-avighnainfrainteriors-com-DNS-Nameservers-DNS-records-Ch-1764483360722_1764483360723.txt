@@ -1,0 +1,138 @@
+DNS / Nameservers
+ - Domain portfolio - avighnainfrainteriors.com - DNS / Nameservers
+DNS records
+Child nameservers
+Redirects
+DNSSEC
+DNS history
+Your domain will be online soon
+It can take anywhere from 15 minutes to 24 hours for domains to start working after DNS changes. Once this happens, your website will be accessible via avighnainfrainteriors.com.
+
+More details
+Nameservers
+Nameservers handle internet requests for your domain. You can use Hostinger nameservers or use custom nameservers to point to other hosting provider.
+ns1.dns-parking.com
+
+ns2.dns-parking.com
+Manage DNS records
+These records define how your domain behaves. Common uses include pointing your domain at web servers or configuring email delivery for your domain.
+Type
+Type
+
+Name
+Name
+
+
+Points to
+
+TTL
+TTL
+
+
+Add Record
+
+Type
+Name
+Priority
+Content
+TTL
+CNAME	hostingermail-c._domainkey	0	hostingermail-c.dkim.mail.hostinger.com	300	
+Delete
+
+Edit
+CNAME	hostingermail-b._domainkey	0	hostingermail-b.dkim.mail.hostinger.com	300	
+Delete
+
+Edit
+CNAME	hostingermail-a._domainkey	0	hostingermail-a.dkim.mail.hostinger.com	300	
+Delete
+
+Edit
+CNAME	www	0	avighnainfrainteriors.com	300	
+Delete
+
+Edit
+CNAME	autodiscover	0	autodiscover.mail.hostinger.com	300	
+Delete
+
+Edit
+CNAME	autoconfig	0	autoconfig.mail.hostinger.com	300	
+Delete
+
+Edit
+TXT	_dmarc	0	"v=DMARC1; p=none"	3600	
+Delete
+
+Edit
+CAA	@	0	0 issue "pki.goog"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issue "sectigo.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issuewild "comodoca.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issuewild "digicert.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issuewild "globalsign.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issuewild "letsencrypt.org"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issuewild "pki.goog"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issuewild "sectigo.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issue "letsencrypt.org"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issue "comodoca.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issue "digicert.com"	14400	
+Delete
+
+Edit
+CAA	@	0	0 issue "globalsign.com"	14400	
+Delete
+
+Edit
+AAAA	@	0	2a02:4780:11:1082:0:24c2:3a7a:3	1800	
+Delete
+
+Edit
+TXT	@	0	"replit-verify=d1ea31f2-0524-4698-ba07-8e08fddbba62"	14400	
+Delete
+
+Edit
+TXT	@	0	"v=spf1 include:_spf.mail.hostinger.com ~all"	14400	
+Delete
+
+Edit
+MX	@	5	mx1.hostinger.com	14400	
+Delete
+
+Edit
+MX	@	10	mx2.hostinger.com	14400	
+Delete
+
+Edit
+A	@	0	34.111.179.208	14400	
+Delete
+
+Edit
