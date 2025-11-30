@@ -160,6 +160,7 @@ export const socialLinks = pgTable("social_links", {
   platform: text("platform").notNull(),
   url: text("url").notNull(),
   icon: text("icon").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
   order: text("order").notNull().default("0"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
