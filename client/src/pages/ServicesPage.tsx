@@ -114,9 +114,9 @@ export default function ServicesPage() {
                     <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center">
                       <service.icon className="h-6 w-6 text-primary" />
                     </div>
-                    <h2 className="text-2xl font-serif font-light">{service.title}</h2>
+                    <h2 className="text-3xl font-serif font-light">{service.title}</h2>
                   </div>
-                  <p className="text-muted-foreground mb-6 leading-relaxed">
+                  <p className="text-base text-muted-foreground mb-6 leading-relaxed">
                     {service.description}
                   </p>
                   <div className="grid sm:grid-cols-2 gap-3 mb-6">

@@ -78,10 +78,10 @@ export function Services() {
                 <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   <service.icon className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-medium mb-3" data-testid={`text-service-title-${index}`}>
+                <h3 className="text-2xl font-medium mb-3" data-testid={`text-service-title-${index}`}>
                   {service.title}
                 </h3>
-                <p className="text-muted-foreground mb-6 leading-relaxed">
+                <p className="text-base text-muted-foreground mb-6 leading-relaxed">
                   {service.description}
                 </p>
                 <ul className="space-y-2 mb-6">
