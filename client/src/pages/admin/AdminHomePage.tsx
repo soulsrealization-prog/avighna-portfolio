@@ -51,11 +51,6 @@ export default function AdminHomePage() {
       servicesTitle: sections.servicesTitle || "Our Services",
       servicesSubtitle: sections.servicesSubtitle || "What We Offer",
       servicesDesc: sections.servicesDesc || "Comprehensive interior design and construction services",
-      aboutTitle: sections.aboutTitle || "Crafting Exceptional Spaces Since 2018",
-      aboutSubtitle: sections.aboutSubtitle || "About Us",
-      aboutParagraph1: sections.aboutParagraph1 || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles.",
-      aboutParagraph2: sections.aboutParagraph2 || "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality.",
-      aboutParagraph3: sections.aboutParagraph3 || "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality.",
     } : {
       browseRoomTitle: "Browse By Room",
       browseRoomDesc: "Explore design ideas for every space in your home",
@@ -67,11 +62,6 @@ export default function AdminHomePage() {
       servicesTitle: "Our Services",
       servicesSubtitle: "What We Offer",
       servicesDesc: "Comprehensive interior design and construction services",
-      aboutTitle: "Crafting Exceptional Spaces Since 2018",
-      aboutSubtitle: "About Us",
-      aboutParagraph1: "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles.",
-      aboutParagraph2: "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality.",
-      aboutParagraph3: "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality.",
     },
   });
 
@@ -472,7 +462,9 @@ export default function AdminHomePage() {
         <div className="mb-12">
           <h2 className="text-2xl font-serif font-light mb-4">Homepage About Section</h2>
           <p className="text-muted-foreground mb-6">
-            Customize the highlights and images shown in the About section on the homepage
+            Customize the highlights and images shown in the About section on the homepage.
+            <br />
+            <span className="text-sm">Note: The About text (title, description) is shared with the About page. Edit it in <a href="/admin/about" className="text-primary underline">Admin → About</a>.</span>
           </p>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -649,75 +641,6 @@ export default function AdminHomePage() {
             <CardContent>
               <Form {...sectionsForm}>
                 <form onSubmit={sectionsForm.handleSubmit((data) => sectionsMutation.mutate(data))} className="space-y-8">
-                  <div className="p-4 border rounded-md space-y-4">
-                    <h3 className="font-medium">About Section</h3>
-                    <FormField
-                      control={sectionsForm.control}
-                      name="aboutSubtitle"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Subtitle (Small Text)</FormLabel>
-                          <FormControl>
-                            <Input placeholder="About Us" {...field} data-testid="input-about-subtitle" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={sectionsForm.control}
-                      name="aboutTitle"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Title</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Crafting Exceptional Spaces Since 2018" {...field} data-testid="input-about-title" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={sectionsForm.control}
-                      name="aboutParagraph1"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Paragraph 1</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="First paragraph about your company..." {...field} data-testid="input-about-paragraph1" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={sectionsForm.control}
-                      name="aboutParagraph2"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Paragraph 2</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="Second paragraph about your company..." {...field} data-testid="input-about-paragraph2" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={sectionsForm.control}
-                      name="aboutParagraph3"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Paragraph 3</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="Third paragraph about your company..." {...field} data-testid="input-about-paragraph3" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
                   <div className="p-4 border rounded-md space-y-4">
                     <h3 className="font-medium">Browse by Room Section</h3>
                     <FormField

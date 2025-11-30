@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Award, Users, Clock, Shield, LucideIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import type { HomepageAboutHighlight, HomepageAboutImage, HomepageSections } from "@shared/schema";
+import type { HomepageAboutHighlight, HomepageAboutImage, AboutContent } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import kitchen from "@assets/generated_images/modern_luxury_kitchen_interior.png";
@@ -31,8 +31,9 @@ interface AboutProps {
 export function About({ onContactClick }: AboutProps) {
   const [, setLocation] = useLocation();
 
-  const { data: sections, isLoading: sectionsLoading } = useQuery<HomepageSections>({
-    queryKey: ["/api/content/homepage-sections"],
+  // Use the same About content as About page (edited in Admin → About)
+  const { data: about, isLoading: aboutLoading } = useQuery<AboutContent>({
+    queryKey: ["/api/content/about"],
   });
 
   const { data: highlights = [], isLoading: highlightsLoading } = useQuery<HomepageAboutHighlight[]>({
@@ -48,7 +49,11 @@ export function About({ onContactClick }: AboutProps) {
     onContactClick?.();
   };
 
-  const isLoading = sectionsLoading || highlightsLoading || imagesLoading;
+  const handleLearnMore = () => {
+    setLocation("/about");
+  };
+
+  const isLoading = aboutLoading || highlightsLoading || imagesLoading;
   const activeHighlights = highlights.filter(h => h.isActive);
   
   const displayImages = images.length > 0 ? images : defaultImages.map((img, i) => ({
@@ -83,6 +88,7 @@ export function About({ onContactClick }: AboutProps) {
                   <Skeleton key={i} className="h-10 w-full" />
                 ))}
               </div>
+              <Skeleton className="h-12 w-32" />
             </div>
           </div>
         </div>
@@ -96,49 +102,56 @@ export function About({ onContactClick }: AboutProps) {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-4">
-              {displayImages.slice(0, 2).map((img, i) => (
-                <div key={img.id || i} className={`${i === 0 ? 'aspect-[3/4]' : 'aspect-square'} overflow-hidden rounded-md`}>
-                  <img
-                    src={img.image}
-                    alt={img.alt}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
+              <div className="aspect-[3/4] overflow-hidden rounded-md">
+                <img
+                  src={displayImages[0]?.image || kitchen}
+                  alt={displayImages[0]?.alt || "Interior design"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="aspect-square overflow-hidden rounded-md">
+                <img
+                  src={displayImages[1]?.image || bathroom}
+                  alt={displayImages[1]?.alt || "Interior design"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
             <div className="space-y-4 pt-8">
-              {displayImages.slice(2, 4).map((img, i) => (
-                <div key={img.id || (i + 2)} className={`${i === 0 ? 'aspect-square' : 'aspect-[3/4]'} overflow-hidden rounded-md`}>
-                  <img
-                    src={img.image}
-                    alt={img.alt}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
+              <div className="aspect-square overflow-hidden rounded-md">
+                <img
+                  src={displayImages[2]?.image || bedroom}
+                  alt={displayImages[2]?.alt || "Interior design"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="aspect-[3/4] overflow-hidden rounded-md">
+                <img
+                  src={displayImages[3]?.image || dining}
+                  alt={displayImages[3]?.alt || "Interior design"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           </div>
 
           <div>
             <p className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
-              {sections?.aboutSubtitle || "About Us"}
+              About Us
             </p>
             <h2
               className="font-serif text-4xl font-light tracking-tight mb-6"
               data-testid="text-about-title"
             >
-              {sections?.aboutTitle || "Crafting Exceptional Spaces Since 2018"}
+              {about?.title || "Crafting Exceptional Spaces Since 2018"}
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
               <p>
-                {sections?.aboutParagraph1 || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."}
+                {about?.description || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."}
               </p>
-              <p>
-                {sections?.aboutParagraph2 || "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality."}
-              </p>
-              <p>
-                {sections?.aboutParagraph3 || "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality."}
-              </p>
+              {about?.mission && (
+                <p>{about.mission}</p>
+              )}
             </div>
 
             {activeHighlights.length > 0 && (
@@ -157,10 +170,15 @@ export function About({ onContactClick }: AboutProps) {
               </div>
             )}
 
-            <Button size="lg" onClick={handleContactClick} data-testid="button-about-contact">
-              Get In Touch
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
+            <div className="flex gap-4">
+              <Button size="lg" onClick={handleLearnMore} data-testid="button-about-learn-more">
+                Learn More
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+              <Button size="lg" variant="outline" onClick={handleContactClick} data-testid="button-about-contact">
+                Get In Touch
+              </Button>
+            </div>
           </div>
         </div>
       </div>
