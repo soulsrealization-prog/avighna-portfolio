@@ -181,9 +181,9 @@ export default function AdminAboutPage() {
     <AdminLayout>
       <div className="max-w-3xl space-y-8">
         <div>
-          <h1 className="text-3xl font-serif font-light mb-2">Edit About Section</h1>
+          <h1 className="text-3xl font-serif font-light mb-2">Edit About Content</h1>
           <p className="text-muted-foreground">
-            Manage all About content for the homepage and About page
+            Homepage and About page have separate content (they are not shared)
           </p>
         </div>
 
@@ -191,8 +191,8 @@ export default function AdminAboutPage() {
           <form onSubmit={form.handleSubmit((data) => updateMutation.mutate(data))} className="space-y-8">
             <Card>
               <CardHeader>
-                <CardTitle>Homepage About Text</CardTitle>
-                <CardDescription>Title and paragraphs shown in the About section on homepage</CardDescription>
+                <CardTitle>Homepage About Section</CardTitle>
+                <CardDescription>Text shown on the homepage only (scroll to About section)</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <FormField
@@ -439,7 +439,7 @@ export default function AdminAboutPage() {
         <Card>
           <CardHeader>
             <CardTitle>About Page Content</CardTitle>
-            <CardDescription>Additional content shown on the dedicated About page (Our Story section)</CardDescription>
+            <CardDescription>Content shown on the /about page only (separate from homepage)</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
