@@ -10,20 +10,11 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import AdminLayout from "./AdminLayout";
-import { insertHomepageSectionsSchema, insertRoomCategorySchema, insertHomepageAboutHighlightSchema } from "@shared/schema";
-import type { HomepageSections, RoomCategory, HomepageAboutHighlight, HomepageAboutImage } from "@shared/schema";
-import { ArrowRight, Loader2, Plus, Trash2, ArrowUp, ArrowDown, Award, Users, Clock, Shield } from "lucide-react";
-import { useState, useEffect } from "react";
+import { insertHomepageSectionsSchema } from "@shared/schema";
+import type { HomepageSections, RoomCategory } from "@shared/schema";
+import { Plus, Trash2, ArrowUp, ArrowDown, ArrowRight, Loader2 } from "lucide-react";
+import { useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { z } from "zod";
-
-const iconOptions = [
-  { value: "Award", label: "Award" },
-  { value: "Users", label: "Team/Users" },
-  { value: "Clock", label: "Clock/Time" },
-  { value: "Shield", label: "Shield/Quality" },
-];
 
 export default function AdminHomePage() {
   const { toast } = useToast();
@@ -31,12 +22,8 @@ export default function AdminHomePage() {
 
   const { data: sections, isLoading: sectionsLoading } = useQuery<HomepageSections>({ queryKey: ["/api/content/homepage-sections"] });
   const { data: roomCategories = [], isLoading: categoriesLoading } = useQuery<RoomCategory[]>({ queryKey: ["/api/content/room-categories"] });
-  const { data: aboutHighlights = [], isLoading: highlightsLoading } = useQuery<HomepageAboutHighlight[]>({ queryKey: ["/api/content/homepage-about-highlights"] });
-  const { data: aboutImages = [], isLoading: imagesLoading } = useQuery<HomepageAboutImage[]>({ queryKey: ["/api/content/homepage-about-images"] });
 
   const [newCategory, setNewCategory] = useState({ name: "", slug: "", image: "" });
-  const [newHighlight, setNewHighlight] = useState({ icon: "Award", label: "" });
-  const [newImage, setNewImage] = useState({ image: "", alt: "" });
 
   const sectionsForm = useForm({
     resolver: zodResolver(insertHomepageSectionsSchema),
@@ -102,62 +89,6 @@ export default function AdminHomePage() {
     onError: () => toast({ title: "Error", description: "Failed to remove room category" }),
   });
 
-  const createHighlightMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("POST", "/api/content/homepage-about-highlights", data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Highlight added" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-about-highlights"] });
-      setNewHighlight({ icon: "Award", label: "" });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to add highlight" }),
-  });
-
-  const updateHighlightMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => apiRequest("PUT", `/api/content/homepage-about-highlights/${id}`, data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Highlight updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-about-highlights"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update highlight" }),
-  });
-
-  const deleteHighlightMutation = useMutation({
-    mutationFn: (id: string) => apiRequest("DELETE", `/api/content/homepage-about-highlights/${id}`),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Highlight removed" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-about-highlights"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to remove highlight" }),
-  });
-
-  const createImageMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("POST", "/api/content/homepage-about-images", data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "About image added" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-about-images"] });
-      setNewImage({ image: "", alt: "" });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to add image" }),
-  });
-
-  const updateImageMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => apiRequest("PUT", `/api/content/homepage-about-images/${id}`, data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "About image updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-about-images"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update image" }),
-  });
-
-  const deleteImageMutation = useMutation({
-    mutationFn: (id: string) => apiRequest("DELETE", `/api/content/homepage-about-images/${id}`),
-    onSuccess: () => {
-      toast({ title: "Success", description: "About image removed" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-about-images"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to remove image" }),
-  });
-
   const handleAddCategory = () => {
     if (!newCategory.name.trim() || !newCategory.slug.trim()) {
       toast({ title: "Error", description: "Name and slug are required" });
@@ -169,31 +100,6 @@ export default function AdminHomePage() {
       image: newCategory.image || null,
       order: String(roomCategories.length),
       isActive: true,
-    });
-  };
-
-  const handleAddHighlight = () => {
-    if (!newHighlight.label.trim()) {
-      toast({ title: "Error", description: "Label is required" });
-      return;
-    }
-    createHighlightMutation.mutate({
-      icon: newHighlight.icon,
-      label: newHighlight.label,
-      order: String(aboutHighlights.length),
-      isActive: true,
-    });
-  };
-
-  const handleAddImage = () => {
-    if (!newImage.image.trim() || !newImage.alt.trim()) {
-      toast({ title: "Error", description: "Image URL and alt text are required" });
-      return;
-    }
-    createImageMutation.mutate({
-      image: newImage.image,
-      alt: newImage.alt,
-      order: String(aboutImages.length),
     });
   };
 
@@ -211,21 +117,7 @@ export default function AdminHomePage() {
     updateCategoryMutation.mutate({ id: items[index + 1].id, data: { order: items[index].order } });
   };
 
-  const moveHighlightUp = (index: number) => {
-    if (index === 0) return;
-    const items = [...aboutHighlights];
-    updateHighlightMutation.mutate({ id: items[index].id, data: { order: items[index - 1].order } });
-    updateHighlightMutation.mutate({ id: items[index - 1].id, data: { order: items[index].order } });
-  };
-
-  const moveHighlightDown = (index: number) => {
-    if (index === aboutHighlights.length - 1) return;
-    const items = [...aboutHighlights];
-    updateHighlightMutation.mutate({ id: items[index].id, data: { order: items[index + 1].order } });
-    updateHighlightMutation.mutate({ id: items[index + 1].id, data: { order: items[index].order } });
-  };
-
-  const isLoading = sectionsLoading || categoriesLoading || highlightsLoading || imagesLoading;
+  const isLoading = sectionsLoading || categoriesLoading;
 
   if (isLoading) {
     return (
@@ -456,174 +348,6 @@ export default function AdminHomePage() {
               </div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* HOMEPAGE ABOUT SECTION */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-serif font-light mb-4">Homepage About Section</h2>
-          <p className="text-muted-foreground mb-6">
-            Customize the highlights and images shown in the About section on the homepage.
-            <br />
-            <span className="text-sm">Note: The About text (title, description) is shared with the About page. Edit it in <a href="/admin/about" className="text-primary underline">Admin → About</a>.</span>
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>About Highlights</CardTitle>
-                <CardDescription>Icons and labels shown next to the About text</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {aboutHighlights.map((highlight, index) => (
-                  <div key={highlight.id} className="flex items-center gap-3 p-3 border rounded-md">
-                    <div className="flex flex-col gap-1">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => moveHighlightUp(index)}
-                        disabled={index === 0}
-                        data-testid={`button-highlight-up-${highlight.id}`}
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => moveHighlightDown(index)}
-                        disabled={index === aboutHighlights.length - 1}
-                        data-testid={`button-highlight-down-${highlight.id}`}
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <Select
-                      value={highlight.icon}
-                      onValueChange={(value) => updateHighlightMutation.mutate({ id: highlight.id, data: { icon: value } })}
-                    >
-                      <SelectTrigger className="w-32" data-testid={`select-highlight-icon-${highlight.id}`}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {iconOptions.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Input
-                      value={highlight.label}
-                      onChange={(e) => updateHighlightMutation.mutate({ id: highlight.id, data: { label: e.target.value } })}
-                      placeholder="Label"
-                      className="flex-1"
-                      data-testid={`input-highlight-label-${highlight.id}`}
-                    />
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={highlight.isActive}
-                        onCheckedChange={(checked) => updateHighlightMutation.mutate({ id: highlight.id, data: { isActive: checked } })}
-                        data-testid={`switch-highlight-active-${highlight.id}`}
-                      />
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => deleteHighlightMutation.mutate(highlight.id)}
-                        data-testid={`button-delete-highlight-${highlight.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-
-                <div className="flex items-center gap-3 p-3 border border-dashed rounded-md">
-                  <Select
-                    value={newHighlight.icon}
-                    onValueChange={(value) => setNewHighlight({ ...newHighlight, icon: value })}
-                  >
-                    <SelectTrigger className="w-32" data-testid="select-new-highlight-icon">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {iconOptions.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Input
-                    value={newHighlight.label}
-                    onChange={(e) => setNewHighlight({ ...newHighlight, label: e.target.value })}
-                    placeholder="Label (e.g. Award Winning)"
-                    className="flex-1"
-                    data-testid="input-new-highlight-label"
-                  />
-                  <Button onClick={handleAddHighlight} disabled={createHighlightMutation.isPending} data-testid="button-add-highlight">
-                    <Plus className="h-4 w-4 mr-1" />
-                    Add
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>About Images</CardTitle>
-                <CardDescription>4 images shown in the About section grid</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {aboutImages.map((img) => (
-                  <div key={img.id} className="flex items-center gap-3 p-3 border rounded-md">
-                    <Input
-                      value={img.image}
-                      onChange={(e) => updateImageMutation.mutate({ id: img.id, data: { image: e.target.value } })}
-                      placeholder="Image URL"
-                      className="flex-1"
-                      data-testid={`input-about-image-url-${img.id}`}
-                    />
-                    <Input
-                      value={img.alt}
-                      onChange={(e) => updateImageMutation.mutate({ id: img.id, data: { alt: e.target.value } })}
-                      placeholder="Alt text"
-                      className="flex-1"
-                      data-testid={`input-about-image-alt-${img.id}`}
-                    />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => deleteImageMutation.mutate(img.id)}
-                      data-testid={`button-delete-about-image-${img.id}`}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                ))}
-
-                {aboutImages.length < 4 && (
-                  <div className="flex items-center gap-3 p-3 border border-dashed rounded-md">
-                    <Input
-                      value={newImage.image}
-                      onChange={(e) => setNewImage({ ...newImage, image: e.target.value })}
-                      placeholder="Image URL"
-                      className="flex-1"
-                      data-testid="input-new-about-image-url"
-                    />
-                    <Input
-                      value={newImage.alt}
-                      onChange={(e) => setNewImage({ ...newImage, alt: e.target.value })}
-                      placeholder="Alt text"
-                      className="flex-1"
-                      data-testid="input-new-about-image-alt"
-                    />
-                    <Button onClick={handleAddImage} disabled={createImageMutation.isPending} data-testid="button-add-about-image">
-                      <Plus className="h-4 w-4 mr-1" />
-                      Add
-                    </Button>
-                  </div>
-                )}
-                <p className="text-sm text-muted-foreground">
-                  Note: If no images are added, default room images will be shown.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
         </div>
 
         {/* HOMEPAGE SECTION TITLES */}
