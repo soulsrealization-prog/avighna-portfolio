@@ -29,6 +29,8 @@ import {
   type InsertHowItWorksStep,
   type SocialLink,
   type InsertSocialLink,
+  type FooterLink,
+  type InsertFooterLink,
   users,
   projects,
   companyStats,
@@ -38,6 +40,7 @@ import {
   testimonials,
   contactInfo,
   footerContent,
+  footerLinks,
   aboutMilestones,
   aboutValues,
   headerContent,
@@ -126,6 +129,12 @@ export interface IStorage {
   createSocialLink(link: InsertSocialLink): Promise<SocialLink>;
   updateSocialLink(id: string, link: Partial<InsertSocialLink>): Promise<SocialLink | undefined>;
   deleteSocialLink(id: string): Promise<boolean>;
+
+  // Footer Links
+  getAllFooterLinks(): Promise<FooterLink[]>;
+  createFooterLink(link: InsertFooterLink): Promise<FooterLink>;
+  updateFooterLink(id: string, link: Partial<InsertFooterLink>): Promise<FooterLink | undefined>;
+  deleteFooterLink(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -500,6 +509,30 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSocialLink(id: string): Promise<boolean> {
     const result = await db.delete(socialLinks).where(eq(socialLinks.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Footer Links
+  async getAllFooterLinks(): Promise<FooterLink[]> {
+    return db.select().from(footerLinks).orderBy(footerLinks.order);
+  }
+
+  async createFooterLink(link: InsertFooterLink): Promise<FooterLink> {
+    const [newLink] = await db.insert(footerLinks).values(link).returning();
+    return newLink;
+  }
+
+  async updateFooterLink(id: string, link: Partial<InsertFooterLink>): Promise<FooterLink | undefined> {
+    const [updated] = await db
+      .update(footerLinks)
+      .set({ ...link, updatedAt: new Date() })
+      .where(eq(footerLinks.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteFooterLink(id: string): Promise<boolean> {
+    const result = await db.delete(footerLinks).where(eq(footerLinks.id, id)).returning();
     return result.length > 0;
   }
 }
