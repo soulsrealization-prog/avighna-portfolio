@@ -25,7 +25,6 @@ const navItems = [
   { section: "GLOBAL CONTENT" },
   { icon: Settings, label: "Header & Navigation", href: "/admin/header" },
   { icon: Settings, label: "Footer", href: "/admin/footer" },
-  { icon: Settings, label: "Social Links", href: "/admin/social-links" },
   { section: "PAGE CONTENT" },
   { icon: FileText, label: "Homepage", href: "/admin/homepage" },
   { icon: FileText, label: "About", href: "/admin/about" },
