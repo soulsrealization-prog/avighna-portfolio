@@ -205,11 +205,19 @@ export default function AdminServicesPage() {
           {services.map((service) => (
             <Card key={service.id} data-testid={`card-service-${service.id}`}>
               <CardContent className="pt-6">
-                <div className="flex items-start justify-between">
+                <div className="flex items-start gap-4">
+                  {service.image && (
+                    <div className="w-24 h-24 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                      <img src={service.image} alt={service.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
                   <div className="flex-1">
                     <h3 className="font-medium text-lg">{service.title}</h3>
                     <p className="text-sm text-muted-foreground mt-2">{service.description}</p>
                     <p className="text-xs text-muted-foreground mt-2">Icon: {service.icon}</p>
+                    {service.features && (
+                      <p className="text-xs text-muted-foreground mt-1">Features: {service.features.split('\n').length} items</p>
+                    )}
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <Button
