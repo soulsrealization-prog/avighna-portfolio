@@ -185,9 +185,11 @@ export default function AdminProjectForm() {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files) return;
+    if (!files || files.length === 0) return;
 
     setIsUploading(true);
+    const uploadedUrls: string[] = [];
+    
     try {
       for (const file of Array.from(files)) {
         const formDataObj = new FormData();
@@ -205,32 +207,45 @@ export default function AdminProjectForm() {
 
         if (response.ok) {
           const data = await response.json();
-          if (formData.category === "interior") {
-            const currentRoomImages = formData.roomSections[selectedRoom as keyof RoomSections] || [];
-            if (currentRoomImages.length < MAX_IMAGES_PER_ROOM) {
-              setFormData((prev) => ({
-                ...prev,
-                roomSections: {
-                  ...prev.roomSections,
-                  [selectedRoom]: [...currentRoomImages, data.secure_url],
-                },
-              }));
-            }
-          } else {
-            if (formData.images.length < 30) {
-              setFormData((prev) => ({
-                ...prev,
-                images: [...prev.images, data.secure_url],
-              }));
-            }
-          }
+          uploadedUrls.push(data.secure_url);
         } else {
           toast({
             title: "Upload Failed",
-            description: "Failed to upload image to Cloudinary",
+            description: `Failed to upload ${file.name}`,
             variant: "destructive",
           });
         }
+      }
+      
+      // Update state once with all uploaded URLs
+      if (uploadedUrls.length > 0) {
+        if (formData.category === "interior") {
+          setFormData((prev) => {
+            const currentRoomImages = prev.roomSections[selectedRoom as keyof RoomSections] || [];
+            const availableSlots = MAX_IMAGES_PER_ROOM - currentRoomImages.length;
+            const imagesToAdd = uploadedUrls.slice(0, availableSlots);
+            return {
+              ...prev,
+              roomSections: {
+                ...prev.roomSections,
+                [selectedRoom]: [...currentRoomImages, ...imagesToAdd],
+              },
+            };
+          });
+        } else {
+          setFormData((prev) => {
+            const availableSlots = 30 - prev.images.length;
+            const imagesToAdd = uploadedUrls.slice(0, availableSlots);
+            return {
+              ...prev,
+              images: [...prev.images, ...imagesToAdd],
+            };
+          });
+        }
+        toast({
+          title: "Upload Complete",
+          description: `${uploadedUrls.length} image(s) uploaded successfully`,
+        });
       }
     } catch (error) {
       toast({
