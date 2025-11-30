@@ -22,13 +22,20 @@ export default function AdminHomePage() {
 
   const sectionsForm = useForm({
     resolver: zodResolver(insertHomepageSectionsSchema),
-    defaultValues: {
-      browseRoomTitle: "",
-      browseRoomDesc: "",
-      featuredProjectsTitle: "",
-      featuredProjectsDesc: "",
-      howItWorksTitle: "",
-      howItWorksDesc: "",
+    values: sections ? {
+      browseRoomTitle: sections.browseRoomTitle || "Browse By Room",
+      browseRoomDesc: sections.browseRoomDesc || "Explore design ideas for every space in your home",
+      featuredProjectsTitle: sections.featuredProjectsTitle || "Featured Projects",
+      featuredProjectsDesc: sections.featuredProjectsDesc || "Explore our collection of stunning interior and construction transformations",
+      howItWorksTitle: sections.howItWorksTitle || "How It Works",
+      howItWorksDesc: sections.howItWorksDesc || "A simple, transparent process to transform your space",
+    } : {
+      browseRoomTitle: "Browse By Room",
+      browseRoomDesc: "Explore design ideas for every space in your home",
+      featuredProjectsTitle: "Featured Projects",
+      featuredProjectsDesc: "Explore our collection of stunning interior and construction transformations",
+      howItWorksTitle: "How It Works",
+      howItWorksDesc: "A simple, transparent process to transform your space",
     },
   });
 

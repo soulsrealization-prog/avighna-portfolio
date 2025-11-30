@@ -82,12 +82,15 @@ export const contactInfo = pgTable("contact_info", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
+  whatsapp: text("whatsapp").notNull().default("+91 9985558118"),
   address: text("address").notNull(),
   city: text("city").notNull(),
   state: text("state").notNull(),
   zipCode: text("zip_code").notNull(),
   latitude: text("latitude").notNull(),
   longitude: text("longitude").notNull(),
+  businessHoursWeekday: text("business_hours_weekday").notNull().default("Mon-Fri: 9 AM - 9 PM"),
+  businessHoursWeekend: text("business_hours_weekend").notNull().default("Sun: 9 AM - 2 PM"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
@@ -134,6 +137,30 @@ export const homepageSections = pgTable("homepage_sections", {
   featuredProjectsDesc: text("featured_projects_desc").notNull().default("Explore our collection of stunning interior and construction transformations"),
   howItWorksTitle: text("how_it_works_title").notNull().default("How It Works"),
   howItWorksDesc: text("how_it_works_desc").notNull().default("A simple, transparent process to transform your space"),
+  servicesTitle: text("services_title").notNull().default("Our Services"),
+  servicesSubtitle: text("services_subtitle").notNull().default("What We Offer"),
+  servicesDesc: text("services_desc").notNull().default("Comprehensive interior design and construction services tailored to your unique needs"),
+  aboutTitle: text("about_title").notNull().default("Crafting Exceptional Spaces Since 2018"),
+  aboutSubtitle: text("about_subtitle").notNull().default("About Us"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const howItWorksSteps = pgTable("how_it_works_steps", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  stepNumber: text("step_number").notNull(),
+  icon: text("icon").notNull().default("MessageSquare"),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  order: text("order").notNull().default("0"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const socialLinks = pgTable("social_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  platform: text("platform").notNull(),
+  url: text("url").notNull(),
+  icon: text("icon").notNull(),
+  order: text("order").notNull().default("0"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
@@ -198,6 +225,16 @@ export const insertHomepageSectionsSchema = createInsertSchema(homepageSections)
   updatedAt: true,
 });
 
+export const insertHowItWorksStepSchema = createInsertSchema(howItWorksSteps).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertSocialLinkSchema = createInsertSchema(socialLinks).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
@@ -223,6 +260,10 @@ export type InsertHeader = z.infer<typeof insertHeaderSchema>;
 export type HeaderContent = typeof headerContent.$inferSelect;
 export type InsertHomepageSections = z.infer<typeof insertHomepageSectionsSchema>;
 export type HomepageSections = typeof homepageSections.$inferSelect;
+export type InsertHowItWorksStep = z.infer<typeof insertHowItWorksStepSchema>;
+export type HowItWorksStep = typeof howItWorksSteps.$inferSelect;
+export type InsertSocialLink = z.infer<typeof insertSocialLinkSchema>;
+export type SocialLink = typeof socialLinks.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {

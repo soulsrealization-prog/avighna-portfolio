@@ -25,6 +25,10 @@ import {
   type InsertHeader,
   type HomepageSections,
   type InsertHomepageSections,
+  type HowItWorksStep,
+  type InsertHowItWorksStep,
+  type SocialLink,
+  type InsertSocialLink,
   users,
   projects,
   companyStats,
@@ -38,6 +42,8 @@ import {
   aboutValues,
   headerContent,
   homepageSections,
+  howItWorksSteps,
+  socialLinks,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -108,6 +114,18 @@ export interface IStorage {
   // Homepage Sections
   getHomepageSections(): Promise<HomepageSections | undefined>;
   updateHomepageSections(sections: Partial<InsertHomepageSections>): Promise<HomepageSections>;
+
+  // How It Works Steps
+  getAllHowItWorksSteps(): Promise<HowItWorksStep[]>;
+  createHowItWorksStep(step: InsertHowItWorksStep): Promise<HowItWorksStep>;
+  updateHowItWorksStep(id: string, step: Partial<InsertHowItWorksStep>): Promise<HowItWorksStep | undefined>;
+  deleteHowItWorksStep(id: string): Promise<boolean>;
+
+  // Social Links
+  getAllSocialLinks(): Promise<SocialLink[]>;
+  createSocialLink(link: InsertSocialLink): Promise<SocialLink>;
+  updateSocialLink(id: string, link: Partial<InsertSocialLink>): Promise<SocialLink | undefined>;
+  deleteSocialLink(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -435,6 +453,54 @@ export class DatabaseStorage implements IStorage {
     }
     const [newSections] = await db.insert(homepageSections).values(sections).returning();
     return newSections;
+  }
+
+  // How It Works Steps
+  async getAllHowItWorksSteps(): Promise<HowItWorksStep[]> {
+    return db.select().from(howItWorksSteps).orderBy(howItWorksSteps.order);
+  }
+
+  async createHowItWorksStep(step: InsertHowItWorksStep): Promise<HowItWorksStep> {
+    const [newStep] = await db.insert(howItWorksSteps).values(step).returning();
+    return newStep;
+  }
+
+  async updateHowItWorksStep(id: string, step: Partial<InsertHowItWorksStep>): Promise<HowItWorksStep | undefined> {
+    const [updated] = await db
+      .update(howItWorksSteps)
+      .set({ ...step, updatedAt: new Date() })
+      .where(eq(howItWorksSteps.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteHowItWorksStep(id: string): Promise<boolean> {
+    const result = await db.delete(howItWorksSteps).where(eq(howItWorksSteps.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Social Links
+  async getAllSocialLinks(): Promise<SocialLink[]> {
+    return db.select().from(socialLinks).orderBy(socialLinks.order);
+  }
+
+  async createSocialLink(link: InsertSocialLink): Promise<SocialLink> {
+    const [newLink] = await db.insert(socialLinks).values(link).returning();
+    return newLink;
+  }
+
+  async updateSocialLink(id: string, link: Partial<InsertSocialLink>): Promise<SocialLink | undefined> {
+    const [updated] = await db
+      .update(socialLinks)
+      .set({ ...link, updatedAt: new Date() })
+      .where(eq(socialLinks.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteSocialLink(id: string): Promise<boolean> {
+    const result = await db.delete(socialLinks).where(eq(socialLinks.id, id)).returning();
+    return result.length > 0;
   }
 }
 

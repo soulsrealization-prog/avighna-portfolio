@@ -14,6 +14,8 @@ import {
   insertAboutValueSchema,
   insertHeaderSchema,
   insertHomepageSectionsSchema,
+  insertHowItWorksStepSchema,
+  insertSocialLinkSchema,
 } from "@shared/schema";
 import session from "express-session";
 import jwt from "jsonwebtoken";
@@ -551,6 +553,118 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid homepage sections data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to update homepage sections" });
+    }
+  });
+
+  // How It Works Steps Routes
+  app.get("/api/content/how-it-works", async (req, res) => {
+    try {
+      const steps = await storage.getAllHowItWorksSteps();
+      res.json(steps);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch how it works steps" });
+    }
+  });
+
+  app.post("/api/content/how-it-works", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHowItWorksStepSchema.parse(req.body);
+      const step = await storage.createHowItWorksStep(validatedData);
+      res.status(201).json(step);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid step data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create step" });
+    }
+  });
+
+  app.put("/api/content/how-it-works/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHowItWorksStepSchema.partial().parse(req.body);
+      const step = await storage.updateHowItWorksStep(req.params.id, validatedData);
+      if (!step) {
+        return res.status(404).json({ message: "Step not found" });
+      }
+      res.json(step);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid step data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update step" });
+    }
+  });
+
+  app.delete("/api/content/how-it-works/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteHowItWorksStep(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Step not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete step" });
+    }
+  });
+
+  // Social Links Routes
+  app.get("/api/content/social-links", async (req, res) => {
+    try {
+      const links = await storage.getAllSocialLinks();
+      res.json(links);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch social links" });
+    }
+  });
+
+  app.post("/api/content/social-links", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertSocialLinkSchema.parse(req.body);
+      const link = await storage.createSocialLink(validatedData);
+      res.status(201).json(link);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid link data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create social link" });
+    }
+  });
+
+  app.put("/api/content/social-links/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertSocialLinkSchema.partial().parse(req.body);
+      const link = await storage.updateSocialLink(req.params.id, validatedData);
+      if (!link) {
+        return res.status(404).json({ message: "Link not found" });
+      }
+      res.json(link);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid link data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update social link" });
+    }
+  });
+
+  app.delete("/api/content/social-links/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteSocialLink(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Link not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete social link" });
+    }
+  });
+
+  // Contact Info (public)
+  app.get("/api/contact-info", async (req, res) => {
+    try {
+      const contact = await storage.getContactInfo();
+      res.json(contact);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch contact info" });
     }
   });
 
