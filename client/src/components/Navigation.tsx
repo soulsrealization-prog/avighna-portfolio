@@ -90,7 +90,7 @@ export function Navigation() {
                 handleNavClick(link.href);
               }}
               className={cn(
-                "text-sm font-medium transition-colors relative py-2",
+                "text-base font-medium transition-colors relative py-2",
                 isActive(link.href)
                   ? isScrolled || !isHomePage ? "text-primary" : "text-white drop-shadow-md"
                   : isScrolled || !isHomePage 
