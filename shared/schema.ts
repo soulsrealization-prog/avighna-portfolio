@@ -187,6 +187,33 @@ export const socialLinks = pgTable("social_links", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const roomCategories = pgTable("room_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  slug: text("slug").notNull(),
+  image: text("image"),
+  order: text("order").notNull().default("0"),
+  isActive: boolean("is_active").notNull().default(true),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const homepageAboutHighlights = pgTable("homepage_about_highlights", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  icon: text("icon").notNull().default("Award"),
+  label: text("label").notNull(),
+  order: text("order").notNull().default("0"),
+  isActive: boolean("is_active").notNull().default(true),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const homepageAboutImages = pgTable("homepage_about_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  image: text("image").notNull(),
+  alt: text("alt").notNull(),
+  order: text("order").notNull().default("0"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Insert schemas
 export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true,
@@ -268,6 +295,21 @@ export const insertHeaderLinkSchema = createInsertSchema(headerLinks).omit({
   updatedAt: true,
 });
 
+export const insertRoomCategorySchema = createInsertSchema(roomCategories).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertHomepageAboutHighlightSchema = createInsertSchema(homepageAboutHighlights).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertHomepageAboutImageSchema = createInsertSchema(homepageAboutImages).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
@@ -301,6 +343,12 @@ export type InsertFooterLink = z.infer<typeof insertFooterLinkSchema>;
 export type FooterLink = typeof footerLinks.$inferSelect;
 export type InsertHeaderLink = z.infer<typeof insertHeaderLinkSchema>;
 export type HeaderLink = typeof headerLinks.$inferSelect;
+export type InsertRoomCategory = z.infer<typeof insertRoomCategorySchema>;
+export type RoomCategory = typeof roomCategories.$inferSelect;
+export type InsertHomepageAboutHighlight = z.infer<typeof insertHomepageAboutHighlightSchema>;
+export type HomepageAboutHighlight = typeof homepageAboutHighlights.$inferSelect;
+export type InsertHomepageAboutImage = z.infer<typeof insertHomepageAboutImageSchema>;
+export type HomepageAboutImage = typeof homepageAboutImages.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {
