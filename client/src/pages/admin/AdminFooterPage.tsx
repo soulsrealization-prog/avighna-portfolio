@@ -34,12 +34,14 @@ export default function AdminFooterPage() {
     queryKey: ["/api/content/footer-links"],
   });
 
+  const defaultDescription = "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
+
   const form = useForm({
     resolver: zodResolver(footerFormSchema),
     defaultValues: { 
       companyName: "Avighna", 
       companyTagline: "Infra & Interiors",
-      companyDescription: "", 
+      companyDescription: defaultDescription, 
       copyrightText: "All rights reserved." 
     },
   });
@@ -49,7 +51,7 @@ export default function AdminFooterPage() {
       form.reset({
         companyName: footer.companyName || "Avighna",
         companyTagline: footer.companyTagline || "Infra & Interiors",
-        companyDescription: footer.companyDescription || "",
+        companyDescription: footer.companyDescription || defaultDescription,
         copyrightText: footer.copyrightText || "All rights reserved.",
       });
     }
@@ -229,6 +231,24 @@ export default function AdminFooterPage() {
             <CardDescription>The links that appear in the footer navigation. These are separate from the main header navigation.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Note about default links when no custom links exist */}
+            {sortedLinks.length === 0 && (
+              <div className="p-4 bg-muted/50 rounded-lg border border-dashed">
+                <p className="text-sm text-muted-foreground mb-2">
+                  <strong>Note:</strong> No custom footer links have been added yet. The website is showing these default links:
+                </p>
+                <ul className="text-sm text-muted-foreground space-y-1 ml-4 list-disc">
+                  <li>Services → /services</li>
+                  <li>About Us → /about</li>
+                  <li>Our Projects → /projects</li>
+                  <li>Testimonials → /</li>
+                </ul>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Add custom links below to replace these defaults.
+                </p>
+              </div>
+            )}
+
             {/* Existing Links */}
             {sortedLinks.length > 0 && (
               <div className="space-y-3">
