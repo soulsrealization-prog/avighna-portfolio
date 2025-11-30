@@ -49,7 +49,6 @@ export default function AdminProjectForm() {
     featured: false,
   });
 
-  const [imageUrl, setImageUrl] = useState("");
   const [selectedRoom, setSelectedRoom] = useState("living");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -181,43 +180,6 @@ export default function AdminProjectForm() {
       updateMutation.mutate(formData);
     } else {
       createMutation.mutate(formData);
-    }
-  };
-
-  const addImage = () => {
-    if (imageUrl.trim()) {
-      if (formData.category === "interior") {
-        const currentRoomImages = formData.roomSections[selectedRoom as keyof RoomSections] || [];
-        if (currentRoomImages.length >= MAX_IMAGES_PER_ROOM) {
-          toast({
-            title: "Limit Reached",
-            description: `Maximum ${MAX_IMAGES_PER_ROOM} images per room allowed.`,
-            variant: "destructive",
-          });
-          return;
-        }
-        setFormData({
-          ...formData,
-          roomSections: {
-            ...formData.roomSections,
-            [selectedRoom]: [...currentRoomImages, imageUrl.trim()],
-          },
-        });
-      } else {
-        if (formData.images.length >= 30) {
-          toast({
-            title: "Limit Reached",
-            description: "Maximum 30 images allowed per project.",
-            variant: "destructive",
-          });
-          return;
-        }
-        setFormData({
-          ...formData,
-          images: [...formData.images, imageUrl.trim()],
-        });
-      }
-      setImageUrl("");
     }
   };
 
@@ -506,26 +468,15 @@ export default function AdminProjectForm() {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Paste image URL"
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                      disabled={currentRoomImages.length >= MAX_IMAGES_PER_ROOM}
-                      data-testid="input-image-url"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={addImage}
-                      disabled={currentRoomImages.length >= MAX_IMAGES_PER_ROOM || !imageUrl.trim()}
-                      data-testid="button-add-image"
-                    >
-                      Add URL
-                    </Button>
-                  </div>
-                  <div className="flex gap-2">
+                <div className="space-y-3">
+                  <div className="border-2 border-dashed rounded-lg p-6 text-center bg-muted/30">
+                    <ImageIcon className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
+                    <p className="text-sm font-medium mb-2">
+                      {isUploading ? "Uploading images..." : "Click to select images or drag and drop"}
+                    </p>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Select multiple images at once for bulk upload
+                    </p>
                     <Input
                       ref={fileInputRef}
                       type="file"
@@ -534,16 +485,8 @@ export default function AdminProjectForm() {
                       onChange={handleImageUpload}
                       disabled={isUploading || currentRoomImages.length >= MAX_IMAGES_PER_ROOM}
                       data-testid="input-image-upload"
-                      className="flex-1"
+                      className="max-w-xs mx-auto"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={!fileInputRef.current?.files?.length || isUploading || currentRoomImages.length >= MAX_IMAGES_PER_ROOM}
-                      data-testid="button-upload-images"
-                    >
-                      {isUploading ? "Uploading..." : "Upload"}
-                    </Button>
                   </div>
                 </div>
 
