@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,504 +5,314 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { ImageUploadField } from "@/components/ImageUploadField";
-import { Label } from "@/components/ui/label";
+import { useLocation } from "wouter";
 import AdminLayout from "./AdminLayout";
-import { insertHeroSchema, insertAboutSchema, insertHomepageSectionsSchema } from "@shared/schema";
-import type { HeroContent, AboutContent, CompanyStats, HomepageSections } from "@shared/schema";
+import { insertHomepageSectionsSchema } from "@shared/schema";
+import type { HomepageSections } from "@shared/schema";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 export default function AdminHomePage() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
-  // Query all homepage content
-  const { data: hero } = useQuery<HeroContent>({ queryKey: ["/api/content/hero"] });
-  const { data: about } = useQuery<AboutContent>({ queryKey: ["/api/content/about"] });
-  const { data: stats } = useQuery<CompanyStats>({ queryKey: ["/api/stats"] });
-  const { data: sections } = useQuery<HomepageSections>({ queryKey: ["/api/content/homepage-sections"] });
+  const { data: sections, isLoading } = useQuery<HomepageSections>({ queryKey: ["/api/content/homepage-sections"] });
 
-  const [statsFormData, setStatsFormData] = useState({
-    projectsCompleted: stats?.projectsCompleted || "500",
-    happyClients: stats?.happyClients || "450",
-    yearsExperience: stats?.yearsExperience || "15",
-    expertTeamMembers: stats?.expertTeamMembers || "50",
-  });
-
-  // Form for hero content
-  const heroForm = useForm({
-    resolver: zodResolver(insertHeroSchema),
-    values: hero || { title: "", subtitle: "", ctaText: "", backgroundImage: "" },
-  });
-
-  // Form for about content
-  const aboutForm = useForm({
-    resolver: zodResolver(insertAboutSchema),
-    values: about || { title: "", description: "", mission: "", vision: "", image: "" },
-  });
-
-
-  // Form for browse by room
-  const browseRoomForm = useForm({
+  const sectionsForm = useForm({
     resolver: zodResolver(insertHomepageSectionsSchema),
-    values: sections || { browseRoomTitle: "", browseRoomDesc: "", featuredProjectsTitle: "", featuredProjectsDesc: "", howItWorksTitle: "", howItWorksDesc: "" },
-  });
-
-  // Form for featured projects
-  const featuredProjectsForm = useForm({
-    resolver: zodResolver(insertHomepageSectionsSchema),
-    values: sections || { browseRoomTitle: "", browseRoomDesc: "", featuredProjectsTitle: "", featuredProjectsDesc: "", howItWorksTitle: "", howItWorksDesc: "" },
-  });
-
-  // Form for how it works
-  const howItWorksForm = useForm({
-    resolver: zodResolver(insertHomepageSectionsSchema),
-    values: sections || { browseRoomTitle: "", browseRoomDesc: "", featuredProjectsTitle: "", featuredProjectsDesc: "", howItWorksTitle: "", howItWorksDesc: "" },
-  });
-
-  // Sync stats form when data loads
-  useEffect(() => {
-    if (stats) {
-      setStatsFormData({
-        projectsCompleted: stats.projectsCompleted || "500",
-        happyClients: stats.happyClients || "450",
-        yearsExperience: stats.yearsExperience || "15",
-        expertTeamMembers: stats.expertTeamMembers || "50",
-      });
-    }
-  }, [stats]);
-
-  // Sync sections forms when data loads
-  useEffect(() => {
-    if (sections) {
-      browseRoomForm.reset(sections);
-      featuredProjectsForm.reset(sections);
-      howItWorksForm.reset(sections);
-    }
-  }, [sections, browseRoomForm, featuredProjectsForm, howItWorksForm]);
-
-  // Mutations
-  const heroMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/hero", data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Hero section updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/hero"] });
+    defaultValues: {
+      browseRoomTitle: "",
+      browseRoomDesc: "",
+      featuredProjectsTitle: "",
+      featuredProjectsDesc: "",
+      howItWorksTitle: "",
+      howItWorksDesc: "",
     },
-    onError: () => toast({ title: "Error", description: "Failed to update hero section" }),
   });
 
-  const statsMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/stats", data),
+  const sectionsMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("PUT", "/api/content/homepage-sections", data),
     onSuccess: () => {
-      toast({ title: "Success", description: "Statistics updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update statistics" }),
-  });
-
-  const aboutMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/about", data),
-    onSuccess: () => {
-      toast({ title: "Success", description: "About section updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/about"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update about section" }),
-  });
-
-  const browseRoomMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/homepage-sections", { browseRoomTitle: data.browseRoomTitle, browseRoomDesc: data.browseRoomDesc, featuredProjectsTitle: sections?.featuredProjectsTitle || "", featuredProjectsDesc: sections?.featuredProjectsDesc || "", howItWorksTitle: sections?.howItWorksTitle || "", howItWorksDesc: sections?.howItWorksDesc || "" }),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Browse by Room updated" });
+      toast({ title: "Success", description: "Homepage sections updated" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-sections"] });
     },
-    onError: () => toast({ title: "Error", description: "Failed to update Browse by Room" }),
+    onError: () => toast({ title: "Error", description: "Failed to update sections" }),
   });
 
-  const featuredProjectsMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/homepage-sections", { browseRoomTitle: sections?.browseRoomTitle || "", browseRoomDesc: sections?.browseRoomDesc || "", featuredProjectsTitle: data.featuredProjectsTitle, featuredProjectsDesc: data.featuredProjectsDesc, howItWorksTitle: sections?.howItWorksTitle || "", howItWorksDesc: sections?.howItWorksDesc || "" }),
-    onSuccess: () => {
-      toast({ title: "Success", description: "Featured Projects updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-sections"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update Featured Projects" }),
-  });
-
-  const howItWorksMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/content/homepage-sections", { browseRoomTitle: sections?.browseRoomTitle || "", browseRoomDesc: sections?.browseRoomDesc || "", featuredProjectsTitle: sections?.featuredProjectsTitle || "", featuredProjectsDesc: sections?.featuredProjectsDesc || "", howItWorksTitle: data.howItWorksTitle, howItWorksDesc: data.howItWorksDesc }),
-    onSuccess: () => {
-      toast({ title: "Success", description: "How It Works updated" });
-      queryClient.invalidateQueries({ queryKey: ["/api/content/homepage-sections"] });
-    },
-    onError: () => toast({ title: "Error", description: "Failed to update How It Works" }),
-  });
-
+  if (isLoading) {
+    return (
+      <AdminLayout>
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>
-      <div className="max-w-4xl">
-        <h1 className="text-3xl font-serif font-light mb-2">Edit Homepage</h1>
-        <p className="text-muted-foreground mb-8">Edit all homepage content sections in the order they appear</p>
+      <div className="max-w-6xl">
+        <h1 className="text-3xl font-serif font-light mb-2">Content Management</h1>
+        <p className="text-muted-foreground mb-8">
+          Manage all content across your website. Each section below links to its dedicated editing page.
+        </p>
 
-        {/* 1. Hero Section */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>1. Hero</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...heroForm}>
-              <form onSubmit={heroForm.handleSubmit((data) => heroMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={heroForm.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Hero title" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+        {/* GLOBAL CONTENT */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-serif font-light mb-4">Global Content</h2>
+          <p className="text-muted-foreground mb-6">Appears on every page of your website</p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/header")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Header & Navigation</CardTitle>
+                    <CardDescription>Logo and menu items</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-                <FormField
-                  control={heroForm.control}
-                  name="subtitle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Subtitle</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Hero subtitle" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/footer")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Footer</CardTitle>
+                    <CardDescription>Company description and copyright</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
 
-                <FormField
-                  control={heroForm.control}
-                  name="ctaText"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>CTA Button Text</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Call-to-action text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+        {/* PAGE CONTENT */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-serif font-light mb-4">Page Content</h2>
+          <p className="text-muted-foreground mb-6">Edit content for each page on your website</p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/homepage")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Homepage</CardTitle>
+                    <CardDescription>Hero, stats, sections</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-                <FormField
-                  control={heroForm.control}
-                  name="backgroundImage"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Background Image</FormLabel>
-                      <FormControl>
-                        <ImageUploadField value={field.value} onChange={field.onChange} label="Hero Background" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/about")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>About</CardTitle>
+                    <CardDescription>Company story and values</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-                <Button type="submit" disabled={heroMutation.isPending}>
-                  {heroMutation.isPending ? "Saving..." : "Save Hero"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/services")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Services</CardTitle>
+                    <CardDescription>Service offerings</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-        {/* 2. Statistics */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>2. Statistics</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                statsMutation.mutate(statsFormData);
-              }}
-              className="space-y-6"
-            >
-              <div className="space-y-2">
-                <Label>Projects Completed</Label>
-                <Input
-                  type="number"
-                  value={statsFormData.projectsCompleted}
-                  onChange={(e) => setStatsFormData({ ...statsFormData, projectsCompleted: e.target.value })}
-                />
-              </div>
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/projects")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Projects</CardTitle>
+                    <CardDescription>Portfolio gallery</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-              <div className="space-y-2">
-                <Label>Happy Clients</Label>
-                <Input
-                  type="number"
-                  value={statsFormData.happyClients}
-                  onChange={(e) => setStatsFormData({ ...statsFormData, happyClients: e.target.value })}
-                />
-              </div>
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/contact")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Contact</CardTitle>
+                    <CardDescription>Contact information</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-              <div className="space-y-2">
-                <Label>Years Experience</Label>
-                <Input
-                  type="number"
-                  value={statsFormData.yearsExperience}
-                  onChange={(e) => setStatsFormData({ ...statsFormData, yearsExperience: e.target.value })}
-                />
-              </div>
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/testimonials")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Testimonials</CardTitle>
+                    <CardDescription>Client reviews</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
 
-              <div className="space-y-2">
-                <Label>Expert Team Members</Label>
-                <Input
-                  type="number"
-                  value={statsFormData.expertTeamMembers}
-                  onChange={(e) => setStatsFormData({ ...statsFormData, expertTeamMembers: e.target.value })}
-                />
-              </div>
+        {/* ABOUT PAGE SECTIONS */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-serif font-light mb-4">About Page Sections</h2>
+          <p className="text-muted-foreground mb-6">Specific sections for the About page</p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/values")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Company Values</CardTitle>
+                    <CardDescription>Core principles and values</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
 
-              <Button type="submit" disabled={statsMutation.isPending}>
-                {statsMutation.isPending ? "Saving..." : "Save Statistics"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <Card className="hover-elevate cursor-pointer" onClick={() => setLocation("/admin/milestones")}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Journey Milestones</CardTitle>
+                    <CardDescription>Company timeline</CardDescription>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
 
-        {/* 3. Our Services */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>3. Our Services</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">Edit services and add/remove service items</p>
-            <Button variant="outline" onClick={() => window.location.href = "/admin/services"}>
-              Edit Services
-            </Button>
-          </CardContent>
-        </Card>
+        {/* HOMEPAGE SECTION TITLES */}
+        <div>
+          <h2 className="text-2xl font-serif font-light mb-4">Homepage Section Titles</h2>
+          <p className="text-muted-foreground mb-6">
+            Edit the titles and descriptions for sections on the homepage
+          </p>
 
-        {/* 4. Browse by Room */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>4. Browse by Room</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...browseRoomForm}>
-              <form onSubmit={browseRoomForm.handleSubmit((data) => browseRoomMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={browseRoomForm.control}
-                  name="browseRoomTitle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Browse by Room title" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <Card>
+            <CardHeader>
+              <CardTitle>Section Titles & Descriptions</CardTitle>
+              <CardDescription>These appear as headings for each homepage section</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...sectionsForm}>
+                <form onSubmit={sectionsForm.handleSubmit((data) => sectionsMutation.mutate(data))} className="space-y-8">
+                  <div className="p-4 border rounded-md space-y-4">
+                    <h3 className="font-medium">Browse by Room Section</h3>
+                    <FormField
+                      control={sectionsForm.control}
+                      name="browseRoomTitle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Title</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Browse By Room" {...field} data-testid="input-browse-room-title" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={sectionsForm.control}
+                      name="browseRoomDesc"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Description</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Explore design ideas for every space" {...field} data-testid="input-browse-room-desc" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-                <FormField
-                  control={browseRoomForm.control}
-                  name="browseRoomDesc"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Browse by Room description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <div className="p-4 border rounded-md space-y-4">
+                    <h3 className="font-medium">Featured Projects Section</h3>
+                    <FormField
+                      control={sectionsForm.control}
+                      name="featuredProjectsTitle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Title</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Featured Projects" {...field} data-testid="input-featured-title" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={sectionsForm.control}
+                      name="featuredProjectsDesc"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Description</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Explore our stunning transformations" {...field} data-testid="input-featured-desc" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-                <Button type="submit" disabled={browseRoomMutation.isPending}>
-                  {browseRoomMutation.isPending ? "Saving..." : "Save Browse by Room"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+                  <div className="p-4 border rounded-md space-y-4">
+                    <h3 className="font-medium">How It Works Section</h3>
+                    <FormField
+                      control={sectionsForm.control}
+                      name="howItWorksTitle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Title</FormLabel>
+                          <FormControl>
+                            <Input placeholder="How It Works" {...field} data-testid="input-how-it-works-title" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={sectionsForm.control}
+                      name="howItWorksDesc"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Description</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="A simple process to transform your space" {...field} data-testid="input-how-it-works-desc" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-        {/* 5. Featured Projects */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>5. Featured Projects</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...featuredProjectsForm}>
-              <form onSubmit={featuredProjectsForm.handleSubmit((data) => featuredProjectsMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={featuredProjectsForm.control}
-                  name="featuredProjectsTitle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Featured Projects title" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={featuredProjectsForm.control}
-                  name="featuredProjectsDesc"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Featured Projects description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" disabled={featuredProjectsMutation.isPending}>
-                  {featuredProjectsMutation.isPending ? "Saving..." : "Save Featured Projects"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-
-        {/* 6. How It Works */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>6. How It Works</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...howItWorksForm}>
-              <form onSubmit={howItWorksForm.handleSubmit((data) => howItWorksMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={howItWorksForm.control}
-                  name="howItWorksTitle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="How It Works title" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={howItWorksForm.control}
-                  name="howItWorksDesc"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="How It Works description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" disabled={howItWorksMutation.isPending}>
-                  {howItWorksMutation.isPending ? "Saving..." : "Save How It Works"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-
-        {/* 7. About Us */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>7. About Us</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...aboutForm}>
-              <form onSubmit={aboutForm.handleSubmit((data) => aboutMutation.mutate(data))} className="space-y-6">
-                <FormField
-                  control={aboutForm.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="About title" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={aboutForm.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="About description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={aboutForm.control}
-                  name="mission"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Mission</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Our mission" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={aboutForm.control}
-                  name="vision"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Vision</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Our vision" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={aboutForm.control}
-                  name="image"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>About Image</FormLabel>
-                      <FormControl>
-                        <ImageUploadField value={field.value} onChange={field.onChange} label="About Image" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" disabled={aboutMutation.isPending}>
-                  {aboutMutation.isPending ? "Saving..." : "Save About Us"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-
+                  <Button type="submit" disabled={sectionsMutation.isPending} data-testid="button-save-sections">
+                    {sectionsMutation.isPending ? "Saving..." : "Save Section Titles"}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </AdminLayout>
   );

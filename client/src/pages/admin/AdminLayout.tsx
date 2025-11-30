@@ -22,14 +22,19 @@ interface AdminLayoutProps {
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin/dashboard" },
+  { section: "GLOBAL CONTENT" },
+  { icon: Settings, label: "Header & Navigation", href: "/admin/header" },
+  { icon: Settings, label: "Footer", href: "/admin/footer" },
+  { section: "PAGE CONTENT" },
+  { icon: FileText, label: "Homepage", href: "/admin/homepage" },
+  { icon: FileText, label: "About", href: "/admin/about" },
+  { icon: FileText, label: "Services", href: "/admin/services" },
   { icon: FolderOpen, label: "Projects", href: "/admin/projects" },
-  { section: "Content Management" },
-  { icon: Settings, label: "Header", href: "/admin/header" },
-  { icon: FileText, label: "Homepage Content", href: "/admin/homepage" },
-  { icon: Settings, label: "Journey Milestones", href: "/admin/milestones" },
+  { icon: FileText, label: "Contact", href: "/admin/contact" },
+  { icon: FileText, label: "Testimonials", href: "/admin/testimonials" },
+  { section: "ABOUT PAGE SECTIONS" },
   { icon: Settings, label: "Company Values", href: "/admin/values" },
-  { icon: Settings, label: "Services", href: "/admin/services" },
-  { icon: Settings, label: "Testimonials", href: "/admin/testimonials" },
+  { icon: Settings, label: "Journey Milestones", href: "/admin/milestones" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 
