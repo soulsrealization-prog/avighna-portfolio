@@ -3,7 +3,8 @@ import fs from "fs";
 import path from "path";
 
 export function serveStatic(app: Express) {
-  const distPath = path.resolve(__dirname, "public");
+  const cwd = process.cwd();
+  const distPath = path.resolve(cwd, "dist", "public");
   if (!fs.existsSync(distPath)) {
     throw new Error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`,
@@ -11,7 +12,7 @@ export function serveStatic(app: Express) {
   }
 
   // Serve attached assets (generated images) with correct MIME types
-  const assetsPath = path.resolve(__dirname, "..", "attached_assets");
+  const assetsPath = path.resolve(cwd, "attached_assets");
   app.use("/attached_assets", express.static(assetsPath, {
     setHeaders: (res, path) => {
       if (path.endsWith(".png")) {

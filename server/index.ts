@@ -65,7 +65,7 @@ app.use((req, res, next) => {
   await registerRoutes(httpServer, app);
 
   // Serve attached assets (images) before Vite in development
-  const assetsPath = path.resolve(import.meta.dirname, "..", "attached_assets");
+  const assetsPath = path.resolve(process.cwd(), "attached_assets");
   app.use("/attached_assets", express.static(assetsPath, {
     setHeaders: (res, filePath) => {
       if (filePath.endsWith(".png")) {

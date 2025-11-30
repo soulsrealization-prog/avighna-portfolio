@@ -55,14 +55,14 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // Session middleware
+  // Session middleware - using JWT for auth, sessions are optional
   app.use(
     session({
       secret: process.env.SESSION_SECRET || "avighna-secret-key-change-in-production",
-      resave: true,
-      saveUninitialized: true,
+      resave: false,
+      saveUninitialized: false,
       cookie: {
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         httpOnly: true,
         sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
