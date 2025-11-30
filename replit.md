@@ -71,9 +71,21 @@ Preferred communication style: Simple, everyday language.
 **ORM & Schema:**
 - Drizzle ORM for type-safe database queries
 - Schema-first approach with TypeScript inference
-- Two primary tables:
+- Content tables (all editable via admin):
   - `users`: Admin user accounts (username, password)
   - `projects`: Portfolio projects with metadata (title, description, category, location, year, images array, featured flag)
+  - `homepage_sections`: Section titles and descriptions for homepage (Browse By Room, Featured Projects, How It Works, Services, About section titles and paragraphs)
+  - `room_categories`: Room types for Browse By Room section (name, slug, image, order, isActive)
+  - `homepage_about_highlights`: Achievement highlights for About section (icon, label, order, isActive)
+  - `homepage_about_images`: Image gallery for About section (image URL, alt text)
+  - `hero_content`: Hero section content (title, subtitle, CTA button text/link, background image)
+  - `company_info`: Company contact and social information
+  - `footer_content`: Footer text, links, and copyright
+  - `services`: Service offerings (title, description, icon, order)
+  - `testimonials`: Client testimonials (client name, company, quote, rating)
+  - `about_page_content`: About page specific content
+  - `milestones`: Company milestones/timeline
+  - `values`: Company values/principles
 
 **Data Validation:**
 - Zod schemas for runtime validation
