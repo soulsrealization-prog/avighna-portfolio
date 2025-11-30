@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import AdminLayout from "./AdminLayout";
 import { insertFooterSchema, insertFooterLinkSchema, type FooterContent, type FooterLink } from "@shared/schema";
-import { Plus, Trash2, GripVertical, Save, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Save, ExternalLink } from "lucide-react";
 import { z } from "zod";
 
 const footerFormSchema = insertFooterSchema.extend({
@@ -146,41 +146,25 @@ export default function AdminFooterPage() {
         {/* Company Branding */}
         <Card>
           <CardHeader>
-            <CardTitle>Company Branding</CardTitle>
-            <CardDescription>The company name and tagline that appear in the footer.</CardDescription>
+            <CardTitle>Company Information</CardTitle>
+            <CardDescription>The company details that appear in the footer section of your website.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit((data) => updateMutation.mutate(data))} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="companyName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Company Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Avighna" {...field} data-testid="input-footer-company-name" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="companyTagline"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Company Tagline</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Infra & Interiors" {...field} data-testid="input-footer-tagline" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="companyName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Company Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Avighna Infra & Interiors" {...field} data-testid="input-footer-company-name" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}
@@ -190,7 +174,7 @@ export default function AdminFooterPage() {
                       <FormLabel>Company Description</FormLabel>
                       <FormControl>
                         <Textarea 
-                          placeholder="Brief company description for footer" 
+                          placeholder="A brief description about your company that appears below the company name in the footer" 
                           {...field} 
                           data-testid="input-footer-desc"
                           rows={3}
@@ -208,7 +192,7 @@ export default function AdminFooterPage() {
                     <FormItem>
                       <FormLabel>Copyright Text</FormLabel>
                       <FormControl>
-                        <Input placeholder="All rights reserved." {...field} data-testid="input-footer-copyright" />
+                        <Input placeholder="© 2025 Avighna Infra & Interiors. All rights reserved." {...field} data-testid="input-footer-copyright" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -227,126 +211,115 @@ export default function AdminFooterPage() {
         {/* Footer Navigation Links */}
         <Card>
           <CardHeader>
-            <CardTitle>Navigation Links</CardTitle>
-            <CardDescription>The links that appear in the footer navigation. These are separate from the main header navigation.</CardDescription>
+            <CardTitle>Footer Menu Links</CardTitle>
+            <CardDescription>These are the clickable links visitors see in your website footer. You can rename them, change where they go, or hide them.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Note about default links when no custom links exist */}
-            {sortedLinks.length === 0 && (
-              <div className="p-4 bg-muted/50 rounded-lg border border-dashed">
-                <p className="text-sm text-muted-foreground mb-2">
-                  <strong>Note:</strong> No custom footer links have been added yet. The website is showing these default links:
-                </p>
-                <ul className="text-sm text-muted-foreground space-y-1 ml-4 list-disc">
-                  <li>Services → /services</li>
-                  <li>About Us → /about</li>
-                  <li>Our Projects → /projects</li>
-                  <li>Testimonials → /</li>
-                </ul>
-                <p className="text-sm text-muted-foreground mt-2">
-                  Add custom links below to replace these defaults.
-                </p>
-              </div>
-            )}
-
             {/* Existing Links */}
-            {sortedLinks.length > 0 && (
+            {sortedLinks.length > 0 ? (
               <div className="space-y-3">
-                <h4 className="font-medium text-sm text-muted-foreground">Current Links</h4>
-                {sortedLinks.map((link) => (
+                <p className="text-sm text-muted-foreground">Click "Edit" to rename a link or change its destination. Use the toggle to show/hide a link.</p>
+                {sortedLinks.map((link, index) => (
                   <div 
                     key={link.id} 
-                    className={`flex items-center gap-3 p-3 rounded-lg border ${link.isActive ? 'bg-background' : 'bg-muted/50 opacity-60'}`}
+                    className={`flex flex-wrap items-center gap-3 p-4 rounded-lg border ${link.isActive ? 'bg-background' : 'bg-muted/50 opacity-60'}`}
                   >
-                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
+                    <span className="text-sm text-muted-foreground w-6">{index + 1}.</span>
                     
                     {editingLinkId === link.id ? (
-                      <div className="flex-1 flex items-center gap-2">
-                        <Input
-                          value={editingLinkData.label}
-                          onChange={(e) => setEditingLinkData({ ...editingLinkData, label: e.target.value })}
-                          placeholder="Label"
-                          className="flex-1"
-                          data-testid={`input-edit-link-label-${link.id}`}
-                        />
-                        <Input
-                          value={editingLinkData.href}
-                          onChange={(e) => setEditingLinkData({ ...editingLinkData, href: e.target.value })}
-                          placeholder="/page-url"
-                          className="flex-1"
-                          data-testid={`input-edit-link-href-${link.id}`}
-                        />
-                        <Input
-                          value={editingLinkData.order}
-                          onChange={(e) => setEditingLinkData({ ...editingLinkData, order: e.target.value })}
-                          placeholder="0"
-                          className="w-16"
-                          data-testid={`input-edit-link-order-${link.id}`}
-                        />
-                        <Button 
-                          size="sm" 
-                          onClick={handleUpdateLink}
-                          disabled={updateLinkMutation.isPending}
-                          data-testid={`button-save-link-${link.id}`}
-                        >
-                          Save
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="ghost" 
-                          onClick={cancelEditingLink}
-                          data-testid={`button-cancel-edit-${link.id}`}
-                        >
-                          Cancel
-                        </Button>
+                      <div className="flex-1 space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-xs text-muted-foreground mb-1 block">Link Text (what visitors see)</label>
+                            <Input
+                              value={editingLinkData.label}
+                              onChange={(e) => setEditingLinkData({ ...editingLinkData, label: e.target.value })}
+                              placeholder="e.g., About Us"
+                              data-testid={`input-edit-link-label-${link.id}`}
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-muted-foreground mb-1 block">Goes to (page URL)</label>
+                            <Input
+                              value={editingLinkData.href}
+                              onChange={(e) => setEditingLinkData({ ...editingLinkData, href: e.target.value })}
+                              placeholder="e.g., /about or https://..."
+                              data-testid={`input-edit-link-href-${link.id}`}
+                            />
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button 
+                            size="sm" 
+                            onClick={handleUpdateLink}
+                            disabled={updateLinkMutation.isPending}
+                            data-testid={`button-save-link-${link.id}`}
+                          >
+                            Save Changes
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="ghost" 
+                            onClick={cancelEditingLink}
+                            data-testid={`button-cancel-edit-${link.id}`}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
                       </div>
                     ) : (
                       <>
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <div className="font-medium">{link.label}</div>
-                          <div className="text-sm text-muted-foreground flex items-center gap-1">
-                            {link.href}
-                            {link.href.startsWith('http') && <ExternalLink className="h-3 w-3" />}
+                          <div className="text-sm text-muted-foreground flex items-center gap-1 truncate">
+                            Goes to: {link.href}
+                            {link.href.startsWith('http') && <ExternalLink className="h-3 w-3 flex-shrink-0" />}
                           </div>
                         </div>
-                        <span className="text-xs text-muted-foreground px-2 py-1 bg-muted rounded">
-                          Order: {link.order}
-                        </span>
-                        <Switch
-                          checked={link.isActive}
-                          onCheckedChange={() => handleToggleActive(link)}
-                          data-testid={`switch-link-active-${link.id}`}
-                        />
-                        <Button 
-                          size="sm" 
-                          variant="ghost" 
-                          onClick={() => startEditingLink(link)}
-                          data-testid={`button-edit-link-${link.id}`}
-                        >
-                          Edit
-                        </Button>
-                        <Button 
-                          size="icon" 
-                          variant="ghost" 
-                          onClick={() => deleteLinkMutation.mutate(link.id)}
-                          disabled={deleteLinkMutation.isPending}
-                          data-testid={`button-delete-link-${link.id}`}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">{link.isActive ? 'Visible' : 'Hidden'}</span>
+                            <Switch
+                              checked={link.isActive}
+                              onCheckedChange={() => handleToggleActive(link)}
+                              data-testid={`switch-link-active-${link.id}`}
+                            />
+                          </div>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => startEditingLink(link)}
+                            data-testid={`button-edit-link-${link.id}`}
+                          >
+                            Edit
+                          </Button>
+                          <Button 
+                            size="icon" 
+                            variant="ghost" 
+                            onClick={() => deleteLinkMutation.mutate(link.id)}
+                            disabled={deleteLinkMutation.isPending}
+                            data-testid={`button-delete-link-${link.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
                       </>
                     )}
                   </div>
                 ))}
               </div>
+            ) : (
+              <div className="p-4 bg-muted/50 rounded-lg border border-dashed text-center">
+                <p className="text-sm text-muted-foreground">No footer links yet. Add your first link below.</p>
+              </div>
             )}
 
             {/* Add New Link */}
-            <div className="space-y-3 pt-4 border-t">
-              <h4 className="font-medium text-sm text-muted-foreground">Add New Link</h4>
-              <div className="flex items-end gap-3">
-                <div className="flex-1">
-                  <label className="text-sm text-muted-foreground mb-1 block">Label</label>
+            <div className="space-y-4 pt-4 border-t">
+              <h4 className="font-medium">Add a New Link</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Link Text (what visitors see)</label>
                   <Input
                     value={newLink.label}
                     onChange={(e) => setNewLink({ ...newLink, label: e.target.value })}
@@ -354,15 +327,20 @@ export default function AdminFooterPage() {
                     data-testid="input-new-link-label"
                   />
                 </div>
-                <div className="flex-1">
-                  <label className="text-sm text-muted-foreground mb-1 block">URL</label>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Goes to (page URL)</label>
                   <Input
                     value={newLink.href}
                     onChange={(e) => setNewLink({ ...newLink, href: e.target.value })}
-                    placeholder="/privacy or https://..."
+                    placeholder="e.g., /privacy or https://..."
                     data-testid="input-new-link-href"
                   />
                 </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  Tip: Use /services for pages on your site, or https://... for external websites.
+                </p>
                 <Button 
                   onClick={handleAddLink}
                   disabled={createLinkMutation.isPending}
@@ -372,9 +350,6 @@ export default function AdminFooterPage() {
                   Add Link
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Use relative URLs (e.g., /services) for internal pages or full URLs (e.g., https://instagram.com/...) for external links.
-              </p>
             </div>
           </CardContent>
         </Card>
