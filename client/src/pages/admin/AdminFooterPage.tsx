@@ -8,23 +8,39 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import AdminLayout from "./AdminLayout";
-import { insertFooterSchema, insertFooterLinkSchema, type FooterContent, type FooterLink } from "@shared/schema";
-import { Plus, Trash2, Save, ExternalLink } from "lucide-react";
+import { insertFooterSchema, type FooterContent, type FooterLink, type SocialLink } from "@shared/schema";
+import { Plus, Trash2, Save, ExternalLink, ChevronUp, ChevronDown } from "lucide-react";
+import { SiFacebook, SiInstagram, SiLinkedin, SiYoutube, SiWhatsapp, SiX, SiPinterest } from "react-icons/si";
 import { z } from "zod";
 
 const footerFormSchema = insertFooterSchema.extend({
   companyName: z.string().min(1, "Company name is required"),
-  companyTagline: z.string().min(1, "Company tagline is required"),
 });
+
+const PLATFORM_OPTIONS = [
+  { value: "facebook", label: "Facebook", icon: "SiFacebook" },
+  { value: "instagram", label: "Instagram", icon: "SiInstagram" },
+  { value: "twitter", label: "Twitter/X", icon: "SiX" },
+  { value: "linkedin", label: "LinkedIn", icon: "SiLinkedin" },
+  { value: "youtube", label: "YouTube", icon: "SiYoutube" },
+  { value: "pinterest", label: "Pinterest", icon: "SiPinterest" },
+  { value: "whatsapp", label: "WhatsApp", icon: "SiWhatsapp" },
+];
+
+const iconComponents: Record<string, any> = {
+  SiFacebook, SiInstagram, SiLinkedin, SiYoutube, SiWhatsapp, SiX, SiPinterest
+};
 
 export default function AdminFooterPage() {
   const { toast } = useToast();
   const [newLink, setNewLink] = useState({ label: "", href: "", order: "0", isActive: true });
   const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
   const [editingLinkData, setEditingLinkData] = useState({ label: "", href: "", order: "0" });
+  const [newSocial, setNewSocial] = useState({ platform: "", url: "", icon: "", order: "0", isActive: true });
 
   const { data: footer } = useQuery<FooterContent>({
     queryKey: ["/api/content/footer"],
@@ -32,6 +48,10 @@ export default function AdminFooterPage() {
 
   const { data: footerLinks = [] } = useQuery<FooterLink[]>({
     queryKey: ["/api/content/footer-links"],
+  });
+
+  const { data: socialLinks = [] } = useQuery<SocialLink[]>({
+    queryKey: ["/api/content/social-links"],
   });
 
   const defaultDescription = "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
@@ -105,6 +125,41 @@ export default function AdminFooterPage() {
     },
   });
 
+  // Social links mutations
+  const createSocialMutation = useMutation({
+    mutationFn: (data: typeof newSocial) => apiRequest("POST", "/api/content/social-links", data),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Social link added" });
+      queryClient.invalidateQueries({ queryKey: ["/api/content/social-links"] });
+      setNewSocial({ platform: "", url: "", icon: "", order: "0", isActive: true });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to add social link", variant: "destructive" });
+    },
+  });
+
+  const updateSocialMutation = useMutation({
+    mutationFn: (data: { id: string; updates: Partial<SocialLink> }) => 
+      apiRequest("PUT", `/api/content/social-links/${data.id}`, data.updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/content/social-links"] });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update social link", variant: "destructive" });
+    },
+  });
+
+  const deleteSocialMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/content/social-links/${id}`),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Social link deleted" });
+      queryClient.invalidateQueries({ queryKey: ["/api/content/social-links"] });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete social link", variant: "destructive" });
+    },
+  });
+
   const handleAddLink = () => {
     if (!newLink.label.trim() || !newLink.href.trim()) {
       toast({ title: "Error", description: "Please enter both label and URL", variant: "destructive" });
@@ -133,7 +188,53 @@ export default function AdminFooterPage() {
     updateLinkMutation.mutate({ id: link.id, updates: { isActive: !link.isActive } });
   };
 
+  // Move link up/down
+  const handleMoveLink = (link: FooterLink, direction: 'up' | 'down') => {
+    const sorted = [...footerLinks].sort((a, b) => parseInt(a.order) - parseInt(b.order));
+    const currentIndex = sorted.findIndex(l => l.id === link.id);
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    
+    if (targetIndex < 0 || targetIndex >= sorted.length) return;
+    
+    const targetLink = sorted[targetIndex];
+    // Swap orders
+    updateLinkMutation.mutate({ id: link.id, updates: { order: targetLink.order } });
+    updateLinkMutation.mutate({ id: targetLink.id, updates: { order: link.order } });
+  };
+
+  // Social link handlers
+  const handleAddSocial = () => {
+    if (!newSocial.platform || !newSocial.url.trim()) {
+      toast({ title: "Error", description: "Please select a platform and enter URL", variant: "destructive" });
+      return;
+    }
+    const order = String(socialLinks.length);
+    createSocialMutation.mutate({ ...newSocial, order });
+  };
+
+  const handlePlatformChange = (platform: string) => {
+    const selected = PLATFORM_OPTIONS.find(p => p.value === platform);
+    setNewSocial({ ...newSocial, platform, icon: selected?.icon || "" });
+  };
+
+  const handleToggleSocial = (link: SocialLink) => {
+    updateSocialMutation.mutate({ id: link.id, updates: { isActive: !link.isActive } });
+  };
+
+  const handleMoveSocial = (link: SocialLink, direction: 'up' | 'down') => {
+    const sorted = [...socialLinks].sort((a, b) => parseInt(a.order) - parseInt(b.order));
+    const currentIndex = sorted.findIndex(l => l.id === link.id);
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    
+    if (targetIndex < 0 || targetIndex >= sorted.length) return;
+    
+    const targetLink = sorted[targetIndex];
+    updateSocialMutation.mutate({ id: link.id, updates: { order: targetLink.order } });
+    updateSocialMutation.mutate({ id: targetLink.id, updates: { order: link.order } });
+  };
+
   const sortedLinks = [...footerLinks].sort((a, b) => parseInt(a.order) - parseInt(b.order));
+  const sortedSocialLinks = [...socialLinks].sort((a, b) => parseInt(a.order) - parseInt(b.order));
 
   return (
     <AdminLayout>
@@ -218,13 +319,35 @@ export default function AdminFooterPage() {
             {/* Existing Links */}
             {sortedLinks.length > 0 ? (
               <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">Click "Edit" to rename a link or change its destination. Use the toggle to show/hide a link.</p>
+                <p className="text-sm text-muted-foreground">Use arrows to reorder, "Edit" to rename, and the toggle to show/hide links.</p>
                 {sortedLinks.map((link, index) => (
                   <div 
                     key={link.id} 
                     className={`flex flex-wrap items-center gap-3 p-4 rounded-lg border ${link.isActive ? 'bg-background' : 'bg-muted/50 opacity-60'}`}
                   >
-                    <span className="text-sm text-muted-foreground w-6">{index + 1}.</span>
+                    {/* Reorder arrows */}
+                    <div className="flex flex-col gap-0.5">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6"
+                        onClick={() => handleMoveLink(link, 'up')}
+                        disabled={index === 0}
+                        data-testid={`button-move-up-${link.id}`}
+                      >
+                        <ChevronUp className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6"
+                        onClick={() => handleMoveLink(link, 'down')}
+                        disabled={index === sortedLinks.length - 1}
+                        data-testid={`button-move-down-${link.id}`}
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </div>
                     
                     {editingLinkId === link.id ? (
                       <div className="flex-1 space-y-3">
@@ -354,10 +477,131 @@ export default function AdminFooterPage() {
           </CardContent>
         </Card>
 
-        {/* Preview note */}
-        <p className="text-sm text-muted-foreground">
-          Note: Social media links are managed separately in the "Social Links" section of the admin panel.
-        </p>
+        {/* Social Links */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Social Media Links</CardTitle>
+            <CardDescription>Add your social media profiles. These appear as icons in the website footer.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Existing Social Links */}
+            {sortedSocialLinks.length > 0 ? (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">Use arrows to reorder. Toggle to show/hide.</p>
+                {sortedSocialLinks.map((link, index) => {
+                  const IconComponent = iconComponents[link.icon];
+                  return (
+                    <div 
+                      key={link.id} 
+                      className={`flex items-center gap-3 p-4 rounded-lg border ${link.isActive ? 'bg-background' : 'bg-muted/50 opacity-60'}`}
+                    >
+                      {/* Reorder arrows */}
+                      <div className="flex flex-col gap-0.5">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6"
+                          onClick={() => handleMoveSocial(link, 'up')}
+                          disabled={index === 0}
+                          data-testid={`button-move-up-social-${link.id}`}
+                        >
+                          <ChevronUp className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6"
+                          onClick={() => handleMoveSocial(link, 'down')}
+                          disabled={index === sortedSocialLinks.length - 1}
+                          data-testid={`button-move-down-social-${link.id}`}
+                        >
+                          <ChevronDown className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      
+                      {/* Icon and platform name */}
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className="w-8 h-8 flex items-center justify-center bg-muted rounded">
+                          {IconComponent && <IconComponent className="h-5 w-5" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-medium capitalize">{link.platform}</div>
+                          <div className="text-sm text-muted-foreground truncate flex items-center gap-1">
+                            {link.url}
+                            <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">{link.isActive ? 'Visible' : 'Hidden'}</span>
+                        <Switch
+                          checked={link.isActive}
+                          onCheckedChange={() => handleToggleSocial(link)}
+                          data-testid={`switch-social-active-${link.id}`}
+                        />
+                        <Button 
+                          size="icon" 
+                          variant="ghost" 
+                          onClick={() => deleteSocialMutation.mutate(link.id)}
+                          disabled={deleteSocialMutation.isPending}
+                          data-testid={`button-delete-social-${link.id}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="p-4 bg-muted/50 rounded-lg border border-dashed text-center">
+                <p className="text-sm text-muted-foreground">No social links yet. Add your first one below.</p>
+              </div>
+            )}
+
+            {/* Add New Social Link */}
+            <div className="space-y-4 pt-4 border-t">
+              <h4 className="font-medium">Add a Social Profile</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Platform</label>
+                  <Select value={newSocial.platform} onValueChange={handlePlatformChange}>
+                    <SelectTrigger data-testid="select-social-platform">
+                      <SelectValue placeholder="Select platform..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PLATFORM_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Profile URL</label>
+                  <Input
+                    value={newSocial.url}
+                    onChange={(e) => setNewSocial({ ...newSocial, url: e.target.value })}
+                    placeholder="https://instagram.com/yourprofile"
+                    data-testid="input-social-url"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button 
+                  onClick={handleAddSocial}
+                  disabled={createSocialMutation.isPending}
+                  data-testid="button-add-social"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Social Link
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </AdminLayout>
   );
