@@ -48,8 +48,8 @@ export function Footer() {
     queryKey: ["/api/content/footer-links"],
   });
 
-  const companyName = footerContent?.companyName || "Avighna";
-  const companyTagline = footerContent?.companyTagline || "Infra & Interiors";
+  const companyName = footerContent?.companyName || "Avighna Infra & Interiors";
+  const companyTagline = footerContent?.companyTagline || "";
   const companyDescription = footerContent?.companyDescription || 
     "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
   const copyrightText = footerContent?.copyrightText || "All rights reserved.";
@@ -67,7 +67,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row items-start gap-8 md:gap-16">
           <div className="flex-shrink-0 max-w-xs">
             <Link href="/" className="font-serif text-xl font-medium tracking-tight">
-              {companyName} <span className="text-background/70">{companyTagline}</span>
+              {companyName}{companyTagline && <span className="text-background/70"> {companyTagline}</span>}
             </Link>
             <p className="mt-4 text-background/70 leading-relaxed text-sm">
               {companyDescription}

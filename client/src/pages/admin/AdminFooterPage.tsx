@@ -39,8 +39,8 @@ export default function AdminFooterPage() {
   const form = useForm({
     resolver: zodResolver(footerFormSchema),
     defaultValues: { 
-      companyName: "Avighna", 
-      companyTagline: "Infra & Interiors",
+      companyName: "Avighna Infra & Interiors", 
+      companyTagline: "",
       companyDescription: defaultDescription, 
       copyrightText: "All rights reserved." 
     },
@@ -49,8 +49,8 @@ export default function AdminFooterPage() {
   useEffect(() => {
     if (footer) {
       form.reset({
-        companyName: footer.companyName || "Avighna",
-        companyTagline: footer.companyTagline || "Infra & Interiors",
+        companyName: footer.companyName || "Avighna Infra & Interiors",
+        companyTagline: footer.companyTagline || "",
         companyDescription: footer.companyDescription || defaultDescription,
         copyrightText: footer.copyrightText || "All rights reserved.",
       });
