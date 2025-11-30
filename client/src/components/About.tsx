@@ -137,21 +137,24 @@ export function About({ onContactClick }: AboutProps) {
 
           <div>
             <p className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
-              About Us
+              {about?.subtitle || "About Avighna"}
             </p>
             <h2
               className="font-serif text-4xl font-light tracking-tight mb-6"
               data-testid="text-about-title"
             >
-              {about?.title || "Crafting Exceptional Spaces Since 2018"}
+              {about?.headline || "Crafting Exceptional Spaces Since 2018"}
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
               <p>
-                {about?.description || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."}
+                {about?.paragraph1 || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."}
               </p>
-              {about?.mission && (
-                <p>{about.mission}</p>
-              )}
+              <p>
+                {about?.paragraph2 || "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality."}
+              </p>
+              <p>
+                {about?.paragraph3 || "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality."}
+              </p>
             </div>
 
             {activeHighlights.length > 0 && (

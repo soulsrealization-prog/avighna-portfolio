@@ -3,10 +3,10 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ImageUploadField } from "@/components/ImageUploadField";
@@ -22,13 +22,28 @@ export default function AdminAboutPage() {
 
   const form = useForm({
     resolver: zodResolver(insertAboutSchema),
-    defaultValues: { title: "", description: "", mission: "", vision: "", image: "" },
+    defaultValues: {
+      subtitle: "",
+      headline: "",
+      paragraph1: "",
+      paragraph2: "",
+      paragraph3: "",
+      title: "",
+      description: "",
+      mission: "",
+      vision: "",
+      image: ""
+    },
   });
 
-  // Update form when about data loads
   useEffect(() => {
     if (about) {
       form.reset({
+        subtitle: about.subtitle || "",
+        headline: about.headline || "",
+        paragraph1: about.paragraph1 || "",
+        paragraph2: about.paragraph2 || "",
+        paragraph3: about.paragraph3 || "",
         title: about.title || "",
         description: about.description || "",
         mission: about.mission || "",
@@ -52,7 +67,7 @@ export default function AdminAboutPage() {
   if (isLoading) {
     return (
       <AdminLayout>
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <p className="text-muted-foreground">Loading...</p>
         </div>
       </AdminLayout>
@@ -61,24 +76,108 @@ export default function AdminAboutPage() {
 
   return (
     <AdminLayout>
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-serif font-light mb-8">Edit About Section</h1>
+      <div className="max-w-3xl">
+        <h1 className="text-3xl font-serif font-light mb-2">Edit About Section</h1>
+        <p className="text-muted-foreground mb-8">
+          This content appears on both the homepage About section and the About page
+        </p>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>About Content</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit((data) => updateMutation.mutate(data))} className="space-y-6">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((data) => updateMutation.mutate(data))} className="space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Homepage About Section</CardTitle>
+                <CardDescription>This content appears in the About section on the homepage</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="subtitle"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Subtitle (Small Text)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="About Avighna" {...field} data-testid="input-about-subtitle" />
+                      </FormControl>
+                      <FormDescription>Appears above the headline (e.g., "About Avighna")</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="headline"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Headline</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Crafting Exceptional Spaces Since 2018" {...field} data-testid="input-about-headline" />
+                      </FormControl>
+                      <FormDescription>The main headline (e.g., "Crafting Exceptional Spaces Since 2018")</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="paragraph1"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Paragraph 1</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="First paragraph about your company..." rows={4} {...field} data-testid="input-about-paragraph1" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="paragraph2"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Paragraph 2</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Second paragraph about your company..." rows={4} {...field} data-testid="input-about-paragraph2" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="paragraph3"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Paragraph 3</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Third paragraph about your company..." rows={4} {...field} data-testid="input-about-paragraph3" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>About Page Content</CardTitle>
+                <CardDescription>Additional content shown on the dedicated About page</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
                 <FormField
                   control={form.control}
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Title</FormLabel>
+                      <FormLabel>Our Story Title</FormLabel>
                       <FormControl>
-                        <Input placeholder="About section title" {...field} data-testid="input-about-title" />
+                        <Input placeholder="Our Story" {...field} data-testid="input-about-title" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -90,9 +189,9 @@ export default function AdminAboutPage() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>Our Story Description</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Company description" {...field} data-testid="input-about-desc" />
+                        <Textarea placeholder="Company story..." rows={4} {...field} data-testid="input-about-desc" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -104,9 +203,9 @@ export default function AdminAboutPage() {
                   name="mission"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Mission</FormLabel>
+                      <FormLabel>Mission Statement</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Our mission statement" {...field} data-testid="input-about-mission" />
+                        <Textarea placeholder="Our mission..." rows={3} {...field} data-testid="input-about-mission" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -118,9 +217,9 @@ export default function AdminAboutPage() {
                   name="vision"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Vision</FormLabel>
+                      <FormLabel>Vision Statement</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Our vision for the future" {...field} data-testid="input-about-vision" />
+                        <Textarea placeholder="Our vision..." rows={3} {...field} data-testid="input-about-vision" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -132,7 +231,7 @@ export default function AdminAboutPage() {
                   name="image"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Image</FormLabel>
+                      <FormLabel>About Page Image</FormLabel>
                       <FormControl>
                         <ImageUploadField 
                           value={field.value}
@@ -145,14 +244,14 @@ export default function AdminAboutPage() {
                     </FormItem>
                   )}
                 />
+              </CardContent>
+            </Card>
 
-                <Button type="submit" disabled={updateMutation.isPending} data-testid="button-save-about">
-                  {updateMutation.isPending ? "Saving..." : "Save Changes"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+            <Button type="submit" size="lg" disabled={updateMutation.isPending} data-testid="button-save-about">
+              {updateMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </form>
+        </Form>
       </div>
     </AdminLayout>
   );

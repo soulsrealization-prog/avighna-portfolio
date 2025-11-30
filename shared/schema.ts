@@ -51,6 +51,12 @@ export const heroContent = pgTable("hero_content", {
 
 export const aboutContent = pgTable("about_content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  subtitle: text("subtitle").notNull().default("About Avighna"),
+  headline: text("headline").notNull().default("Crafting Exceptional Spaces Since 2018"),
+  paragraph1: text("paragraph1").notNull().default("Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."),
+  paragraph2: text("paragraph2").notNull().default("We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality."),
+  paragraph3: text("paragraph3").notNull().default("From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality."),
+  // Keep old fields for About page specific content
   title: text("title").notNull().default("About Avighna"),
   description: text("description").notNull().default(""),
   mission: text("mission").notNull().default(""),
