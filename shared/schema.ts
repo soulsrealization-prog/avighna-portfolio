@@ -64,6 +64,8 @@ export const services = pgTable("services", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   icon: text("icon").notNull().default("Palette"),
+  image: text("image"),
+  features: text("features"), // JSON string for list of feature items
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ImageUploadField } from "@/components/ImageUploadField";
 import AdminLayout from "./AdminLayout";
 import { insertServiceSchema, type Service } from "@shared/schema";
 import { Trash2, Plus } from "lucide-react";
@@ -24,7 +25,7 @@ export default function AdminServicesPage() {
 
   const form = useForm({
     resolver: zodResolver(insertServiceSchema),
-    defaultValues: { title: "", description: "", icon: "Palette" },
+    defaultValues: { title: "", description: "", icon: "Palette", image: "", features: "" },
   });
 
   // Pre-fill form when editing
@@ -32,7 +33,13 @@ export default function AdminServicesPage() {
     if (editingId && services.length > 0) {
       const service = services.find(s => s.id === editingId);
       if (service) {
-        form.reset({ title: service.title, description: service.description, icon: service.icon });
+        form.reset({ 
+          title: service.title, 
+          description: service.description, 
+          icon: service.icon,
+          image: service.image || "",
+          features: service.features || ""
+        });
       }
     }
   }, [editingId, services, form]);
@@ -130,7 +137,45 @@ export default function AdminServicesPage() {
                       <FormItem>
                         <FormLabel>Icon Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Palette" {...field} data-testid="input-service-icon" />
+                          <Input placeholder="e.g., Home, Hammer" {...field} data-testid="input-service-icon" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="image"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Service Image</FormLabel>
+                        <FormControl>
+                          <ImageUploadField 
+                            value={field.value}
+                            onChange={field.onChange}
+                            label="Service Image"
+                            previewHeight="h-48"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="features"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Features (one per line)</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Residential Interior Design&#10;Living Room & Bedroom Design&#10;Kitchen & Bathroom Design" 
+                            {...field} 
+                            rows={6}
+                            data-testid="input-service-features" 
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -171,7 +216,14 @@ export default function AdminServicesPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        form.reset({ title: service.title, description: service.description, icon: service.icon });
+                        form.reset({ 
+                          title: service.title, 
+                          description: service.description, 
+                          icon: service.icon,
+                          image: service.image || "",
+                          features: service.features || ""
+                        });
+                        setEditingId(service.id);
                         setIsCreating("edit");
                       }}
                       data-testid={`button-edit-service-${service.id}`}

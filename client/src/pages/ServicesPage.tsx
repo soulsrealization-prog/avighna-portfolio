@@ -66,10 +66,10 @@ export default function ServicesPage() {
     ? apiServices.map((service) => ({
         title: service.title,
         icon: iconMap[service.icon] || Home,
-        image: service.title === "Interior Design" ? livingRoom : office,
+        image: service.image || (service.title.toLowerCase().includes("interior") ? livingRoom : office),
         description: service.description,
-        category: service.title === "Interior Design" ? "interior" : "construction",
-        features: [],
+        category: service.title.toLowerCase().includes("interior") ? "interior" : "construction",
+        features: service.features ? service.features.split('\n').filter((f: string) => f.trim()) : [],
       }))
     : Object.entries(defaultServices).map(([key, service]) => ({
         ...service,
