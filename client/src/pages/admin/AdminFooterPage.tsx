@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,8 @@ const footerFormSchema = insertFooterSchema.extend({
 export default function AdminFooterPage() {
   const { toast } = useToast();
   const [newLink, setNewLink] = useState({ label: "", href: "", order: "0", isActive: true });
-  const [editingLink, setEditingLink] = useState<FooterLink | null>(null);
+  const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
+  const [editingLinkData, setEditingLinkData] = useState({ label: "", href: "", order: "0" });
 
   const { data: footer } = useQuery<FooterContent>({
     queryKey: ["/api/content/footer"],
@@ -35,13 +36,24 @@ export default function AdminFooterPage() {
 
   const form = useForm({
     resolver: zodResolver(footerFormSchema),
-    values: footer || { 
+    defaultValues: { 
       companyName: "Avighna", 
       companyTagline: "Infra & Interiors",
       companyDescription: "", 
       copyrightText: "All rights reserved." 
     },
   });
+
+  useEffect(() => {
+    if (footer) {
+      form.reset({
+        companyName: footer.companyName || "Avighna",
+        companyTagline: footer.companyTagline || "Infra & Interiors",
+        companyDescription: footer.companyDescription || "",
+        copyrightText: footer.copyrightText || "All rights reserved.",
+      });
+    }
+  }, [footer, form]);
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/content/footer", data),
@@ -72,7 +84,8 @@ export default function AdminFooterPage() {
     onSuccess: () => {
       toast({ title: "Success", description: "Footer link updated" });
       queryClient.invalidateQueries({ queryKey: ["/api/content/footer-links"] });
-      setEditingLink(null);
+      setEditingLinkId(null);
+      setEditingLinkData({ label: "", href: "", order: "0" });
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to update footer link", variant: "destructive" });
@@ -99,9 +112,19 @@ export default function AdminFooterPage() {
     createLinkMutation.mutate({ ...newLink, order });
   };
 
+  const startEditingLink = (link: FooterLink) => {
+    setEditingLinkId(link.id);
+    setEditingLinkData({ label: link.label, href: link.href, order: link.order });
+  };
+
+  const cancelEditingLink = () => {
+    setEditingLinkId(null);
+    setEditingLinkData({ label: "", href: "", order: "0" });
+  };
+
   const handleUpdateLink = () => {
-    if (!editingLink) return;
-    updateLinkMutation.mutate({ id: editingLink.id, updates: editingLink });
+    if (!editingLinkId) return;
+    updateLinkMutation.mutate({ id: editingLinkId, updates: editingLinkData });
   };
 
   const handleToggleActive = (link: FooterLink) => {
@@ -217,25 +240,25 @@ export default function AdminFooterPage() {
                   >
                     <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
                     
-                    {editingLink?.id === link.id ? (
+                    {editingLinkId === link.id ? (
                       <div className="flex-1 flex items-center gap-2">
                         <Input
-                          value={editingLink.label}
-                          onChange={(e) => setEditingLink({ ...editingLink, label: e.target.value })}
+                          value={editingLinkData.label}
+                          onChange={(e) => setEditingLinkData({ ...editingLinkData, label: e.target.value })}
                           placeholder="Label"
                           className="flex-1"
                           data-testid={`input-edit-link-label-${link.id}`}
                         />
                         <Input
-                          value={editingLink.href}
-                          onChange={(e) => setEditingLink({ ...editingLink, href: e.target.value })}
+                          value={editingLinkData.href}
+                          onChange={(e) => setEditingLinkData({ ...editingLinkData, href: e.target.value })}
                           placeholder="/page-url"
                           className="flex-1"
                           data-testid={`input-edit-link-href-${link.id}`}
                         />
                         <Input
-                          value={editingLink.order}
-                          onChange={(e) => setEditingLink({ ...editingLink, order: e.target.value })}
+                          value={editingLinkData.order}
+                          onChange={(e) => setEditingLinkData({ ...editingLinkData, order: e.target.value })}
                           placeholder="0"
                           className="w-16"
                           data-testid={`input-edit-link-order-${link.id}`}
@@ -251,7 +274,7 @@ export default function AdminFooterPage() {
                         <Button 
                           size="sm" 
                           variant="ghost" 
-                          onClick={() => setEditingLink(null)}
+                          onClick={cancelEditingLink}
                           data-testid={`button-cancel-edit-${link.id}`}
                         >
                           Cancel
@@ -277,7 +300,7 @@ export default function AdminFooterPage() {
                         <Button 
                           size="sm" 
                           variant="ghost" 
-                          onClick={() => setEditingLink(link)}
+                          onClick={() => startEditingLink(link)}
                           data-testid={`button-edit-link-${link.id}`}
                         >
                           Edit

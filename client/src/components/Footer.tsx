@@ -3,14 +3,14 @@ import { Separator } from "@/components/ui/separator";
 import { Facebook, Instagram, Linkedin, Youtube, Link as LinkIcon, type LucideIcon } from "lucide-react";
 import { SiFacebook, SiInstagram, SiLinkedin, SiYoutube, SiWhatsapp, SiX, SiPinterest } from "react-icons/si";
 import { Link } from "wouter";
-import type { FooterContent, SocialLink } from "@shared/schema";
+import type { FooterContent, SocialLink, FooterLink } from "@shared/schema";
 import type { IconType } from "react-icons";
 
-const footerLinks = [
-  { label: "Services", href: "/services", external: false },
-  { label: "About Us", href: "/about", external: false },
-  { label: "Our Projects", href: "/projects", external: false },
-  { label: "Testimonials", href: "/", external: false },
+const defaultFooterLinks = [
+  { label: "Services", href: "/services" },
+  { label: "About Us", href: "/about" },
+  { label: "Our Projects", href: "/projects" },
+  { label: "Testimonials", href: "/" },
 ];
 
 const iconMap: Record<string, LucideIcon | IconType> = {
@@ -44,11 +44,22 @@ export function Footer() {
     queryKey: ["/api/content/social-links"],
   });
 
+  const { data: footerLinksData } = useQuery<FooterLink[]>({
+    queryKey: ["/api/content/footer-links"],
+  });
+
+  const companyName = footerContent?.companyName || "Avighna";
+  const companyTagline = footerContent?.companyTagline || "Infra & Interiors";
   const companyDescription = footerContent?.companyDescription || 
     "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
   const copyrightText = footerContent?.copyrightText || "All rights reserved.";
   
   const activeSocialLinks = socialLinksData?.filter(l => l.isActive)?.sort((a, b) => parseInt(a.order) - parseInt(b.order)) || [];
+  const activeFooterLinks = footerLinksData?.filter(l => l.isActive)?.sort((a, b) => parseInt(a.order) - parseInt(b.order)) || [];
+
+  const navigationLinks = activeFooterLinks.length > 0 
+    ? activeFooterLinks.map(l => ({ label: l.label, href: l.href }))
+    : defaultFooterLinks;
 
   return (
     <footer className="bg-foreground text-background" data-testid="footer">
@@ -56,7 +67,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row items-start gap-8 md:gap-16">
           <div className="flex-shrink-0 max-w-xs">
             <Link href="/" className="font-serif text-xl font-medium tracking-tight">
-              Avighna <span className="text-background/70">Infra & Interiors</span>
+              {companyName} <span className="text-background/70">{companyTagline}</span>
             </Link>
             <p className="mt-4 text-background/70 leading-relaxed text-sm">
               {companyDescription}
@@ -65,17 +76,32 @@ export function Footer() {
 
           <nav>
             <ul className="flex flex-col gap-3 md:flex-row md:gap-6">
-              {footerLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-background/70 hover:text-background transition-colors whitespace-nowrap"
-                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {navigationLinks.map((link) => {
+                const isExternal = link.href.startsWith('http');
+                return (
+                  <li key={link.label}>
+                    {isExternal ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-background/70 hover:text-background transition-colors whitespace-nowrap"
+                        data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="text-sm text-background/70 hover:text-background transition-colors whitespace-nowrap"
+                        data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -85,7 +111,7 @@ export function Footer() {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-background/70">
-            © {new Date().getFullYear()} Avighna Infra & Interiors. {copyrightText}
+            © {new Date().getFullYear()} {companyName} {companyTagline}. {copyrightText}
           </p>
 
           <div className="flex items-center gap-4">
