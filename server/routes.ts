@@ -18,6 +18,9 @@ import {
   insertHomepageSectionsSchema,
   insertHowItWorksStepSchema,
   insertSocialLinkSchema,
+  insertRoomCategorySchema,
+  insertHomepageAboutHighlightSchema,
+  insertHomepageAboutImageSchema,
 } from "@shared/schema";
 import session from "express-session";
 import jwt from "jsonwebtoken";
@@ -769,6 +772,159 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete header link" });
+    }
+  });
+
+  // Room Categories Routes
+  app.get("/api/content/room-categories", async (req, res) => {
+    try {
+      const categories = await storage.getAllRoomCategories();
+      res.json(categories);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch room categories" });
+    }
+  });
+
+  app.post("/api/content/room-categories", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertRoomCategorySchema.parse(req.body);
+      const category = await storage.createRoomCategory(validatedData);
+      res.status(201).json(category);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create room category" });
+    }
+  });
+
+  app.put("/api/content/room-categories/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertRoomCategorySchema.partial().parse(req.body);
+      const category = await storage.updateRoomCategory(req.params.id, validatedData);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json(category);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update room category" });
+    }
+  });
+
+  app.delete("/api/content/room-categories/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteRoomCategory(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete room category" });
+    }
+  });
+
+  // Homepage About Highlights Routes
+  app.get("/api/content/homepage-about-highlights", async (req, res) => {
+    try {
+      const highlights = await storage.getAllHomepageAboutHighlights();
+      res.json(highlights);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch homepage about highlights" });
+    }
+  });
+
+  app.post("/api/content/homepage-about-highlights", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHomepageAboutHighlightSchema.parse(req.body);
+      const highlight = await storage.createHomepageAboutHighlight(validatedData);
+      res.status(201).json(highlight);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid highlight data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create highlight" });
+    }
+  });
+
+  app.put("/api/content/homepage-about-highlights/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHomepageAboutHighlightSchema.partial().parse(req.body);
+      const highlight = await storage.updateHomepageAboutHighlight(req.params.id, validatedData);
+      if (!highlight) {
+        return res.status(404).json({ message: "Highlight not found" });
+      }
+      res.json(highlight);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid highlight data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update highlight" });
+    }
+  });
+
+  app.delete("/api/content/homepage-about-highlights/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteHomepageAboutHighlight(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Highlight not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete highlight" });
+    }
+  });
+
+  // Homepage About Images Routes
+  app.get("/api/content/homepage-about-images", async (req, res) => {
+    try {
+      const images = await storage.getAllHomepageAboutImages();
+      res.json(images);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch homepage about images" });
+    }
+  });
+
+  app.post("/api/content/homepage-about-images", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHomepageAboutImageSchema.parse(req.body);
+      const image = await storage.createHomepageAboutImage(validatedData);
+      res.status(201).json(image);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid image data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create image" });
+    }
+  });
+
+  app.put("/api/content/homepage-about-images/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertHomepageAboutImageSchema.partial().parse(req.body);
+      const image = await storage.updateHomepageAboutImage(req.params.id, validatedData);
+      if (!image) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      res.json(image);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid image data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update image" });
+    }
+  });
+
+  app.delete("/api/content/homepage-about-images/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const success = await storage.deleteHomepageAboutImage(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete image" });
     }
   });
 

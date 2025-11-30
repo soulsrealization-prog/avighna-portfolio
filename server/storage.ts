@@ -33,6 +33,12 @@ import {
   type InsertFooterLink,
   type HeaderLink,
   type InsertHeaderLink,
+  type RoomCategory,
+  type InsertRoomCategory,
+  type HomepageAboutHighlight,
+  type InsertHomepageAboutHighlight,
+  type HomepageAboutImage,
+  type InsertHomepageAboutImage,
   users,
   projects,
   companyStats,
@@ -50,6 +56,9 @@ import {
   homepageSections,
   howItWorksSteps,
   socialLinks,
+  roomCategories,
+  homepageAboutHighlights,
+  homepageAboutImages,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -144,6 +153,24 @@ export interface IStorage {
   createHeaderLink(link: InsertHeaderLink): Promise<HeaderLink>;
   updateHeaderLink(id: string, link: Partial<InsertHeaderLink>): Promise<HeaderLink | undefined>;
   deleteHeaderLink(id: string): Promise<boolean>;
+
+  // Room Categories
+  getAllRoomCategories(): Promise<RoomCategory[]>;
+  createRoomCategory(category: InsertRoomCategory): Promise<RoomCategory>;
+  updateRoomCategory(id: string, category: Partial<InsertRoomCategory>): Promise<RoomCategory | undefined>;
+  deleteRoomCategory(id: string): Promise<boolean>;
+
+  // Homepage About Highlights
+  getAllHomepageAboutHighlights(): Promise<HomepageAboutHighlight[]>;
+  createHomepageAboutHighlight(highlight: InsertHomepageAboutHighlight): Promise<HomepageAboutHighlight>;
+  updateHomepageAboutHighlight(id: string, highlight: Partial<InsertHomepageAboutHighlight>): Promise<HomepageAboutHighlight | undefined>;
+  deleteHomepageAboutHighlight(id: string): Promise<boolean>;
+
+  // Homepage About Images
+  getAllHomepageAboutImages(): Promise<HomepageAboutImage[]>;
+  createHomepageAboutImage(image: InsertHomepageAboutImage): Promise<HomepageAboutImage>;
+  updateHomepageAboutImage(id: string, image: Partial<InsertHomepageAboutImage>): Promise<HomepageAboutImage | undefined>;
+  deleteHomepageAboutImage(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -566,6 +593,78 @@ export class DatabaseStorage implements IStorage {
 
   async deleteHeaderLink(id: string): Promise<boolean> {
     const result = await db.delete(headerLinks).where(eq(headerLinks.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Room Categories
+  async getAllRoomCategories(): Promise<RoomCategory[]> {
+    return db.select().from(roomCategories).orderBy(roomCategories.order);
+  }
+
+  async createRoomCategory(category: InsertRoomCategory): Promise<RoomCategory> {
+    const [newCategory] = await db.insert(roomCategories).values(category).returning();
+    return newCategory;
+  }
+
+  async updateRoomCategory(id: string, category: Partial<InsertRoomCategory>): Promise<RoomCategory | undefined> {
+    const [updated] = await db
+      .update(roomCategories)
+      .set({ ...category, updatedAt: new Date() })
+      .where(eq(roomCategories.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteRoomCategory(id: string): Promise<boolean> {
+    const result = await db.delete(roomCategories).where(eq(roomCategories.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Homepage About Highlights
+  async getAllHomepageAboutHighlights(): Promise<HomepageAboutHighlight[]> {
+    return db.select().from(homepageAboutHighlights).orderBy(homepageAboutHighlights.order);
+  }
+
+  async createHomepageAboutHighlight(highlight: InsertHomepageAboutHighlight): Promise<HomepageAboutHighlight> {
+    const [newHighlight] = await db.insert(homepageAboutHighlights).values(highlight).returning();
+    return newHighlight;
+  }
+
+  async updateHomepageAboutHighlight(id: string, highlight: Partial<InsertHomepageAboutHighlight>): Promise<HomepageAboutHighlight | undefined> {
+    const [updated] = await db
+      .update(homepageAboutHighlights)
+      .set({ ...highlight, updatedAt: new Date() })
+      .where(eq(homepageAboutHighlights.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteHomepageAboutHighlight(id: string): Promise<boolean> {
+    const result = await db.delete(homepageAboutHighlights).where(eq(homepageAboutHighlights.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Homepage About Images
+  async getAllHomepageAboutImages(): Promise<HomepageAboutImage[]> {
+    return db.select().from(homepageAboutImages).orderBy(homepageAboutImages.order);
+  }
+
+  async createHomepageAboutImage(image: InsertHomepageAboutImage): Promise<HomepageAboutImage> {
+    const [newImage] = await db.insert(homepageAboutImages).values(image).returning();
+    return newImage;
+  }
+
+  async updateHomepageAboutImage(id: string, image: Partial<InsertHomepageAboutImage>): Promise<HomepageAboutImage | undefined> {
+    const [updated] = await db
+      .update(homepageAboutImages)
+      .set({ ...image, updatedAt: new Date() })
+      .where(eq(homepageAboutImages.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteHomepageAboutImage(id: string): Promise<boolean> {
+    const result = await db.delete(homepageAboutImages).where(eq(homepageAboutImages.id, id)).returning();
     return result.length > 0;
   }
 }
