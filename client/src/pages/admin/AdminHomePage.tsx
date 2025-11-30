@@ -43,6 +43,7 @@ export default function AdminHomePage() {
     values: sections ? {
       browseRoomTitle: sections.browseRoomTitle || "Browse By Room",
       browseRoomDesc: sections.browseRoomDesc || "Explore design ideas for every space in your home",
+      browseRoomSubtitle: sections.browseRoomSubtitle || "Get Inspired",
       featuredProjectsTitle: sections.featuredProjectsTitle || "Featured Projects",
       featuredProjectsDesc: sections.featuredProjectsDesc || "Explore our collection of stunning interior and construction transformations",
       howItWorksTitle: sections.howItWorksTitle || "How It Works",
@@ -52,9 +53,13 @@ export default function AdminHomePage() {
       servicesDesc: sections.servicesDesc || "Comprehensive interior design and construction services",
       aboutTitle: sections.aboutTitle || "Crafting Exceptional Spaces Since 2018",
       aboutSubtitle: sections.aboutSubtitle || "About Us",
+      aboutParagraph1: sections.aboutParagraph1 || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles.",
+      aboutParagraph2: sections.aboutParagraph2 || "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality.",
+      aboutParagraph3: sections.aboutParagraph3 || "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality.",
     } : {
       browseRoomTitle: "Browse By Room",
       browseRoomDesc: "Explore design ideas for every space in your home",
+      browseRoomSubtitle: "Get Inspired",
       featuredProjectsTitle: "Featured Projects",
       featuredProjectsDesc: "Explore our collection of stunning interior and construction transformations",
       howItWorksTitle: "How It Works",
@@ -64,6 +69,9 @@ export default function AdminHomePage() {
       servicesDesc: "Comprehensive interior design and construction services",
       aboutTitle: "Crafting Exceptional Spaces Since 2018",
       aboutSubtitle: "About Us",
+      aboutParagraph1: "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles.",
+      aboutParagraph2: "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality.",
+      aboutParagraph3: "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality.",
     },
   });
 
@@ -669,10 +677,62 @@ export default function AdminHomePage() {
                         </FormItem>
                       )}
                     />
+                    <FormField
+                      control={sectionsForm.control}
+                      name="aboutParagraph1"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Paragraph 1</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="First paragraph about your company..." {...field} data-testid="input-about-paragraph1" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={sectionsForm.control}
+                      name="aboutParagraph2"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Paragraph 2</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Second paragraph about your company..." {...field} data-testid="input-about-paragraph2" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={sectionsForm.control}
+                      name="aboutParagraph3"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Paragraph 3</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Third paragraph about your company..." {...field} data-testid="input-about-paragraph3" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
 
                   <div className="p-4 border rounded-md space-y-4">
                     <h3 className="font-medium">Browse by Room Section</h3>
+                    <FormField
+                      control={sectionsForm.control}
+                      name="browseRoomSubtitle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Subtitle (Small Text)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Get Inspired" {...field} data-testid="input-browse-room-subtitle" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField
                       control={sectionsForm.control}
                       name="browseRoomTitle"

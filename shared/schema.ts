@@ -155,6 +155,7 @@ export const homepageSections = pgTable("homepage_sections", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   browseRoomTitle: text("browse_room_title").notNull().default("Browse By Room"),
   browseRoomDesc: text("browse_room_desc").notNull().default("Explore design ideas for every space in your home"),
+  browseRoomSubtitle: text("browse_room_subtitle").notNull().default("Get Inspired"),
   featuredProjectsTitle: text("featured_projects_title").notNull().default("Featured Projects"),
   featuredProjectsDesc: text("featured_projects_desc").notNull().default("Explore our collection of stunning interior and construction transformations"),
   howItWorksTitle: text("how_it_works_title").notNull().default("How It Works"),
@@ -164,6 +165,9 @@ export const homepageSections = pgTable("homepage_sections", {
   servicesDesc: text("services_desc").notNull().default("Comprehensive interior design and construction services tailored to your unique needs"),
   aboutTitle: text("about_title").notNull().default("Crafting Exceptional Spaces Since 2018"),
   aboutSubtitle: text("about_subtitle").notNull().default("About Us"),
+  aboutParagraph1: text("about_paragraph_1").notNull().default("Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."),
+  aboutParagraph2: text("about_paragraph_2").notNull().default("We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality."),
+  aboutParagraph3: text("about_paragraph_3").notNull().default("From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality."),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

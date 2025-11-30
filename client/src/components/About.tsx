@@ -131,22 +131,13 @@ export function About({ onContactClick }: AboutProps) {
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
               <p>
-                Avighna Infra & Interiors has been at the forefront of transforming
-                living and working spaces for over 15 years. Our passion lies in
-                creating environments that are not just visually stunning but also
-                highly functional and tailored to our clients' unique lifestyles.
+                {sections?.aboutParagraph1 || "Avighna Infra & Interiors has been at the forefront of transforming living and working spaces for over 15 years. Our passion lies in creating environments that are not just visually stunning but also highly functional and tailored to our clients' unique lifestyles."}
               </p>
               <p>
-                We believe every space tells a story. Our team of skilled designers,
-                architects, and craftsmen work collaboratively to bring your vision
-                to life, ensuring every detail reflects your personality and meets
-                the highest standards of quality.
+                {sections?.aboutParagraph2 || "We believe every space tells a story. Our team of skilled designers, architects, and craftsmen work collaboratively to bring your vision to life, ensuring every detail reflects your personality and meets the highest standards of quality."}
               </p>
               <p>
-                From initial concept to final execution, we maintain transparent
-                communication and unwavering commitment to timelines. Our in-house
-                manufacturing capabilities allow us to deliver bespoke solutions
-                with uncompromising quality.
+                {sections?.aboutParagraph3 || "From initial concept to final execution, we maintain transparent communication and unwavering commitment to timelines. Our in-house manufacturing capabilities allow us to deliver bespoke solutions with uncompromising quality."}
               </p>
             </div>
 

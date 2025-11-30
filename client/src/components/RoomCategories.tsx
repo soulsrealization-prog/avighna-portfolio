@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import type { RoomCategory } from "@shared/schema";
+import type { RoomCategory, HomepageSections } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
@@ -22,21 +22,33 @@ const defaultImages: Record<string, string> = {
   foyer: foyer,
 };
 
+interface RoomData {
+  id: string;
+  name: string;
+  image: string;
+  slug: string;
+}
+
 interface RoomCategoriesProps {
-  onRoomClick?: (room: { id: string; name: string; image: string }) => void;
+  onRoomClick?: (room: RoomData) => void;
 }
 
 export function RoomCategories({ onRoomClick }: RoomCategoriesProps) {
   const [hoveredRoom, setHoveredRoom] = useState<string | null>(null);
   const [, setLocation] = useLocation();
 
-  const { data: categories = [], isLoading } = useQuery<RoomCategory[]>({
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery<RoomCategory[]>({
     queryKey: ["/api/content/room-categories"],
   });
 
+  const { data: sections, isLoading: sectionsLoading } = useQuery<HomepageSections>({
+    queryKey: ["/api/content/homepage-sections"],
+  });
+
+  const isLoading = categoriesLoading || sectionsLoading;
   const activeCategories = categories.filter(c => c.isActive);
 
-  const handleRoomClick = (room: { id: string; name: string; image: string }) => {
+  const handleRoomClick = (room: RoomData) => {
     if (onRoomClick) {
       onRoomClick(room);
     } else {
@@ -79,13 +91,13 @@ export function RoomCategories({ onRoomClick }: RoomCategoriesProps) {
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-12">
           <p className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
-            Get Inspired
+            {sections?.browseRoomSubtitle || "Get Inspired"}
           </p>
           <h2 className="font-serif text-4xl font-light tracking-tight mb-4" data-testid="text-rooms-title">
-            Browse By Room
+            {sections?.browseRoomTitle || "Browse By Room"}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Explore design ideas for every space in your home
+            {sections?.browseRoomDesc || "Explore design ideas for every space in your home"}
           </p>
         </div>
 
