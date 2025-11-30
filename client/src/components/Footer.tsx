@@ -52,7 +52,7 @@ export function Footer() {
   const companyTagline = footerContent?.companyTagline || "";
   const companyDescription = footerContent?.companyDescription || 
     "Transforming spaces with function and elegance since 2018. We create exceptional interiors that reflect your unique style.";
-  const copyrightText = footerContent?.copyrightText || "All rights reserved.";
+  const copyrightText = footerContent?.copyrightText || `© ${new Date().getFullYear()} Avighna Infra & Interiors. All rights reserved.`;
   
   const activeSocialLinks = socialLinksData?.filter(l => l.isActive)?.sort((a, b) => parseInt(a.order) - parseInt(b.order)) || [];
   const activeFooterLinks = footerLinksData?.filter(l => l.isActive)?.sort((a, b) => parseInt(a.order) - parseInt(b.order)) || [];
@@ -111,7 +111,7 @@ export function Footer() {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-background/70">
-            © {new Date().getFullYear()} {companyName} {companyTagline}. {copyrightText}
+            {copyrightText}
           </p>
 
           <div className="flex items-center gap-4">

@@ -62,7 +62,7 @@ export default function AdminFooterPage() {
       companyName: "Avighna Infra & Interiors", 
       companyTagline: "",
       companyDescription: defaultDescription, 
-      copyrightText: "All rights reserved." 
+      copyrightText: `© ${new Date().getFullYear()} Avighna Infra & Interiors. All rights reserved.`
     },
   });
 
@@ -72,7 +72,7 @@ export default function AdminFooterPage() {
         companyName: footer.companyName || "Avighna Infra & Interiors",
         companyTagline: footer.companyTagline || "",
         companyDescription: footer.companyDescription || defaultDescription,
-        copyrightText: footer.copyrightText || "All rights reserved.",
+        copyrightText: footer.copyrightText || `© ${new Date().getFullYear()} Avighna Infra & Interiors. All rights reserved.`,
       });
     }
   }, [footer, form]);
@@ -293,8 +293,9 @@ export default function AdminFooterPage() {
                     <FormItem>
                       <FormLabel>Copyright Text</FormLabel>
                       <FormControl>
-                        <Input placeholder="© 2025 Avighna Infra & Interiors. All rights reserved." {...field} data-testid="input-footer-copyright" />
+                        <Input placeholder="© 2025 Company Name. All rights reserved." {...field} data-testid="input-footer-copyright" />
                       </FormControl>
+                      <p className="text-xs text-muted-foreground mt-1">Enter the full copyright line as you want it to appear</p>
                       <FormMessage />
                     </FormItem>
                   )}
