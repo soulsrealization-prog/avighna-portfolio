@@ -229,7 +229,7 @@ export default function AdminTestimonialsPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        form.reset({ name: testimonial.name, role: testimonial.role, company: testimonial.company, content: testimonial.content, rating: testimonial.rating, image: testimonial.image });
+                        form.reset({ name: testimonial.name, role: testimonial.role, company: testimonial.company || "", content: testimonial.content, rating: testimonial.rating, image: testimonial.image || "" });
                         setEditingId(testimonial.id);
                         setIsCreating("edit");
                       }}

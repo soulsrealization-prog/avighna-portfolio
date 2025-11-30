@@ -31,10 +31,6 @@ export function ImageUploadField({
 
   const handleDelete = useCallback(() => {
     onChange(null);
-    // Trigger file input to open upload dialog
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
   }, [onChange]);
 
   return (
@@ -54,7 +50,7 @@ export function ImageUploadField({
           <div className="text-center text-muted-foreground text-sm">
             <Upload className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p>No image uploaded</p>
-            <p className="text-xs">Click "Upload Image" to add one</p>
+            <p className="text-xs">Click "Upload" to add one</p>
           </div>
         )}
       </div>
@@ -69,7 +65,7 @@ export function ImageUploadField({
         >
           <label className="cursor-pointer">
             <Upload className="h-4 w-4 mr-2" />
-            Upload Image
+            Upload
             <input
               ref={fileInputRef}
               type="file"
@@ -89,7 +85,7 @@ export function ImageUploadField({
             data-testid="button-delete-image"
           >
             <X className="h-4 w-4 mr-2" />
-            Delete & Upload New
+            Delete
           </Button>
         )}
       </div>
