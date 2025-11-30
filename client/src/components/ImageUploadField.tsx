@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Upload, X } from "lucide-react";
+import { Upload, X, Download } from "lucide-react";
 
 interface ImageUploadFieldProps {
   value: string | null | undefined;
@@ -33,6 +33,17 @@ export function ImageUploadField({
     onChange(null);
   }, [onChange]);
 
+  const handleDownload = useCallback(() => {
+    if (!value) return;
+    
+    const link = document.createElement('a');
+    link.href = value;
+    link.download = `${label.toLowerCase().replace(/\s+/g, '-')}-image.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }, [value, label]);
+
   return (
     <div className="space-y-3">
       <div className={`rounded-md overflow-hidden border ${previewHeight} bg-muted flex items-center justify-center`}>
@@ -55,7 +66,7 @@ export function ImageUploadField({
         )}
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant="outline"
@@ -77,16 +88,28 @@ export function ImageUploadField({
           </label>
         </Button>
         {value && (
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            onClick={handleDelete}
-            data-testid="button-delete-image"
-          >
-            <X className="h-4 w-4 mr-2" />
-            Delete
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleDownload}
+              data-testid="button-download-image"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Download
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={handleDelete}
+              data-testid="button-delete-image"
+            >
+              <X className="h-4 w-4 mr-2" />
+              Delete
+            </Button>
+          </>
         )}
       </div>
     </div>

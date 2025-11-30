@@ -14,7 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Save, X, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Save, X, Image as ImageIcon, Download, Trash2, CheckSquare, Square } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import AdminLayout from "./AdminLayout";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -52,6 +53,7 @@ export default function AdminProjectForm() {
   const [selectedRoom, setSelectedRoom] = useState("living");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedImages, setSelectedImages] = useState<number[]>([]);
   const MAX_IMAGES_PER_ROOM = 10;
 
   const { data: existingProject, isLoading } = useQuery<Project>({
@@ -298,6 +300,63 @@ export default function AdminProjectForm() {
         images: formData.images.filter((_, i) => i !== index),
       });
     }
+    setSelectedImages([]);
+  };
+
+  const toggleImageSelection = (index: number) => {
+    setSelectedImages(prev => 
+      prev.includes(index) 
+        ? prev.filter(i => i !== index)
+        : [...prev, index]
+    );
+  };
+
+  const selectAllImages = () => {
+    const allIndices = currentRoomImages.map((_, i) => i);
+    setSelectedImages(allIndices);
+  };
+
+  const deselectAllImages = () => {
+    setSelectedImages([]);
+  };
+
+  const deleteSelectedImages = (room?: string) => {
+    if (selectedImages.length === 0) return;
+    
+    if (room) {
+      const images = formData.roomSections[room as keyof RoomSections] || [];
+      setFormData({
+        ...formData,
+        roomSections: {
+          ...formData.roomSections,
+          [room]: images.filter((_, i) => !selectedImages.includes(i)),
+        },
+      });
+    } else {
+      setFormData({
+        ...formData,
+        images: formData.images.filter((_, i) => !selectedImages.includes(i)),
+      });
+    }
+    setSelectedImages([]);
+    toast({ title: "Images deleted", description: `${selectedImages.length} image(s) removed` });
+  };
+
+  const downloadImage = async (url: string, index: number) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `project-image-${index + 1}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      toast({ title: "Download failed", description: "Could not download image", variant: "destructive" });
+    }
   };
 
   const isPending = createMutation.isPending || updateMutation.isPending;
@@ -496,16 +555,60 @@ export default function AdminProjectForm() {
 
                 {currentRoomImages.length > 0 && (
                   <div>
-                    <h4 className="font-medium mb-2">
-                      {isInterior 
-                        ? `${roomTypes.find(r => r.id === selectedRoom)?.label} Images`
-                        : "Project Images"}
-                    </h4>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-medium">
+                        {isInterior 
+                          ? `${roomTypes.find(r => r.id === selectedRoom)?.label} Images`
+                          : "Project Images"}
+                        <span className="text-muted-foreground font-normal ml-2">
+                          ({currentRoomImages.length} images)
+                        </span>
+                      </h4>
+                      <div className="flex gap-2">
+                        {selectedImages.length === 0 ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={selectAllImages}
+                            data-testid="button-select-all"
+                          >
+                            <CheckSquare className="h-4 w-4 mr-1" />
+                            Select All
+                          </Button>
+                        ) : (
+                          <>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={deselectAllImages}
+                              data-testid="button-deselect-all"
+                            >
+                              <Square className="h-4 w-4 mr-1" />
+                              Deselect
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => deleteSelectedImages(isInterior ? selectedRoom : undefined)}
+                              data-testid="button-delete-selected"
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Delete ({selectedImages.length})
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                       {currentRoomImages.map((url, index) => (
                         <div
                           key={index}
-                          className="relative aspect-video rounded-md overflow-hidden bg-muted"
+                          className={`relative aspect-video rounded-md overflow-hidden bg-muted border-2 transition-colors ${
+                            selectedImages.includes(index) ? 'border-primary' : 'border-transparent'
+                          }`}
                         >
                           <img
                             src={url}
@@ -516,14 +619,34 @@ export default function AdminProjectForm() {
                               (e.target as HTMLImageElement).alt = "Failed to load";
                             }}
                           />
-                          <button
-                            type="button"
-                            onClick={() => removeImage(index, isInterior ? selectedRoom : undefined)}
-                            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90"
-                            data-testid={`button-remove-image-${index}`}
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
+                          <div className="absolute top-2 left-2">
+                            <Checkbox
+                              checked={selectedImages.includes(index)}
+                              onCheckedChange={() => toggleImageSelection(index)}
+                              className="bg-white/90 border-gray-400"
+                              data-testid={`checkbox-image-${index}`}
+                            />
+                          </div>
+                          <div className="absolute top-2 right-2 flex gap-1">
+                            <button
+                              type="button"
+                              onClick={() => downloadImage(url, index)}
+                              className="w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90"
+                              data-testid={`button-download-image-${index}`}
+                              title="Download image"
+                            >
+                              <Download className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeImage(index, isInterior ? selectedRoom : undefined)}
+                              className="w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-red-600"
+                              data-testid={`button-remove-image-${index}`}
+                              title="Delete image"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
