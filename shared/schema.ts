@@ -98,8 +98,19 @@ export const contactInfo = pgTable("contact_info", {
 
 export const footerContent = pgTable("footer_content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyName: text("company_name").notNull().default("Avighna"),
+  companyTagline: text("company_tagline").notNull().default("Infra & Interiors"),
   companyDescription: text("company_description").notNull().default(""),
   copyrightText: text("copyright_text").notNull().default("All rights reserved."),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const footerLinks = pgTable("footer_links", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  label: text("label").notNull(),
+  href: text("href").notNull(),
+  order: text("order").notNull().default("0"),
+  isActive: boolean("is_active").notNull().default(true),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
@@ -238,6 +249,11 @@ export const insertSocialLinkSchema = createInsertSchema(socialLinks).omit({
   updatedAt: true,
 });
 
+export const insertFooterLinkSchema = createInsertSchema(footerLinks).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
@@ -267,6 +283,8 @@ export type InsertHowItWorksStep = z.infer<typeof insertHowItWorksStepSchema>;
 export type HowItWorksStep = typeof howItWorksSteps.$inferSelect;
 export type InsertSocialLink = z.infer<typeof insertSocialLinkSchema>;
 export type SocialLink = typeof socialLinks.$inferSelect;
+export type InsertFooterLink = z.infer<typeof insertFooterLinkSchema>;
+export type FooterLink = typeof footerLinks.$inferSelect;
 
 // Room sections type for interior projects
 export type RoomSections = {
