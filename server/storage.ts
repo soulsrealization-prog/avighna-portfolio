@@ -361,7 +361,7 @@ export class DatabaseStorage implements IStorage {
     if (info.length === 0) {
       const [newInfo] = await db.insert(contactInfo).values({
         email: "hello@avighnainfrainteriors.com",
-        phone: "+91 9985558118 / +91 9160141160",
+        phone: "+91 9985558118",
         whatsapp: "+91 9985558118",
         address: "Vasusri Residency, Padmasri Hills Rd, Hyder Shah Kote, Bandlaguda Jagir",
         city: "Hyderabad",
