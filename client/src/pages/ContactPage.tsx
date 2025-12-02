@@ -57,7 +57,7 @@ export default function ContactPage() {
   
   const contactInfo = apiContactInfo
     ? [
-        { icon: Phone, title: "Phone", details: apiContactInfo.phone?.split('/').map((p: string) => p.trim()) || [] },
+        { icon: Phone, title: "Phone", details: ["+91 9985558118", "+91 9160141160"] },
         { icon: MessageCircle, title: "WhatsApp", details: [apiContactInfo.whatsapp || "+91 9985558118"], link: whatsappLink },
         { icon: Mail, title: "Email", details: [apiContactInfo.email || ""] },
         { icon: MapPin, title: "Address", details: [`${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India`] },
