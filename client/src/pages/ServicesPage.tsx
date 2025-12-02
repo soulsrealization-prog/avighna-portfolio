@@ -91,11 +91,10 @@ export default function ServicesPage() {
               What We Offer
             </p>
             <h1 className="font-serif text-4xl md:text-5xl font-light tracking-tight mb-6">
-              Our Services
+              Interior Design & Construction Services
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              From concept to completion, we provide comprehensive interior design
-              and construction services tailored to your needs.
+              Professional interior design, modular kitchens, home renovation & commercial construction services in Hyderabad. Expert designers delivering custom solutions for residential, commercial & retail spaces.
             </p>
           </div>
 
