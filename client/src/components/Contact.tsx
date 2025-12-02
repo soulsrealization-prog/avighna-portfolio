@@ -235,13 +235,13 @@ export function Contact() {
                         href={info.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium hover:text-primary transition-colors"
+                        className="font-medium text-foreground hover:text-primary transition-colors"
                         data-testid={`link-${info.label.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         {info.value}
                       </a>
                     ) : (
-                      <div className="font-medium">{info.value}</div>
+                      <div className="font-medium text-foreground">{info.value}</div>
                     )}
                   </div>
                 </div>

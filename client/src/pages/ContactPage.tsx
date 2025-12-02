@@ -134,12 +134,12 @@ export default function ContactPage() {
                             href={item.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-muted-foreground hover:text-primary transition-colors block"
+                            className="text-sm text-foreground hover:text-primary transition-colors block"
                           >
                             {detail}
                           </a>
                         ) : (
-                          <p key={index} className="text-sm text-muted-foreground">
+                          <p key={index} className="text-sm text-foreground">
                             {detail}
                           </p>
                         )
