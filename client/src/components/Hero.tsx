@@ -62,7 +62,7 @@ export function Hero() {
       <div className="relative z-10 max-w-7xl mx-auto px-6 pt-20">
         <div className="max-w-2xl">
           <p className="text-sm uppercase tracking-widest text-white/80 mb-4" data-testid="text-tagline">
-            Avighna Infra & Interiors - Bandlaguda, Hyderabad
+            Avighna Infra & Interiors
           </p>
           <h1
             className="font-serif text-5xl md:text-7xl font-light tracking-tight text-white mb-6"

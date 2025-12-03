@@ -91,10 +91,10 @@ export default function ServicesPage() {
               What We Offer
             </p>
             <h1 className="font-serif text-4xl md:text-5xl font-light tracking-tight mb-6">
-              Interior Design & Construction Services in Bandlaguda, Hyderabad
+              Interior Design & Construction Services
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              Expert interior design and construction services in Bandlaguda, Hyderabad. We specialize in home renovation, commercial construction, modular kitchens, residential interiors, and building projects. Serving Bandlaguda, Hyderabad, and surrounding areas.
+              Expert interior design and construction services. We specialize in home renovation, commercial construction, modular kitchens, residential interiors, and building projects. Serving Hyderabad and surrounding areas.
             </p>
           </div>
 
