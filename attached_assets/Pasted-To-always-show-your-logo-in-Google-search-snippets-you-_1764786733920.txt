@@ -1,0 +1,71 @@
+To always show your logo in Google search snippets, you need to set things up correctly — but there is an important truth:
+⚠️ Google does NOT guarantee logo display in search snippets.
+You can strongly influence it, but Google ultimately decides when to show it.
+However, with the right setup, you can make Google use your logo consistently across:
+Search snippet (left side)
+Knowledge panel (right side)
+Mobile branded search tile
+Local business listing
+Rich result cards
+Below is the exact formula Google recommends.
+✅ STEP 1 — Add “Organization Logo Schema” (Required for showing logo in snippets)
+Add this to your website header (preferably via RankMath or Yoast):
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Avighna Infra & Interior",
+  "url": "https://avighnainfrainteriors.com",
+  "logo": "https://avighnainfrainteriors.com/wp-content/uploads/logo-white-bg.png"
+}
+</script>
+✔ Must be JSON-LD
+✔ Must be in the homepage
+✔ Logo must be square, white background, high contrast
+✔ URL must be publicly accessible
+Your logo file (the white background version you asked for) is perfect for this.
+✅ STEP 2 — Upload the EXACT same logo to Google Business Profile
+Why?
+Google prefers consistency across:
+Google Business Profile logo
+Website schema logo
+Website favicon
+Steps:
+Open: https://business.google.com
+Go to Photos → Logo
+Upload the white background logo (square 1024×1024)
+✅ STEP 3 — Set the same logo as your Website Favicon
+Go to:
+WordPress → Appearance → Customize → Site Identity → Site Icon
+Upload the same white background square logo, but at 512×512 px.
+Google uses favicon in mobile and desktop snippets.
+✅ STEP 4 — Make sure your homepage shows the logo at the top
+Google checks the HTML for:
+<img> tag of logo
+alt="Avighna Infra & Interior"
+Place your logo visibly on the homepage header.
+⭐ PRO TIP: Use ONE consistent file name everywhere
+Example:
+logo-avighna.png
+Upload the same file in:
+Schema
+WordPress favicon
+WordPress header
+Google Business Profile
+Google absolutely LOVES consistency.
+⏱ HOW LONG UNTIL IT SHOWS IN SEARCH SNIPPETS?
+Google will update in:
+2 days – 2 weeks
+It may happen faster if:
+✔ Sitemap is updated
+✔ You request indexing manually
+🟦 OPTIONAL: Request Re-indexing
+Go to:
+Google Search Console → URL Inspection → Enter homepage → Request Indexing
+This speeds up the change.
+🧩 Summary: Will it ALWAYS show?
+Google does not guarantee logo display, but if you follow these steps:
+🔥 Your logo will show MOST of the time
+Especially for branded searches like:
+“Avighna Infra & Interiors”
+“Avighna Interiors Hyderabad”
