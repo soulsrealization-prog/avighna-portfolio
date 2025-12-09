@@ -5,30 +5,7 @@ import { ArrowRight, Home, Hammer, Palette } from "lucide-react";
 import { useLocation } from "wouter";
 import * as Icons from "lucide-react";
 import type { Service } from "@shared/schema";
-
-import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
-import office from "@assets/generated_images/modern_commercial_office_interior.png";
-
-const defaultServices = [
-  {
-    icon: "Home",
-    title: "Interior Design",
-    description:
-      "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
-    category: "interior",
-    features: ["Space Planning", "Color Consultation", "Material Selection", "Custom Furniture"],
-    image: livingRoom,
-  },
-  {
-    icon: "Hammer",
-    title: "Construction",
-    description:
-      "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
-    category: "construction",
-    features: ["Residential & Commercial", "Renovation & Remodeling", "Project Management", "Quality Assurance"],
-    image: office,
-  },
-];
+import { defaultServices } from "@/lib/defaultServices";
 
 export function Services() {
   const [, setLocation] = useLocation();
@@ -45,17 +22,22 @@ export function Services() {
   };
 
   const services = apiServices.length > 0 
-    ? apiServices.map((service) => ({
-        title: service.title,
-        description: service.description,
-        icon: iconMap[service.icon] || Palette,
-        category: service.title === "Interior Design" ? "interior" : "construction",
-        features: [],
-        image: service.title === "Interior Design" ? livingRoom : office,
-      }))
-    : defaultServices.map((s) => ({
+    ? apiServices.map((service) => {
+        const category = service.title === "Interior Design" ? "interior" : "construction";
+        const defaultData = defaultServices[category as keyof typeof defaultServices];
+        return {
+          title: service.title,
+          description: service.description,
+          icon: iconMap[service.icon] || Palette,
+          category,
+          features: [],
+          image: defaultData.image,
+        };
+      })
+    : Object.values(defaultServices).map((s) => ({
         ...s,
         icon: iconMap[s.icon] || Palette,
+        features: s.shortFeatures,
       }));
 
   return (

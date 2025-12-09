@@ -9,44 +9,7 @@ import { ArrowRight, Home, Hammer, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import * as Icons from "lucide-react";
 import type { Service } from "@shared/schema";
-
-import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
-import office from "@assets/generated_images/modern_commercial_office_interior.png";
-
-const defaultServices = {
-  interior: {
-    title: "Interior Design",
-    icon: Home,
-    image: livingRoom,
-    description: "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
-    features: [
-      "Residential Interior Design",
-      "Living Room & Bedroom Design",
-      "Kitchen & Bathroom Design",
-      "Custom Furniture Design",
-      "Color Consultation",
-      "Space Planning & Layout",
-      "Material & Finish Selection",
-      "Lighting Design",
-    ],
-  },
-  construction: {
-    title: "Construction",
-    icon: Hammer,
-    image: office,
-    description: "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
-    features: [
-      "Commercial Construction",
-      "Residential Construction",
-      "Renovation & Remodeling",
-      "Structural Modifications",
-      "Project Management",
-      "Turnkey Solutions",
-      "Civil Works",
-      "Quality Assurance",
-    ],
-  },
-};
+import { defaultServices } from "@/lib/defaultServices";
 
 export default function ServicesPage() {
   const [, setLocation] = useLocation();
@@ -63,17 +26,25 @@ export default function ServicesPage() {
 
   // Use API services if available, fallback to defaults
   const displayServices = apiServices.length > 0 
-    ? apiServices.map((service) => ({
+    ? apiServices.map((service) => {
+        const category = service.title.toLowerCase().includes("interior") ? "interior" : "construction";
+        const defaultData = defaultServices[category as keyof typeof defaultServices];
+        return {
+          title: service.title,
+          icon: iconMap[service.icon] || Home,
+          image: service.image || defaultData.image,
+          description: service.description,
+          category,
+          features: service.features ? service.features.split('\n').filter((f: string) => f.trim()) : defaultData.fullFeatures,
+        };
+      })
+    : Object.entries(defaultServices).map(([key, service]) => ({
         title: service.title,
         icon: iconMap[service.icon] || Home,
-        image: service.image || (service.title.toLowerCase().includes("interior") ? livingRoom : office),
+        image: service.image,
         description: service.description,
-        category: service.title.toLowerCase().includes("interior") ? "interior" : "construction",
-        features: service.features ? service.features.split('\n').filter((f: string) => f.trim()) : [],
-      }))
-    : Object.entries(defaultServices).map(([key, service]) => ({
-        ...service,
         category: key,
+        features: service.fullFeatures,
       }));
 
   useEffect(() => {
