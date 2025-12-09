@@ -200,6 +200,7 @@ export function Contact() {
                 </div>
 
                 <Button
+                  variant="outline"
                   type="submit"
                   size="lg"
                   className="w-full"

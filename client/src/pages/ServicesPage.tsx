@@ -98,6 +98,7 @@ export default function ServicesPage() {
                     ))}
                   </div>
                   <Button
+                    variant="outline"
                     onClick={() => setLocation(`/projects?category=${service.category}`)}
                     data-testid={`button-view-${service.category}-projects`}
                   >
