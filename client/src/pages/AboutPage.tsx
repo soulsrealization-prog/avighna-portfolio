@@ -78,7 +78,7 @@ export default function AboutPage() {
                 ))}
               </div>
               <div className="mt-8">
-                <Button variant="default" onClick={() => setLocation("/contact")} data-testid="button-about-contact">
+                <Button variant="outline" onClick={() => setLocation("/contact")} data-testid="button-about-contact">
                   Work With Us
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
