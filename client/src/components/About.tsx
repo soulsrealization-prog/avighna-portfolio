@@ -101,7 +101,7 @@ export function About({ onContactClick }: AboutProps) {
             )}
 
             <div className="flex gap-4">
-              <Button size="lg" onClick={handleLearnMore} data-testid="button-about-learn-more">
+              <Button size="lg" variant="outline" onClick={handleLearnMore} data-testid="button-about-learn-more">
                 Learn More
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
