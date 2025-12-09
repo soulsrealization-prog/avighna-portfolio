@@ -1,9 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Award, LucideIcon } from "lucide-react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import type { AboutContent } from "@shared/schema";
-import { Skeleton } from "@/components/ui/skeleton";
 import { defaultAbout } from "@/lib/defaultAbout";
 
 const iconMap: Record<string, LucideIcon> = {
@@ -20,10 +17,6 @@ interface AboutProps {
 export function About({ onContactClick }: AboutProps) {
   const [, setLocation] = useLocation();
 
-  const { data: about, isLoading: aboutLoading } = useQuery<AboutContent>({
-    queryKey: ["/api/content/about"],
-  });
-
   const handleContactClick = () => {
     setLocation("/contact");
     onContactClick?.();
@@ -33,41 +26,8 @@ export function About({ onContactClick }: AboutProps) {
     setLocation("/about");
   };
 
-  const isLoading = aboutLoading;
   const displayHighlights = defaultAbout.highlights;
   const displayImages = defaultAbout.images;
-
-  if (isLoading) {
-    return (
-      <section id="about" className="py-24 md:py-32" data-testid="section-about">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-4">
-                <Skeleton className="aspect-[3/4] rounded-md" />
-                <Skeleton className="aspect-square rounded-md" />
-              </div>
-              <div className="space-y-4 pt-8">
-                <Skeleton className="aspect-square rounded-md" />
-                <Skeleton className="aspect-[3/4] rounded-md" />
-              </div>
-            </div>
-            <div>
-              <Skeleton className="h-4 w-24 mb-4" />
-              <Skeleton className="h-10 w-64 mb-6" />
-              <Skeleton className="h-32 w-full mb-8" />
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                {[...Array(4)].map((_, i) => (
-                  <Skeleton key={i} className="h-10 w-full" />
-                ))}
-              </div>
-              <Skeleton className="h-12 w-40" />
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id="about" className="py-24 md:py-32" data-testid="section-about">
@@ -110,24 +70,18 @@ export function About({ onContactClick }: AboutProps) {
 
           <div>
             <p className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
-              {about?.subtitle || defaultAbout.story.subtitle}
+              {defaultAbout.story.subtitle}
             </p>
             <h2
               className="font-serif text-4xl font-light tracking-tight mb-6"
               data-testid="text-about-title"
             >
-              {about?.headline || defaultAbout.story.headline}
+              {defaultAbout.story.headline}
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
-              <p>
-                {about?.paragraph1 || defaultAbout.story.paragraphs[0]}
-              </p>
-              <p>
-                {about?.paragraph2 || defaultAbout.story.paragraphs[1]}
-              </p>
-              <p>
-                {about?.paragraph3 || defaultAbout.story.paragraphs[2]}
-              </p>
+              {defaultAbout.story.paragraphs.map((paragraph: string, idx: number) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
             </div>
 
             {displayHighlights.length > 0 && (

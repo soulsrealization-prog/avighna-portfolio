@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -18,10 +17,6 @@ const iconMap = {
 
 export default function AboutPage() {
   const [, setLocation] = useLocation();
-  
-  const { data: about } = useQuery<any>({
-    queryKey: ["/api/content/about"],
-  });
 
   const displayedValues = useMemo(() => {
     return defaultAbout.values;
@@ -46,12 +41,10 @@ export default function AboutPage() {
               About Us
             </p>
             <h1 className="font-serif text-4xl md:text-5xl font-light tracking-tight mb-6">
-              Crafting Exceptional Spaces Since 2018
+              {defaultAbout.story.headline}
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              At Avighna Infra & Interiors, we believe that every space tells a story.
-              Our mission is to help you create yours - one that reflects your unique
-              personality, lifestyle, and aspirations.
+              {defaultAbout.story.paragraphs[0]}
             </p>
           </div>
 
