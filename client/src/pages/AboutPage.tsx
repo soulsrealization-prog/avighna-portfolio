@@ -139,17 +139,17 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <Card className="bg-primary text-primary-foreground">
+          <Card className="bg-muted/30 border border-muted">
             <CardContent className="p-8 md:p-12 text-center">
               <h2 className="font-serif text-3xl font-light mb-4">
                 Ready to Transform Your Space?
               </h2>
-              <p className="text-primary-foreground/80 max-w-xl mx-auto mb-6">
+              <p className="text-muted-foreground max-w-xl mx-auto mb-6">
                 Let's discuss your project and bring your vision to life. Our team
                 is ready to help you create the space of your dreams.
               </p>
               <Button
-                variant="secondary"
+                variant="outline"
                 size="lg"
                 onClick={() => setLocation("/contact")}
                 data-testid="button-cta-contact"
