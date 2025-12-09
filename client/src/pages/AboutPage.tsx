@@ -59,18 +59,18 @@ export default function AboutPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-4">
                 <div className="aspect-[3/4] overflow-hidden rounded-md">
-                  <img src={kitchen} alt="Kitchen design" className="w-full h-full object-cover" />
+                  <img src={defaultAbout.images[0].image} alt={defaultAbout.images[0].alt} className="w-full h-full object-cover" />
                 </div>
                 <div className="aspect-square overflow-hidden rounded-md">
-                  <img src={bathroom} alt="Bathroom design" className="w-full h-full object-cover" />
+                  <img src={defaultAbout.images[1].image} alt={defaultAbout.images[1].alt} className="w-full h-full object-cover" />
                 </div>
               </div>
               <div className="space-y-4 pt-8">
                 <div className="aspect-square overflow-hidden rounded-md">
-                  <img src={bedroom} alt="Bedroom design" className="w-full h-full object-cover" />
+                  <img src={defaultAbout.images[2].image} alt={defaultAbout.images[2].alt} className="w-full h-full object-cover" />
                 </div>
                 <div className="aspect-[3/4] overflow-hidden rounded-md">
-                  <img src={dining} alt="Dining design" className="w-full h-full object-cover" />
+                  <img src={defaultAbout.images[3].image} alt={defaultAbout.images[3].alt} className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>
