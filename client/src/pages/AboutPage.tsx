@@ -5,14 +5,9 @@ import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, Users, Clock, Shield, ArrowRight, CheckCircle } from "lucide-react";
+import { Award, Users, Clock, Shield, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
-import type { AboutMilestone, AboutValue } from "@shared/schema";
-
-import kitchen from "@assets/generated_images/modern_luxury_kitchen_interior.png";
-import bedroom from "@assets/generated_images/elegant_luxury_bedroom_interior.png";
-import bathroom from "@assets/generated_images/luxury_marble_bathroom_interior.png";
-import dining from "@assets/generated_images/modern_minimalist_dining_room.png";
+import { defaultAbout } from "@/lib/defaultAbout";
 
 const iconMap = {
   Award,
@@ -21,37 +16,20 @@ const iconMap = {
   Shield,
 };
 
-const defaultStoryParagraphs = [
-  "Founded in 2018, Avighna Infra & Interiors began with a simple vision: to transform ordinary spaces into extraordinary experiences. What started as a small design studio has grown into one of the most trusted names in interior design and construction.",
-  "Over the years, we have had the privilege of working with hundreds of clients, from first-time homeowners to established businesses. Each project has taught us something new and reinforced our commitment to excellence.",
-  "Today, our team of skilled designers, architects, and craftsmen continues to push boundaries, blending timeless aesthetics with modern functionality to create spaces that inspire and endure.",
-];
-
-const defaultValues = [
-  { title: "Excellence", description: "We strive for excellence in every project, paying attention to even the smallest details.", icon: "Award" },
-  { title: "Collaboration", description: "We work closely with our clients to understand and bring their vision to life.", icon: "Users" },
-  { title: "Reliability", description: "We deliver projects on time without compromising on quality.", icon: "Clock" },
-  { title: "Integrity", description: "Transparent pricing, honest communication, and ethical business practices.", icon: "Shield" },
-];
-
 export default function AboutPage() {
   const [, setLocation] = useLocation();
   
-  const { data: milestones = [] } = useQuery<AboutMilestone[]>({
-    queryKey: ["/api/content/milestones"],
-  });
-
-  const { data: values = [] } = useQuery<AboutValue[]>({
-    queryKey: ["/api/content/values"],
-  });
-
   const { data: about } = useQuery<any>({
     queryKey: ["/api/content/about"],
   });
 
   const displayedValues = useMemo(() => {
-    return values.length > 0 ? values : defaultValues;
-  }, [values]);
+    return defaultAbout.values;
+  }, []);
+  
+  const displayedMilestones = useMemo(() => {
+    return defaultAbout.milestones;
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -102,7 +80,7 @@ export default function AboutPage() {
                 Our Story
               </h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
-                {(about?.mission || about?.vision ? [about.description || "", about.mission || "", about.vision || ""] : defaultStoryParagraphs).filter((p: string) => p).map((paragraph: string, idx: number) => (
+                {(about?.mission || about?.vision ? [about.description || "", about.mission || "", about.vision || ""] : defaultAbout.story.paragraphs).filter((p: string) => p).map((paragraph: string, idx: number) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
               </div>
@@ -153,7 +131,7 @@ export default function AboutPage() {
             </div>
             <div className="max-w-3xl mx-auto">
               <div className="space-y-4">
-                {milestones.map((milestone, index) => (
+                {displayedMilestones.map((milestone, index) => (
                   <div key={milestone.year} className="flex items-center gap-4">
                     <div className="w-16 text-right">
                       <span className="font-medium">{milestone.year}</span>
