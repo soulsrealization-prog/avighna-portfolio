@@ -80,7 +80,7 @@ export default function AboutPage() {
                 Our Story
               </h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
-                {(about?.mission || about?.vision ? [about.description || "", about.mission || "", about.vision || ""] : defaultAbout.story.paragraphs).filter((p: string) => p).map((paragraph: string, idx: number) => (
+                {defaultAbout.story.paragraphs.map((paragraph: string, idx: number) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
               </div>
