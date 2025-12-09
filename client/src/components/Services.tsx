@@ -6,6 +6,9 @@ import { useLocation } from "wouter";
 import * as Icons from "lucide-react";
 import type { Service } from "@shared/schema";
 
+import livingRoom from "@assets/generated_images/luxury_modern_living_room_interior.png";
+import office from "@assets/generated_images/modern_commercial_office_interior.png";
+
 const defaultServices = [
   {
     icon: "Home",
@@ -14,6 +17,7 @@ const defaultServices = [
       "Transform your living and working spaces with our expert interior design services. We create beautiful, functional environments that reflect your unique style.",
     category: "interior",
     features: ["Space Planning", "Color Consultation", "Material Selection", "Custom Furniture"],
+    image: livingRoom,
   },
   {
     icon: "Hammer",
@@ -22,6 +26,7 @@ const defaultServices = [
       "From new builds to renovations, our construction team delivers quality craftsmanship with attention to detail. We handle projects of all sizes with professionalism.",
     category: "construction",
     features: ["Residential & Commercial", "Renovation & Remodeling", "Project Management", "Quality Assurance"],
+    image: office,
   },
 ];
 
@@ -46,6 +51,7 @@ export function Services() {
         icon: iconMap[service.icon] || Palette,
         category: service.title === "Interior Design" ? "interior" : "construction",
         features: [],
+        image: service.title === "Interior Design" ? livingRoom : office,
       }))
     : defaultServices.map((s) => ({
         ...s,
@@ -71,9 +77,18 @@ export function Services() {
           {services.map((service, index) => (
             <Card
               key={service.title}
-              className="hover-elevate group"
+              className="hover-elevate group overflow-hidden"
               data-testid={`card-service-${index}`}
             >
+              {service.image && (
+                <div className="aspect-video overflow-hidden">
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+              )}
               <CardContent className="p-8">
                 <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   <service.icon className="h-6 w-6 text-primary" />
