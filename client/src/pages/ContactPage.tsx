@@ -129,7 +129,7 @@ export default function ContactPage() {
                     <div>
                       <h3 className="font-medium mb-2">{item.title}</h3>
                       {item.details.map((detail: string, index: number) => (
-                        item.link && item.title === "WhatsApp" ? (
+                        item.link && (item.title === "WhatsApp" || item.title === "Email") ? (
                           <a
                             key={index}
                             href={item.link}
