@@ -372,6 +372,15 @@ export class DatabaseStorage implements IStorage {
       } as InsertContactInfo).returning();
       return newInfo;
     }
+    // Update old email to new email
+    if (info[0].email === "hello@avighnainfrainteriors.com") {
+      const [updated] = await db
+        .update(contactInfo)
+        .set({ email: "info@avighnainfrainteriors.com", updatedAt: new Date() })
+        .where(eq(contactInfo.id, info[0].id))
+        .returning();
+      return updated;
+    }
     return info[0];
   }
 
