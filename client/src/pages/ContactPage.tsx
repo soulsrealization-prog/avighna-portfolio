@@ -27,8 +27,8 @@ const defaultContactInfo = [
   {
     icon: Mail,
     title: "Email",
-    details: ["hello@avighnainfrainteriors.com"],
-    link: "mailto:hello@avighnainfrainteriors.com",
+    details: ["info@avighnainfrainteriors.com"],
+    link: "mailto:info@avighnainfrainteriors.com",
   },
   {
     icon: MapPin,

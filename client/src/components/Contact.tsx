@@ -44,8 +44,8 @@ const defaultContactInfo = [
   {
     icon: Mail,
     label: "Email Us",
-    value: "hello@avighnainfrainteriors.com",
-    link: "mailto:hello@avighnainfrainteriors.com",
+    value: "info@avighnainfrainteriors.com",
+    link: "mailto:info@avighnainfrainteriors.com",
   },
   {
     icon: Clock,
