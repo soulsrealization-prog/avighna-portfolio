@@ -28,6 +28,7 @@ const defaultContactInfo = [
     icon: Mail,
     title: "Email",
     details: ["hello@avighnainfrainteriors.com"],
+    link: "mailto:hello@avighnainfrainteriors.com",
   },
   {
     icon: MapPin,
@@ -59,7 +60,7 @@ export default function ContactPage() {
     ? [
         { icon: Phone, title: "Phone", details: ["+91 9985558118", "+91 9160141160"] },
         { icon: MessageCircle, title: "WhatsApp", details: [apiContactInfo.whatsapp || "+91 9985558118"], link: whatsappLink },
-        { icon: Mail, title: "Email", details: [apiContactInfo.email || ""] },
+        { icon: Mail, title: "Email", details: [apiContactInfo.email || ""], link: apiContactInfo.email ? `mailto:${apiContactInfo.email}` : undefined },
         { icon: MapPin, title: "Address", details: [`${apiContactInfo.address}, ${apiContactInfo.city}, ${apiContactInfo.state} ${apiContactInfo.zipCode}, India`] },
         { icon: Clock, title: "Business Hours", details: [
           apiContactInfo.businessHoursWeekday || "Mon-Fri: 9 AM - 9 PM", 
