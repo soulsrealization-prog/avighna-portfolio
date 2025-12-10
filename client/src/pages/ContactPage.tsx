@@ -103,7 +103,7 @@ export default function ContactPage() {
     <div className="min-h-screen">
       <Navigation />
 
-      <section className="pt-32 pb-24 md:pb-32 bg-gradient-to-b from-green-50/30 via-transparent to-transparent dark:from-green-950/20 dark:via-transparent dark:to-transparent" data-testid="section-contact-page">
+      <section className="pt-32 pb-24 md:pb-32" data-testid="section-contact-page">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <p className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
